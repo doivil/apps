@@ -3,76 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#4cc3e8">
+<meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entscheiden">
-<link rel="apple-touch-icon" href="icon-180.png?v=1">
-<link rel="icon" type="image/png" href="icon-192.png?v=1">
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <title>Entscheidungsfindung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion, albern und warm: ein Badezimmer-Jahrmarkt
-   IDEA Entenrennen in der Badewanne: jede Option ist eine Gummiente, Punkte = wie weit sie schwimmt
-   PICTURE Wanne mit Bahnen, Enten auf Position; grosse Orakel-Ente mit Sprechblase daneben
-   COLOUR Kachel-Türkis Grund, Wasser-Blau, Enten-Gelb, Pink als Akzent; nachts tiefes Blau
-   TYPE Baloo 2 800 + Nunito
-   LAYOUT Titel oben, Wanne breit links, Orakel rechts; darunter Matrix. Phone: Titel, Wanne, Orakel, Matrix */
-:root{color-scheme:light dark;--bg:light-dark(#d9f4f2,#0d1b33);--tile:light-dark(#c6ecea,#12244a);--ink:light-dark(#10253d,#eef6ff);--mute:light-dark(#3f5c70,#a9bfd8);--card:light-dark(#ffffff,#16294f);--line:light-dark(#9fd6d3,#28406e);--water:light-dark(#4cc3e8,#2a6fc0);--water2:light-dark(#8fdcf3,#3b86d6);--tub:light-dark(#ffffff,#dfe8f5);--duck:#ffd23f;--pink:#ff4f8b;--pinkink:#ffffff}
+/* VOICE verspielt, Jahrmarkt der 70er, aber die Entscheidungen sind echt
+   IDEA ein einarmiger Bandit: Optionen auf Walzen, Hebel ziehen = Urteil, drei gleiche = Jackpot
+   PICTURE roter Automat mit Lämpchenrahmen, drei Walzen, Anzeige, Hebel; daneben Punktetafel aus Leuchtsegmenten
+   COLOUR Kirschrot Gehäuse, Gold, Creme-Anzeige; Grund Pfirsich-Sonnenstrahlen, nachts Pflaume
+   TYPE Bungee + Nunito
+   LAYOUT Titel und Kategorien oben, Automat links, Punktetafel rechts, Wertung darunter. Phone: gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#ffe6c2,#1f0d24);--bg2:light-dark(#ffd9a3,#2a1231);--ink:light-dark(#2a0f12,#fff1df);--mute:light-dark(#6e4740,#cfb3c2);--card:light-dark(#fff8ee,#2c1433);--line:light-dark(#efc99a,#4a2752);--red:#c8102e;--red2:#8e0a20;--gold:#ffc93c;--cream:#fff4d8;--dark:#2a0f12;--seg:light-dark(#f1d7b4,#3d1d45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:44px 44px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+body{background:var(--bg);background-image:repeating-conic-gradient(from 0deg at 50% -10%,var(--bg) 0 6deg,var(--bg2) 6deg 12deg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{padding-bottom:6px}
+header.band{padding-bottom:4px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
-.app{font:800 18px 'Baloo 2',system-ui,sans-serif;color:var(--pink);margin:0}
-#q{font:800 clamp(30px,4.6vw,52px)/1.05 'Baloo 2',system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink);background:transparent;border:0;border-bottom:3px dashed transparent;width:100%;padding:0 0 2px}
-#q:hover,#q:focus{border-bottom-color:var(--pink);outline:none}
+.app{font:400 16px Bungee,system-ui,sans-serif;color:var(--red);margin:0}
+#q{display:block;resize:none;overflow:hidden;font:400 clamp(24px,4vw,44px)/1.1 Bungee,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:3px dashed transparent;width:100%;padding:0 0 2px}
+#q:hover,#q:focus{border-bottom-color:var(--red);outline:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
-button{font:800 15px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+button{font:800 15px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--dark);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--dark);transition:transform .08s}
 button:hover{transform:translateY(-1px)}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-button.pri{background:var(--pink);color:var(--pinkink)}
-button:disabled{opacity:.45;cursor:default;transform:none}
-.pick{font:800 20px 'Baloo 2',system-ui,sans-serif;margin:18px 0 8px}
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;border-radius:20px;padding:10px 6px;font-size:14px;line-height:1.2;text-align:center}
-.cat .em{font-size:38px;line-height:1;transition:transform .2s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dark)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.pick{font:400 18px Bungee,system-ui,sans-serif;margin:16px 0 8px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:92px;padding:10px 6px;font-size:14px;line-height:1.2;text-align:center}
+.cat .em{font-size:36px;line-height:1;transition:transform .2s}
 .cat:hover .em{transform:scale(1.15) rotate(-6deg)}
-.cat.on{background:var(--duck);color:#10253d;border-color:#10253d}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.cat.on{background:var(--gold);color:var(--dark)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .chips span{font-weight:800;color:var(--mute);font-size:14px}
-.chip{min-height:40px;font-size:14px;box-shadow:0 2px 0 var(--ink);padding:0 14px}
-.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(18px,2.5vw,32px);align-items:stretch}
-.tub{background:var(--tub);border:4px solid var(--ink);border-radius:40px 40px 90px 90px;padding:18px 18px 26px;position:relative;box-shadow:0 8px 0 var(--ink)}
-.tub h2{font:800 22px 'Baloo 2',system-ui,sans-serif;margin:0 6px 8px;color:#10253d}
-.lane{position:relative;height:74px;margin-top:8px;border-radius:14px;background:linear-gradient(180deg,var(--water2),var(--water));overflow:hidden}
-.lane::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(180deg,#10253d 0 10px,#fff 10px 20px);opacity:.7}
-.lane .lbl{position:absolute;left:12px;top:6px;font-weight:800;font-size:14px;color:#08304a;background:rgba(255,255,255,.75);padding:0 8px;border-radius:6px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
-.lane .pct{position:absolute;right:18px;bottom:6px;font:800 20px 'Baloo 2',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:2;white-space:nowrap}
-.duck{position:absolute;bottom:2px;width:64px;height:58px;transition:left .7s cubic-bezier(.3,1.4,.5,1);z-index:1}
-.duck svg{width:100%;height:100%;display:block;animation:bob 2.4s ease-in-out infinite}
-.lane.win .lbl{background:var(--duck)}
-@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
-.oracle{background:var(--card);border:4px solid var(--ink);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 0 var(--ink)}
-.bubble{background:var(--duck);color:#10253d;border-radius:20px;padding:16px 18px;position:relative;font-weight:700}
-.bubble::after{content:"";position:absolute;left:44px;bottom:-14px;border:14px solid transparent;border-top-color:var(--duck);border-bottom:0}
-.bubble .big{font:800 clamp(26px,3.2vw,40px)/1.05 'Baloo 2',system-ui,sans-serif;overflow-wrap:anywhere;margin-bottom:6px}
-.bubble p{margin:0}
-.ora{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:end}
-.ora svg{width:110px;height:110px}
-.ora.shake svg{animation:shake .5s ease-in-out 3}
-@keyframes shake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-.ora .btns{display:flex;flex-direction:column;gap:8px}
-.flip h3,.mx h2{font:800 22px 'Baloo 2',system-ui,sans-serif;margin:0 0 6px}
+.chip{min-height:40px;font-size:14px;box-shadow:0 2px 0 var(--dark);padding:0 14px;border-radius:999px}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,2.5vw,32px);align-items:start}
+.mach{position:relative;padding-right:46px}
+.body{background:linear-gradient(180deg,#e2223f,var(--red) 40%,var(--red2));border:4px solid var(--dark);border-radius:34px 34px 22px 22px;padding:16px;box-shadow:0 10px 0 var(--dark);position:relative}
+.marq{background:var(--dark);border-radius:20px;padding:10px 14px;text-align:center;font:400 clamp(18px,2.4vw,26px) Bungee,system-ui,sans-serif;color:var(--gold);letter-spacing:.02em;position:relative;margin-bottom:14px}
+.bulbs{display:flex;justify-content:space-between;gap:4px;padding:0 2px;margin:-2px 0 12px}
+.bulbs i{width:14px;height:14px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px #ffd25a;border:2px solid var(--dark)}
+.bulbs i:nth-child(2n){background:#fff;box-shadow:0 0 6px #fff}
+.spin .bulbs i{animation:chase .5s steps(1) infinite}
+.spin .bulbs i:nth-child(2n){animation-delay:.25s}
+@keyframes chase{50%{background:#7a3a1a;box-shadow:none}}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--dark);border-radius:16px;padding:10px}
+.reel{height:132px;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#d9ccb3,var(--cream) 22%,var(--cream) 78%,#d9ccb3);position:relative}
+.strip{will-change:transform}
+.sym{height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;color:var(--dark)}
+.sym b{font-size:44px;line-height:1}
+.sym span{font-weight:800;font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reel::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--red);opacity:.25}
+.lcd{margin-top:14px;background:var(--cream);color:var(--dark);border:3px solid var(--dark);border-radius:14px;padding:14px 16px;min-height:118px}
+.lcd .big{font:400 clamp(22px,3vw,34px)/1.1 Bungee,system-ui,sans-serif;color:var(--red);overflow-wrap:anywhere}
+.lcd p{margin:6px 0 0;font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ctrl button{flex:1 1 180px;min-height:52px;font-size:16px}
+.ctrl .pull{background:var(--gold);color:var(--dark)}
+.lever{position:absolute;right:0;top:120px;width:46px;height:190px;border:0;background:transparent;box-shadow:none;padding:0;cursor:pointer}
+.lever .rod{position:absolute;left:14px;bottom:20px;width:12px;height:150px;background:linear-gradient(90deg,#9aa,#eee,#9aa);border:2px solid var(--dark);border-radius:6px;transform-origin:50% 100%;transition:transform .25s}
+.lever .knob{position:absolute;left:2px;top:-24px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b7f,var(--red) 60%,var(--red2));border:3px solid var(--dark)}
+.lever .base{position:absolute;left:0;bottom:0;width:40px;height:34px;background:#555;border:3px solid var(--dark);border-radius:0 12px 12px 0}
+.lever.down .rod{transform:scaleY(-1)}
+.lever:hover{transform:none}
+.panel{background:var(--card);border:4px solid var(--dark);border-radius:24px;padding:18px;box-shadow:0 8px 0 var(--dark)}
+.panel h2,.panel h3{font:400 20px Bungee,system-ui,sans-serif;margin:0 0 10px}
+.sb{display:grid;gap:12px}
+.sr{display:grid;grid-template-columns:2em minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center}
+.sr .e{font-size:24px;grid-row:span 2}
+.sr .n{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .v{font:400 18px Bungee,system-ui,sans-serif;text-align:right;grid-row:span 2;white-space:nowrap}
+.seg{height:18px;border-radius:5px;background:var(--seg);overflow:hidden;position:relative}
+.seg i{display:block;height:100%;background:var(--red);transition:width .5s}
+.seg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),var(--card) calc(10% - 3px) 10%)}
+.sr.win .seg i{background:var(--gold)}
+.flip{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px}
 .flip ul{margin:0;padding-left:1.1em}
 .flip li{margin:4px 0}
 .mute{color:var(--mute);font-size:14px}
-.mx{background:var(--card);border:4px solid var(--ink);border-radius:28px;padding:clamp(16px,2.5vw,26px);box-shadow:0 8px 0 var(--ink)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:580px}
 th,td{border-bottom:2px dashed var(--line);padding:8px;text-align:left;vertical-align:middle}
@@ -81,46 +99,34 @@ td.c{text-align:center}
 input[type=text]{font:700 16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px;width:100%}
 input[type=number]{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:40px;width:4.2em;text-align:center}
 .oh,.cn{display:flex;gap:4px;align-items:center;min-width:9em}
+.oh b{font-size:20px}
 .x{min-height:40px;min-width:40px;padding:0;border:0;box-shadow:none;background:transparent;color:var(--mute);font-size:22px;line-height:1;border-radius:10px}
-.x:hover{color:var(--pink);background:var(--bg)}
-.w{display:flex;flex-direction:column;gap:0;min-width:11em}
-.w input{accent-color:var(--pink);width:100%;min-height:32px}
+.x:hover{color:var(--red);background:var(--bg)}
+.w{display:flex;flex-direction:column;min-width:11em}
+.w input{accent-color:var(--red);width:100%;min-height:32px}
 .wv{font-weight:800;font-size:13px;color:var(--mute)}
-.wv.max{color:var(--pink)}
+.wv.max{color:var(--red)}
 .adds{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--dark);color:var(--cream);padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
-.bub{position:fixed;bottom:-20px;width:18px;height:18px;border-radius:50%;border:2px solid var(--water);background:rgba(255,255,255,.5);pointer-events:none;animation:up 2.2s ease-in forwards}
-@keyframes up{to{transform:translateY(-105vh) translateX(20px);opacity:0}}
+.coin{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:28px}
-@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.lane{height:66px}.duck{width:54px;height:50px}.tub{border-radius:28px 28px 60px 60px;padding:14px 12px 22px}}
-@media(prefers-reduced-motion:reduce){.duck svg,.ora.shake svg,.bub{animation:none}.duck{transition:none}}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cats{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:-16px;padding-inline:16px}.cat{flex:0 0 88px;min-height:84px;scroll-snap-align:start}.cat .em{font-size:30px}.tools button{flex:1 1 auto}}
+@media(max-width:480px){.reel,.sym{height:112px}.sym b{font-size:34px}.sym span{font-size:13px}.mach{padding-right:38px}.lever{width:38px;top:110px}.lever .knob{width:30px;height:30px;left:3px}.lever .base{width:34px}.lever .rod{left:12px}.body{padding:12px}.reels{gap:6px;padding:6px}}
+@media(prefers-reduced-motion:reduce){.spin .bulbs i,.coin{animation:none}.seg i,.lever .rod{transition:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="duck" viewBox="0 0 64 58">
-    <ellipse cx="32" cy="53" rx="26" ry="4" fill="#000" opacity=".15"/>
-    <path d="M6 34c0-9 10-13 22-13h10c8 0 18 4 20 12 2 9-6 18-26 18S6 44 6 34z" fill="var(--c)"/>
-    <path d="M10 40c6 7 30 9 44 0-4 8-14 11-24 11S12 47 10 40z" fill="#000" opacity=".12"/>
-    <path d="M20 32c6-3 14-3 20 1" stroke="#000" stroke-opacity=".18" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="42" cy="17" r="13" fill="var(--c)"/>
-    <path d="M33 10a11 11 0 0 1 14-2" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M53 17c6-1 10 1 10 4s-5 4-11 3z" fill="#ff8a1f"/>
-    <circle cx="46" cy="14" r="2.8" fill="#10253d"/><circle cx="47" cy="13" r="1" fill="#fff"/>
-  </symbol>
-  <symbol id="crown" viewBox="0 0 24 16"><path d="M2 14 4 3l5 6 3-8 3 8 5-6 2 11z" fill="#ff4f8b" stroke="#10253d" stroke-width="1.5" stroke-linejoin="round"/></symbol>
-</svg>
-
 <header class="band"><div class="wrap">
   <div class="top">
     <div style="flex:1 1 460px">
-      <p class="app">Entscheidungsfindung · echte Entscheidungen, ausgetragen als Entenrennen</p>
-      <input id="q" type="text" aria-label="Dein Dilemma">
+      <p class="app">Entscheidungsfindung</p>
+      <textarea id="q" rows="1" aria-label="Deine Frage"></textarea>
     </div>
     <div class="tools">
-      <button id="undo" type="button">Ups, zurück</button>
+      <button id="undo" type="button">Rückgängig</button>
       <button id="copy" type="button">Urteil kopieren</button>
       <button id="neu" class="pri" type="button">Neue Entscheidung</button>
     </div>
@@ -131,44 +137,47 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding-bottom:28px}
 </div></header>
 
 <section class="band" style="padding-top:18px"><div class="wrap stage">
-  <div class="tub">
-    <h2>Das grosse Wannenrennen</h2>
-    <div id="lanes"></div>
-  </div>
-  <div class="oracle">
-    <div class="bubble" id="bubble"></div>
-    <div class="ora" id="ora">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#duck" x="0" y="6" width="64" height="58" style="--c:#ffd23f"/><path d="M30 10 42 -2 52 12z" fill="#7b4dff" stroke="#10253d" stroke-width="1.5" transform="translate(-2 6)"/><circle cx="41" cy="3" r="2" fill="#ffd23f"/></svg>
-      <div class="btns">
-        <button id="ask" class="pri" type="button">Orakel-Ente fragen</button>
-        <button id="dice" type="button">Zufall entscheiden lassen</button>
+  <div class="mach" id="mach">
+    <div class="body">
+      <div class="marq">Entscheidomat 3000</div>
+      <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="reels" id="reels" aria-hidden="true"></div>
+      <div class="lcd" id="lcd" aria-live="polite"></div>
+      <div class="ctrl">
+        <button id="ask" class="pull" type="button">Hebel ziehen</button>
+        <button id="dice" type="button">Reines Glücksspiel</button>
       </div>
     </div>
+    <button class="lever" id="lever" type="button" aria-label="Hebel ziehen"><span class="base"></span><span class="rod"><span class="knob"></span></span></button>
+  </div>
+  <div class="panel">
+    <h2>Punktetafel</h2>
+    <div class="sb" id="sb"></div>
     <div class="flip">
-      <h3>Was die Ente umstimmen würde</h3>
+      <h3>Was den Automaten umstimmen würde</h3>
       <ul id="flip"></ul>
     </div>
   </div>
 </div></section>
 
-<section class="band" style="padding-top:8px"><div class="wrap mx">
-  <h2>Die Wertung (streng geheim)</h2>
-  <p class="mute" style="margin:0 0 10px">Wie wichtig ist dir was, und wie gut ist jede Option darin (0 = Katastrophe, 10 = Traum)? Mehr Punkte schieben die Ente weiter.</p>
+<section class="band" style="padding-top:8px"><div class="wrap panel">
+  <h2>Die Wertung</h2>
+  <p class="mute" style="margin:0 0 10px">Wie wichtig ist dir was, und wie gut ist jede Option darin (0 = schlecht, 10 = perfekt)? Daraus rechnet der Automat sein Urteil.</p>
   <div class="scroll"><table id="tbl"></table></div>
   <div class="adds">
-    <button id="addO" type="button">+ Noch eine Ente</button>
+    <button id="addO" type="button">+ Option</button>
     <button id="addC" type="button">+ Kriterium</button>
   </div>
   <p class="mute" id="sample" style="margin:12px 0 0"></p>
 </div></section>
-<footer class="band">Die Ente rechnet ehrlich, aber für grosse Entscheidungen lohnt sich auch ein Gespräch mit einem Menschen. Die Ente haftet nicht.</footer>
+<footer class="band">Der Automat rechnet ehrlich, entscheiden tut ihr. Kein Umtausch, keine Haftung.</footer>
 <div class="toast" id="toast"></div>
 
 <script>
 {
-const KEY='entscheidungsfindung-fun-v2';
-const COLORS=['#ffd23f','#ff6fa5','#5ee07a','#ff9f1c','#a98bff','#4fd1ff'];
-const WL=['','egal','naja','wichtig','sehr wichtig','LEBENSWICHTIG'];
+const KEY='entscheidungsfindung-slot-v1';
+const SYM=['🍒','🍋','🔔','⭐','🍀','💎'];
+const WL=['','egal','naja','wichtig','sehr wichtig','MEGA WICHTIG'];
 const D=(q,opts,crit,sc)=>({q,opts,crit:crit.map(([n,w])=>({n,w})),sc});
 const CATS=[
  {e:'🛁',n:'Alltag',d:[
@@ -206,68 +215,81 @@ const CATS=[
 ];
 const PRESETS=CATS.flatMap(c=>c.d);
 let cat=0;
-const BLANK={q:'Was willst du entscheiden?',opts:['Option A','Option B'],crit:[{n:'Kriterium 1',w:3},{n:'Kriterium 2',w:3}],sc:[[5,5],[5,5]]};
-const ORA=[
- 'Die Ente hat gesprochen. Widerspruch ist zwecklos.',
- 'Meine Quellen (Badeschaum) sind eindeutig.',
- 'Ich habe ganze drei Sekunden nachgedacht. Gern geschehen.',
- 'Die Sterne sind dafür. Die Seife auch.',
- 'Quak. Das heisst übersetzt: mach es einfach.',
- 'Ich bin eine Gummiente, aber ich hatte noch nie unrecht. Fast nie.',
- 'Und trink danach ein Glas Wasser.'
-];
+const BLANK={q:'Was wollt ihr entscheiden?',opts:['Option A','Option B'],crit:[{n:'Kriterium 1',w:3},{n:'Kriterium 2',w:3}],sc:[[5,5],[5,5]]};
+const ORA=['Der Automat hat gesprochen. Kein Umtausch.','Ausgezahlt wird in guten Gefühlen.','Klingeling! Einfach machen.','Das Haus gewinnt immer. Heute gewinnt ihr.','Gebaut 1974, noch nie geirrt. Fast nie.','Münzen behalten, Entscheidung mitnehmen.'];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.opts))S={...clone(PRESETS[0]),sample:true};
-const hist=[];let oracle=null;
+if(!S||!Array.isArray(S.opts))S={...clone(CATS[0].d[0]),sample:true};
+const hist=[];let oracle=null,spinning=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('undo').disabled=false};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const bubbles=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<14;i++){const b=document.createElement('div');b.className='bub';b.style.left=Math.random()*100+'vw';b.style.animationDelay=Math.random()*.6+'s';const s=8+Math.random()*20;b.style.width=b.style.height=s+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),3000)}};
-
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coins=()=>{if(calm())return;for(let i=0;i<16;i++){const c=document.createElement('div');c.className='coin';c.textContent='🪙';c.style.left=Math.random()*96+'vw';c.style.animationDelay=Math.random()*.7+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2800)}};
+const sym=j=>SYM[j%SYM.length];
 const scores=w=>{const W=w||S.crit.map(c=>c.w);const tot=W.reduce((a,b)=>a+b,0)||1;return S.opts.map((_,j)=>S.crit.reduce((a,c,i)=>a+W[i]*(S.sc[i][j]??0),0)/(tot*10)*100)};
 const best=r=>r.reduce((b,v,i)=>v>r[b]?i:b,0);
-
-function renderResult(){
+function state(){
   const r=scores(),n=S.opts.length,b=best(r);
   const order=r.map((v,i)=>i).sort((x,y)=>r[y]-r[x]);const sec=order[1];
   const gap=n>1?r[b]-r[sec]:0,tie=n>1&&gap<0.5;
-  $('lanes').innerHTML=S.opts.map((o,j)=>`<div class="lane${j===b&&!tie?' win':''}"><div class="lbl">${esc(o)}</div><div class="duck" style="left:calc(${(r[j]/100).toFixed(3)} * (100% - 82px))"><svg viewBox="0 0 64 58" aria-hidden="true"><use href="#duck" style="--c:${COLORS[j%COLORS.length]}"/>${j===b&&!tie?'<use href="#crown" x="30" y="-2" width="24" height="16"/>':''}</svg></div><div class="pct">${Math.round(r[j])}%</div></div>`).join('');
-  let big,msg;
-  if(oracle){big=oracle.big;msg=oracle.msg}
-  else if(n<2){big='Hm.';msg='Eine einzige Ente kann kein Rennen gewinnen. Gib ihr Konkurrenz.'}
-  else if(tie){big='Fotofinish!';msg=`${esc(S.opts[b])} und ${esc(S.opts[sec])} sind gleichauf. Wirf eine Münze, oder frag deine Mutter.`}
-  else if(gap<5){big=esc(S.opts[b]);msg=`Nur eine Schnabelspitze vor ${esc(S.opts[sec])}. Schau, was die Ente umstimmen würde.`}
-  else if(gap<15){big=esc(S.opts[b]);msg=`Schwimmt souverän vor ${esc(S.opts[sec])}. Kein Grund zur Panik.`}
-  else{big=esc(S.opts[b]);msg=`Hat die anderen Enten gnadenlos untergetaucht. ${Math.round(gap)} Punkte Vorsprung.`}
-  $('bubble').innerHTML=`<div class="big">${big}</div><p>${msg}</p>`;
+  let reels,big,msg;
+  if(n<2){reels=[b,b,b];big='Kein Gegner';msg='Ein einarmiger Bandit mit nur einer Option ist langweilig. Fügt eine zweite hinzu.'}
+  else if(tie){reels=[b,sec,b];big='Unentschieden';msg=`${esc(S.opts[b])} und ${esc(S.opts[sec])} liegen gleichauf. Werft eine Münze, oder zieht «Reines Glücksspiel».`}
+  else if(gap<5){reels=[b,b,sec];big='Fast!';msg=`${esc(S.opts[b])} liegt nur knapp vor ${esc(S.opts[sec])}. Schaut euch an, was den Automaten umstimmen würde.`}
+  else if(gap<15){reels=[b,b,b];big='Drei Gleiche!';msg=`${esc(S.opts[b])} gewinnt klar vor ${esc(S.opts[sec])}.`}
+  else{reels=[b,b,b];big='Jackpot!';msg=`${esc(S.opts[b])} räumt ab, ${Math.round(gap)} Punkte Vorsprung.`}
+  return{r,n,b,order,sec,tie,reels,big,msg};
+}
+const symHTML=j=>`<div class="sym"><b>${sym(j)}</b><span>${esc(S.opts[j]??'')}</span></div>`;
+function setReels(idx){$('reels').innerHTML=idx.map(j=>`<div class="reel"><div class="strip">${symHTML(j)}</div></div>`).join('')}
+function renderResult(){
+  const st=state();
+  if(!spinning)setReels(st.reels);
+  $('sb').innerHTML=st.order.map(j=>`<div class="sr${j===st.b&&!st.tie?' win':''}"><div class="e">${sym(j)}</div><div class="n">${esc(S.opts[j])}</div><div class="v">${Math.round(st.r[j])}%</div><div class="seg"><i style="width:${st.r[j].toFixed(1)}%"></i></div></div>`).join('');
+  const big=oracle?oracle.big:st.big,msg=oracle?oracle.msg:st.msg;
+  if(!spinning)$('lcd').innerHTML=`<div class="big">${big}</div><p>${msg}</p>`;
   const W=S.crit.map(c=>c.w),out=[];
-  if(n>1&&!tie)S.crit.forEach((c,i)=>{for(const nw of [1,5]){if(nw===c.w)continue;const w2=W.slice();w2[i]=nw;const r2=scores(w2),b2=best(r2);if(b2!==b&&r2[b2]-r2[b]>0.01){out.push(nw===1?`Wäre dir <b>${esc(c.n)}</b> eher egal, gewinnt <b>${esc(S.opts[b2])}</b>.`:`Wäre <b>${esc(c.n)}</b> LEBENSWICHTIG, gewinnt <b>${esc(S.opts[b2])}</b>.`);break}}});
-  $('flip').innerHTML=n<2?'<li class="mute">Ohne zweite Ente gibt es nichts umzustimmen.</li>':tie?'<li>Gar nichts nötig, es ist schon unentschieden.</li>':out.length?out.map(t=>`<li>${t}</li>`).join(''):'<li>Nichts. Diese Ente ist unverrückbar.</li>';
+  if(st.n>1&&!st.tie)S.crit.forEach((c,i)=>{for(const nw of [1,5]){if(nw===c.w)continue;const w2=W.slice();w2[i]=nw;const r2=scores(w2),b2=best(r2);if(b2!==st.b&&r2[b2]-r2[st.b]>0.01){out.push(nw===1?`Wäre euch <b>${esc(c.n)}</b> eher egal, gewinnt <b>${esc(S.opts[b2])}</b>.`:`Wäre <b>${esc(c.n)}</b> MEGA WICHTIG, gewinnt <b>${esc(S.opts[b2])}</b>.`);break}}});
+  $('flip').innerHTML=st.n<2?'<li class="mute">Erst mit zwei Optionen.</li>':st.tie?'<li>Nichts nötig, es steht schon unentschieden.</li>':out.length?out.map(t=>`<li>${t}</li>`).join(''):'<li>Nichts. Dieses Ergebnis ist bombenfest.</li>';
+}
+function spin(target,done){
+  const n=S.opts.length;spinning=true;$('mach').classList.add('spin');$('lever').classList.add('down');setTimeout(()=>$('lever').classList.remove('down'),300);
+  $('ask').disabled=$('dice').disabled=true;
+  $('lcd').innerHTML='<div class="big">Rattern …</div><p>Bitte nicht am Automaten rütteln.</p>';
+  const H=()=>$('reels').querySelector('.reel').clientHeight;
+  $('reels').innerHTML=target.map((t,k)=>{const loops=4+k*2,seq=[];for(let l=0;l<loops;l++)for(let j=0;j<n;j++)seq.push(j);seq.push(t);return `<div class="reel"><div class="strip" data-len="${seq.length}">${seq.map(symHTML).join('')}</div></div>`}).join('');
+  const strips=[...document.querySelectorAll('#reels .strip')];
+  const h=H();
+  if(calm()){finish();return}
+  requestAnimationFrame(()=>{strips.forEach((s,k)=>{const len=+s.dataset.len;s.style.transition=`transform ${1.1+k*.45}s cubic-bezier(.2,.7,.25,1.04)`;s.style.transform=`translateY(${-(len-1)*h}px)`})});
+  setTimeout(finish,1.1*1000+2*450+250);
+  function finish(){spinning=false;$('mach').classList.remove('spin');$('ask').disabled=$('dice').disabled=false;setReels(target);done();renderResult()}
 }
 function renderTable(){
-  $('q').value=S.q;
-  const head=`<thead><tr><th style="min-width:10em">Kriterium</th><th>Wie wichtig?</th>${S.opts.map((o,j)=>`<th><div class="oh"><input type="text" id="o${j}" data-o="${j}" value="${esc(o)}" aria-label="Name Option ${j+1}" style="border-color:${COLORS[j%COLORS.length]}"><button class="x" type="button" data-ro="${j}" aria-label="Ente entfernen">×</button></div></th>`).join('')}</tr></thead>`;
+  $('q').value=S.q;fit();
+  const head=`<thead><tr><th style="min-width:10em">Kriterium</th><th>Wie wichtig?</th>${S.opts.map((o,j)=>`<th><div class="oh"><b>${sym(j)}</b><input type="text" id="o${j}" data-o="${j}" value="${esc(o)}" aria-label="Name Option ${j+1}"><button class="x" type="button" data-ro="${j}" aria-label="Option entfernen">×</button></div></th>`).join('')}</tr></thead>`;
   const body=S.crit.map((c,i)=>`<tr><td><div class="cn"><input type="text" id="c${i}" data-c="${i}" value="${esc(c.n)}" aria-label="Name Kriterium ${i+1}"><button class="x" type="button" data-rc="${i}" aria-label="Kriterium entfernen">×</button></div></td><td><div class="w"><input type="range" id="w${i}" min="1" max="5" step="1" value="${c.w}" data-w="${i}" aria-label="Wichtigkeit ${esc(c.n)}"><span class="wv${c.w===5?' max':''}" id="wv${i}">${WL[c.w]}</span></div></td>${S.opts.map((o,j)=>`<td class="c"><input type="number" id="s${i}_${j}" min="0" max="10" step="1" value="${S.sc[i][j]??0}" data-s="${i},${j}" aria-label="${esc(c.n)} für ${esc(o)}"></td>`).join('')}</tr>`).join('');
   $('tbl').innerHTML=head+'<tbody>'+body+'</tbody>';
-  $('sample').textContent=S.sample?'Beispielwerte. Setz deine eigenen Punkte und Gewichte ein, erst dann zählt das Rennen.':'';
+  $('sample').textContent=S.sample?'Beispielwerte. Setzt eure eigenen Punkte und Gewichte ein, erst dann zählt das Urteil.':'';
 }
 const all=()=>{renderTable();renderResult();save()};
-
 const renderCats=()=>{
   $('cats').innerHTML=CATS.map((c,i)=>`<button class="cat${i===cat?' on':''}" type="button" data-k="${i}" aria-pressed="${i===cat}"><span class="em">${c.e}</span>${esc(c.n)}</button>`).join('');
   const c=CATS[cat];
-  $('chips').innerHTML=c.d.length?`<span>${esc(c.n)}:</span>`+c.d.map(p=>`<button class="chip" type="button" data-p="${PRESETS.indexOf(p)}">${esc(p.q)}</button>`).join(''):'<span>Schreib deine Frage oben in den Titel und benenne die Enten unten.</span>';
+  $('chips').innerHTML=c.d.length?`<span>${esc(c.n)}:</span>`+c.d.map(p=>`<button class="chip" type="button" data-p="${PRESETS.indexOf(p)}">${esc(p.q)}</button>`).join(''):'<span>Schreibt eure Frage oben in den Titel und benennt die Optionen unten.</span>';
 };
 renderCats();
 let typing=false;
-document.addEventListener('focusin',e=>{if(e.target.matches('input'))typing=false});
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))typing=false});
+const fit=()=>{const q=$('q');q.style.height='auto';q.style.height=q.scrollHeight+'px'};
+addEventListener('resize',fit);
 document.addEventListener('input',e=>{
   const t=e.target;if(!typing){push();typing=true}oracle=null;
-  if(t.id==='q')S.q=t.value;
+  if(t.id==='q'){S.q=t.value.replace(/\n/g,' ');fit()}
   else if(t.dataset.o!=null)S.opts[+t.dataset.o]=t.value;
   else if(t.dataset.c!=null)S.crit[+t.dataset.c].n=t.value;
   else if(t.dataset.w!=null){const i=+t.dataset.w;S.crit[i].w=+t.value;const l=$('wv'+i);l.textContent=WL[+t.value];l.classList.toggle('max',+t.value===5)}
@@ -276,20 +298,20 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.s){const[i,j]=t.dataset.s.split(',').map(Number);t.value=S.sc[i][j]}typing=false});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.k!=null){cat=+t.dataset.k;renderCats();const c=CATS[cat];push();oracle=null;S=c.d.length?{...clone(c.d[0]),sample:true}:{...clone(BLANK),sample:false};all();bubbles();if(!c.d.length)$('q').select();return}
-  if(t.dataset.p!=null){push();oracle=null;S={...clone(PRESETS[+t.dataset.p]),sample:true};all();bubbles()}
-  else if(t.dataset.ro!=null){if(S.opts.length<=1)return toast('Eine Ente muss bleiben. Sie ist einsam genug.');push();oracle=null;const j=+t.dataset.ro;S.opts.splice(j,1);S.sc.forEach(r=>r.splice(j,1));all();toast('Ente aus dem Rennen genommen')}
-  else if(t.dataset.rc!=null){if(S.crit.length<=1)return toast('Ohne Kriterium schwimmt keiner');push();oracle=null;const i=+t.dataset.rc;S.crit.splice(i,1);S.sc.splice(i,1);all()}
+  const t=e.target.closest('button');if(!t||spinning)return;
+  if(t.dataset.k!=null){cat=+t.dataset.k;renderCats();const c=CATS[cat];push();oracle=null;S=c.d.length?{...clone(c.d[0]),sample:true}:{...clone(BLANK),sample:false};all();if(!c.d.length)$('q').select();return}
+  if(t.dataset.p!=null){push();oracle=null;S={...clone(PRESETS[+t.dataset.p]),sample:true};all()}
+  else if(t.dataset.ro!=null){if(S.opts.length<=1)return toast('Eine Option muss bleiben');push();oracle=null;const j=+t.dataset.ro;S.opts.splice(j,1);S.sc.forEach(r=>r.splice(j,1));all()}
+  else if(t.dataset.rc!=null){if(S.crit.length<=1)return toast('Ein Kriterium muss bleiben');push();oracle=null;const i=+t.dataset.rc;S.crit.splice(i,1);S.sc.splice(i,1);all()}
 });
-$('addO').onclick=()=>{if(S.opts.length>=6)return toast('Mehr als 6 Enten passen nicht in die Wanne');push();oracle=null;S.opts.push('Ente '+(S.opts.length+1));S.sc.forEach(r=>r.push(5));all();const el=$('o'+(S.opts.length-1));el&&el.select()};
+$('addO').onclick=()=>{if(S.opts.length>=6)return toast('Mehr als 6 Symbole hat der Automat nicht');push();oracle=null;S.opts.push('Option '+(S.opts.length+1));S.sc.forEach(r=>r.push(5));all();const el=$('o'+(S.opts.length-1));el&&el.select()};
 $('addC').onclick=()=>{push();oracle=null;S.crit.push({n:'Neues Kriterium',w:3});S.sc.push(S.opts.map(()=>5));all();const el=$('c'+(S.crit.length-1));el&&el.select()};
 $('undo').onclick=()=>{const p=hist.pop();if(!p)return;S=JSON.parse(p);oracle=null;typing=false;all();$('undo').disabled=!hist.length};
-$('neu').onclick=()=>{push();oracle=null;S={...clone(BLANK),sample:false};all();$('q').select();toast('Leere Wanne. «Ups, zurück» holt das alte Dilemma.')};
-const think=(fn)=>{const o=$('ora');o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake');$('bubble').innerHTML='<div class="big">Quak …</div><p>Die Ente denkt nach. Bitte nicht stören.</p>';$('ask').disabled=$('dice').disabled=true;setTimeout(()=>{o.classList.remove('shake');$('ask').disabled=$('dice').disabled=false;fn();renderResult();bubbles()},1500)};
-$('ask').onclick=()=>think(()=>{const r=scores(),b=best(r);oracle={big:esc(S.opts[b])+'!',msg:pick(ORA)}});
-$('dice').onclick=()=>think(()=>{const r=scores().map(v=>v**2+1),tot=r.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=0;while(x>r[j]&&j<r.length-1){x-=r[j];j++}oracle={big:esc(S.opts[j]),msg:'Der Zufall hat entschieden. Kleiner Trick: Bist du jetzt enttäuscht, weisst du, was du eigentlich willst.'}});
-$('copy').onclick=async()=>{const r=scores(),order=r.map((v,i)=>i).sort((x,y)=>r[y]-r[x]);const txt=[S.q,'',...order.map((i,k)=>`${k+1}. ${S.opts[i]} – ${Math.round(r[i])}%`),'','Die Orakel-Ente hat entschieden: '+S.opts[order[0]]+'.'].join('\n');try{await navigator.clipboard.writeText(txt);toast('Urteil kopiert. Jetzt allen schicken.')}catch(e){toast('Kopieren hat der Browser verboten')}};
+$('neu').onclick=()=>{push();oracle=null;S={...clone(BLANK),sample:false};all();$('q').select();toast('Neue Runde. «Rückgängig» holt die alte zurück.')};
+const pull=()=>{if(spinning)return;const st=state();oracle=null;spin(st.reels,()=>{const s2=state();oracle={big:s2.big,msg:s2.msg+' '+pick(ORA)};if(!s2.tie&&s2.n>1&&s2.reels[2]===s2.b)coins()})};
+$('ask').onclick=pull;$('lever').onclick=pull;
+$('dice').onclick=()=>{if(spinning)return;const r=scores().map(v=>v**2+1),tot=r.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=0;while(x>r[j]&&j<r.length-1){x-=r[j];j++}oracle=null;spin([j,j,j],()=>{oracle={big:esc(S.opts[j]),msg:'Reines Glück hat entschieden. Kleiner Trick: Seid ihr jetzt enttäuscht, wisst ihr, was ihr eigentlich wollt.'};coins()})};
+$('copy').onclick=async()=>{const r=scores(),order=r.map((v,i)=>i).sort((x,y)=>r[y]-r[x]);const txt=[S.q,'',...order.map((i,k)=>`${k+1}. ${S.opts[i]} – ${Math.round(r[i])}%`),'','Der Entscheidomat sagt: '+S.opts[order[0]]+'.'].join('\n');try{await navigator.clipboard.writeText(txt);toast('Urteil kopiert')}catch(e){toast('Kopieren hat der Browser verboten')}};
 $('undo').disabled=true;
 all();
 }
