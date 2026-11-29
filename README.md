@@ -6,6 +6,7 @@
 | Tagesprogramm | https://doivil.github.io/apps/tagesprogramm/ |
 | Winterdienst BAG & HRAG | https://doivil.github.io/apps/winterdienst-bvb/ |
 | Menüplaner OTW70 (privat) | https://doivil.github.io/apps/menueplaner/ |
+| Entscheidungsfindung (privat) | https://doivil.github.io/apps/entscheidungsfindung/ |
 
 Die Apps speichern keine Daten auf GitHub. Meldungen gehen direkt in die Google-Tabellen der Firma.
 
