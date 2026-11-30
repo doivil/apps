@@ -1,18 +1,32 @@
 /**
  * Datenquelle für die App «Tagesprogramm» (https://doivil.github.io/apps/tagesprogramm/).
  *
- * Einrichten (einmalig, ca. 5 Minuten):
- * 1. https://script.google.com → «Neues Projekt», Name «Tagesprogramm App».
- * 2. Diesen ganzen Text in Code.gs einfügen und speichern.
- * 3. «Bereitstellen» → «Neue Bereitstellung» → Typ «Web-App».
- *    Ausführen als: Ich · Zugriff: Jeder → «Bereitstellen», Zugriff erlauben.
- * 4. Die Web-App-URL (endet auf /exec) an Claude schicken.
- *
- * Herausgegeben wird nur das Blatt «Baustellen» bis zum Abschnitt «Abklärungen (ALLE)»,
- * Spalten A–K, ohne Telefonnummern und E-Mail-Adressen. Die Tabelle wird nur gelesen.
+ * Liefert
+ *  - rows: das Blatt «Baustellen» der Tabelle TAGESPROGRAMM bis zum Abschnitt «Abklärungen (ALLE)»,
+ *    Spalten A–K, ohne Telefonnummern und E-Mail-Adressen;
+ *  - ferien: aus den Ferienlisten (Excel im Drive) die Feiertage und, nur für Personen der Equipen,
+ *    Ferien (hellblau) und Schule (violett) im Zeitraum von 5 Wochen zurück bis 7 Monate voraus.
+ * Alle Dateien werden nur gelesen. Bereitgestellt als Web-App (Ausführen als: Ich · Zugriff: Jeder).
  */
 const SHEET_ID = '1D7_bevvPjkK4LbNuYi120CjII8s0nmu4qiAcg4qyJWk';
 const SHEET_NAME = 'Baustellen';
+
+// Ferienlisten pro Jahr (Datei-ID). Fehlt ein Jahr, wird im Drive nach «Pikettliste_<Jahr>» gesucht.
+const FERIEN_FILES = {
+  2026: '1La5p-WBC-DCb3CTgIsjVDaO7yO9BxSwl',
+  2027: '12Peu1ji-qT_jWUWiQ3HxqMMikK05gZ0z',
+};
+// Eindeutige Zuordnung, wo ein Name in den Equipen mehrdeutig ist
+const ALIAS = {
+  fernando: 'Da Silva Ribeiro Fernando Manuel',
+  jose: 'Da Costa Carneiro Jose Fernando',
+};
+const COLORS = {
+  'FF99CCFF': 'Ferien', 'FFA4C2F4': 'Ferien', 'FF00FFFF': 'Ferien',
+  'FF9900FF': 'Schule',
+  'FFC0C0C0': 'Feiertag',
+};
+const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 
 function doGet() {
   try {
@@ -24,7 +38,9 @@ function doGet() {
       rows.push(r.map(clean));
     }
     const modified = DriveApp.getFileById(SHEET_ID).getLastUpdated().toISOString();
-    return json({ ok: true, modified: modified, rows: rows });
+    let ferien = null;
+    try { ferien = ferienFuer(rows); } catch (e) { ferien = { error: String(e && e.message || e) }; }
+    return json({ ok: true, modified: modified, rows: rows, ferien: ferien });
   } catch (e) {
     return json({ ok: false, error: String(e && e.message || e) });
   }
@@ -40,4 +56,187 @@ function clean(v) {
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------------- Ferienlisten ---------------- */
+
+function ferienFuer(rows) {
+  const today = new Date();
+  const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 35);
+  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 210);
+  const years = [];
+  for (let y = from.getFullYear(); y <= to.getFullYear(); y++) years.push(y);
+
+  const persons = {};      // Name -> {Datum: Art}
+  const sources = [];
+  for (const y of years) {
+    const id = FERIEN_FILES[y] || findFile(y);
+    if (!id) continue;
+    const f = DriveApp.getFileById(id);
+    const stamp = f.getLastUpdated().getTime();
+    const key = 'ferien:' + id + ':' + stamp;
+    let parsed = null;
+    const cached = CacheService.getScriptCache().get(key);
+    if (cached) parsed = JSON.parse(cached);
+    else {
+      const files = {};
+      Utilities.unzip(f.getBlob().setContentType('application/zip')).forEach(function (b) { files[b.getName()] = b.getDataAsString('UTF-8'); });
+      parsed = parseFerienliste(files, y);
+      try { CacheService.getScriptCache().put(key, JSON.stringify(parsed), 21600); } catch (e) {}
+    }
+    sources.push({ year: y, modified: new Date(stamp).toISOString() });
+    for (const n in parsed) { persons[n] = Object.assign(persons[n] || {}, parsed[n]); }
+  }
+  return buildFerien(rows, persons, ymd(from), ymd(to), sources);
+}
+
+function findFile(year) {
+  const it = DriveApp.searchFiles("title contains 'Pikettliste_" + year + "' and trashed = false");
+  return it.hasNext() ? it.next().getId() : null;
+}
+
+function ymd(d) {
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+function xmlText(s) {
+  return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+
+function colNum(letters) {
+  let n = 0;
+  for (let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return n;
+}
+
+/** Liest eine Ferienliste (entpackte xlsx: Pfad -> XML-Text) zu {Name: {JJJJ-MM-TT: Art}}. */
+function parseFerienliste(files, year) {
+  const strings = [];
+  const sst = files['xl/sharedStrings.xml'] || '';
+  sst.replace(/<si>([\s\S]*?)<\/si>/g, function (_, si) {
+    let t = '';
+    si.replace(/<t[^>]*>([\s\S]*?)<\/t>/g, function (__, x) { t += x; return ''; });
+    strings.push(xmlText(t));
+    return '';
+  });
+  const styles = files['xl/styles.xml'] || '';
+  const fills = [];
+  ((styles.match(/<fills[^>]*>([\s\S]*?)<\/fills>/) || [])[1] || '').replace(/<fill>([\s\S]*?)<\/fill>/g, function (_, f) {
+    const m = f.match(/patternType="solid"[\s\S]*?<fgColor rgb="([0-9A-Fa-f]{8})"/);
+    fills.push(m ? m[1].toUpperCase() : null);
+    return '';
+  });
+  const xfFill = [];
+  ((styles.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '').replace(/<xf\b([^>]*)>/g, function (_, a) {
+    const m = a.match(/fillId="(\d+)"/);
+    xfFill.push(m ? fills[+m[1]] : null);
+    return '';
+  });
+  const sheetName = Object.keys(files).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort()[0];
+  const xml = files[sheetName];
+  const cells = {};   // Zeile -> {Spalte: {v, fill}}
+  const re = /<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    const attrs = m[3], inner = m[4] || '';
+    const s = (attrs.match(/\bs="(\d+)"/) || [])[1];
+    const t = (attrs.match(/\bt="(\w+)"/) || [])[1];
+    let v = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+    if (v != null && t === 's') v = strings[+v];
+    else if (v == null) { const is = inner.match(/<t[^>]*>([\s\S]*?)<\/t>/); if (is) v = xmlText(is[1]); }
+    const fill = s != null ? xfFill[+s] : null;
+    if (v == null && !fill) continue;
+    const r = +m[2];
+    (cells[r] = cells[r] || {})[colNum(m[1])] = { v: v, fill: fill };
+  }
+  const rowNums = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
+  // Monatsblöcke: Monatsname in Spalte F (6); Tageszahlen zwei Zeilen darunter
+  const blocks = [];
+  for (const r of rowNums) {
+    const c = cells[r][6];
+    if (c && typeof c.v === 'string' && MONTHS[c.v.trim().toLowerCase()]) blocks.push({ row: r, month: MONTHS[c.v.trim().toLowerCase()] });
+  }
+  const out = {};
+  blocks.forEach(function (b, bi) {
+    const dayRow = cells[b.row + 2] || {};
+    const end = bi + 1 < blocks.length ? blocks[bi + 1].row : Infinity;
+    const colDate = {};
+    let month = b.month, prev = 0;
+    Object.keys(dayRow).map(Number).sort(function (a, b2) { return a - b2; }).forEach(function (col) {
+      if (col < 6) return;
+      const d = parseInt(dayRow[col].v, 10);
+      if (!(d >= 1 && d <= 31)) return;
+      if (d < prev) month++;
+      prev = d;
+      if (month > 12) return;
+      colDate[col] = year + '-' + ('0' + month).slice(-2) + '-' + ('0' + d).slice(-2);
+    });
+    for (const r of rowNums) {
+      if (r <= b.row + 2 || r >= end) continue;
+      const nameCell = cells[r][2];
+      const name = nameCell && typeof nameCell.v === 'string' ? nameCell.v.trim() : '';
+      if (!name) continue;
+      for (const col in colDate) {
+        const c = cells[r][col];
+        const art = c && c.fill && COLORS[c.fill];
+        if (art) (out[name] = out[name] || {})[colDate[col]] = art;
+      }
+    }
+  });
+  return out;
+}
+
+function norm(s) {
+  return String(s).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/[^a-z]/g, '');
+}
+
+function dist(a, b) {
+  const dp = [];
+  for (let i = 0; i <= a.length; i++) { dp[i] = [i]; }
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  }
+  return dp[a.length][b.length];
+}
+
+/** Ordnet Equipen-Namen (z. B. «Fadil, Vincenzo») den Personen der Ferienliste zu. */
+function matchPerson(token, names) {
+  const t = norm(token);
+  if (!t) return null;
+  if (ALIAS[t]) return names.indexOf(ALIAS[t]) >= 0 ? ALIAS[t] : null;
+  let hits = names.filter(function (n) { return n.split(/[\s-]+/).some(function (w) { return norm(w) === t; }); });
+  if (!hits.length && t.length >= 5) hits = names.filter(function (n) { return n.split(/[\s-]+/).some(function (w) { return dist(norm(w), t) <= 1; }); });
+  return hits.length === 1 ? hits[0] : null;
+}
+
+function buildFerien(rows, persons, from, to, sources) {
+  const names = Object.keys(persons);
+  // Feiertage: an diesem Tag bei mindestens 60 % der Personen grau
+  const count = {};
+  names.forEach(function (n) { for (const d in persons[n]) if (persons[n][d] === 'Feiertag') count[d] = (count[d] || 0) + 1; });
+  const feiertage = Object.keys(count).filter(function (d) { return count[d] >= names.length * 0.6 && d >= from && d <= to; }).sort();
+  const teams = [];
+  for (let i = 4; i < rows.length; i++) {
+    const r = rows[i], a = String(r[0] || '').trim();
+    const body = r.slice(2, 9).some(function (x) { return String(x).trim(); });
+    if (!a || body || /einteilen|schächte/i.test(a)) continue;
+    const members = [];
+    a.replace(/[()]/g, '').split(/\s*[,/]\s*/).forEach(function (tok) {
+      const p = matchPerson(tok, names);
+      if (p) members.push({ token: tok.trim(), person: p });
+    });
+    if (members.length) teams.push({ team: a, members: members });
+  }
+  const abs = [];
+  teams.forEach(function (t) {
+    t.members.forEach(function (m) {
+      const days = persons[m.person];
+      Object.keys(days).sort().forEach(function (d) {
+        if (d < from || d > to || days[d] === 'Feiertag') return;
+        abs.push({ team: t.team, who: m.token, art: days[d], date: d });
+      });
+    });
+  });
+  return { feiertage: feiertage, abs: abs, sources: sources };
 }

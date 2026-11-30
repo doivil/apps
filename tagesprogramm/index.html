@@ -219,7 +219,8 @@ tr:last-child td{border-bottom:none}
       <li>«KW40» = Montag dieser Woche, «Oktober 2026» = 1. Arbeitstag des Monats, «… Ende Jahr» = bis 18.12. Mittag (letzter, halber Arbeitstag vor den Betriebsferien). Diese Balken sind schraffiert, ebenso Daten mit «?».</li>
       <li>Ist «Personal/Fristen» leer, steht der Eintrag schraffiert ganz links am Beginn des Zeitplans. Dasselbe gilt für Einträge ohne festes Datum («KW…», «November», Datum mit «?»), deren Termin vor der Vorwoche liegt.</li>
       <li>Der Zeitplan beginnt am Montag der Vorwoche. Einsätze, die vorher schon beendet waren, stehen unter «Ohne festen Termin» als «vorbei».</li>
-      <li>Absenzen werden aus der Spalte «Absenzen» der jeweiligen Equipe gelesen.</li>
+      <li>Absenzen werden aus der Spalte «Absenzen» der jeweiligen Equipe gelesen. Dazu kommen automatisch Ferien und Schultage der Equipen-Mitglieder aus der Ferienliste im Drive (Ferien-/Pikettliste des Jahres); was schon in «Absenzen» steht, erscheint nicht doppelt.</li>
+      <li>Feiertage aus der Ferienliste (grau markiert) zählen wie Wochenenden nicht als Arbeitstage.</li>
       <li>Der 18.12.2026 ist ein halber Arbeitstag (0.5 Tg, nur Vormittag). Die Betriebsferien vom 18.12. Mittag bis 04.01.2027 zählen wie Wochenenden nicht als Arbeitstage: Einsätze laufen danach weiter, Starts in dieser Zeit rücken auf den 05.01.</li>
     </ul>
   </details>
@@ -246,7 +247,10 @@ const MONTHS = ["januar","februar","märz","april","mai","juni","juli","august",
 /* ---------- Hilfen ---------- */
 const addD=(dt,n)=>{const x=new Date(dt);x.setDate(x.getDate()+n);return x};
 const CLOSED_R=CLOSED.map(([a,b])=>[new Date(a[2],a[1]-1,a[0]),new Date(b[2],b[1]-1,b[0])]);
-const isWE=(dt)=>dt.getDay()===0||dt.getDay()===6||CLOSED_R.some(([a,b])=>dt>=a&&dt<=b);
+let FERIEN=null;const OFF=new Set();  // Feiertage aus der Ferienliste (JJJJ-MM-TT)
+const dkey=(dt)=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const isFeiertag=(dt)=>OFF.has(dkey(dt));
+const isWE=(dt)=>dt.getDay()===0||dt.getDay()===6||CLOSED_R.some(([a,b])=>dt>=a&&dt<=b)||OFF.has(dkey(dt));
 const HALF_T=new Set(HALF.map(([d,m,y])=>+new Date(y,m-1,d)));
 const isHalf=(dt)=>HALF_T.has(+new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()));
 const cap=(dt)=>isWE(dt)?0:(isHalf(dt)?.5:1);
@@ -413,6 +417,28 @@ function parseAbsences(text){
   return out;
 }
 
+// Ferien/Schule aus der Ferienliste (Drive) zur Equipe hinzufügen; was schon in der Spalte «Absenzen» steht, nicht doppelt
+function addListAbsences(g){
+  if(!FERIEN||!Array.isArray(FERIEN.abs))return;
+  const ps=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+  const by={};
+  for(const x of FERIEN.abs)if(x.team===g.raw)(by[x.who+'|'+x.art]=by[x.who+'|'+x.art]||[]).push(ps(x.date));
+  const nw=s=>squash(s).toLowerCase();
+  for(const k in by){
+    const [who,art]=k.split('|');const ds=by[k].sort((a,b)=>a-b);
+    const runs=[];
+    for(const d of ds){if(cap(d)<=0)continue;const r=runs[runs.length-1];
+      // zusammenhängend, wenn dazwischen nur Wochenenden/Feiertage liegen (Betriebsferien trennen)
+      let gapOk=false;if(r&&(d-r[1])/864e5<=4){gapOk=true;for(let x=addD(r[1],1);x<d;x=addD(x,1))if(!isWE(x)||isHol(x)){gapOk=false;break}}
+      if(gapOk)r[1]=d;else runs.push([d,d])}
+    for(const [a,b] of runs){
+      const dup=g.abs.some(t=>nw(t.who||'')===nw(who)&&t.start<=b&&endDay(t.start,t.days||1)>=a);
+      if(dup)continue;
+      const days=workdays(a,b);if(days<=0)continue;
+      g.abs.push({start:a,days,off:0,label:`${who} ${art}`,who,src:'liste'});
+    }
+  }
+}
 function buildModel(rows){
   const groups=[],open=[];let g=null;
   for(let i=0;i<rows.length;i++){
@@ -423,7 +449,7 @@ function buildModel(rows){
     const body=r.slice(2,9).some(x=>String(x).trim());
     if(A&&!body){
       let team=A.replace(/\s*[,/]\s*/g,' / ');team=team.charAt(0).toUpperCase()+team.slice(1);
-      g={team,skip:EXCLUDE_TEAMS.some(re=>re.test(A)),abs:parseAbsences(r[10]),tasks:[]};
+      g={team,raw:A,skip:EXCLUDE_TEAMS.some(re=>re.test(A)),abs:parseAbsences(r[10]),tasks:[]};
       groups.push(g);continue;
     }
     if(!String(r[4]).trim())continue;
@@ -435,7 +461,9 @@ function buildModel(rows){
   const vis=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   // «Zum Einteilen» immer als letzte Rubrik
   const isEint=x=>/^zum einteilen$/i.test(x.team.trim());
-  return {groups:vis.filter(x=>!isEint(x)).concat(vis.filter(isEint)),open};
+  for(const g of groups)addListAbsences(g);
+  const vis2=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
+  return {groups:vis2.filter(x=>!isEint(x)).concat(vis2.filter(isEint)),open};
 }
 
 /* ---------- Darstellung ---------- */
@@ -629,10 +657,11 @@ function load(csvText){const first=!MODEL;MODEL=buildModel(parseCSV(csvText));re
 
 /* Daten: Google-Apps-Script liefert die Zeilen des Blatts «Baustellen» (ohne Telefonnummern/E-Mails) */
 const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
-function loadRows(rows){const first=!MODEL;MODEL=buildModel(rows);render();if(first)toToday(false)}
+function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
+function loadRows(rows,ferien){setFerien(ferien);const first=!MODEL;MODEL=buildModel(rows);render();if(first)toToday(false)}
 let busy=false,lastFetch=0;
 function showStand(mod,extra){setStatus(extra==='offline'?'warn':'live',`Stand Tabelle: ${mod?fmtTS(new Date(mod)):'unbekannt'} · KW${isoWeek(TODAY)}${extra==='offline'?' · keine Verbindung, gespeicherter Stand':''}`)}
-try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows);showStand(c.modified,'cache')}}catch(e){}
+try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien);showStand(c.modified,'cache')}}catch(e){}
 async function refresh(){
   if(busy)return;busy=true;btnLive.disabled=true;lastFetch=Date.now();
   if(!EXEC||EXEC.startsWith('__')){setStatus('warn','Datenquelle noch nicht eingerichtet.');busy=false;btnLive.disabled=false;return}
@@ -641,8 +670,8 @@ async function refresh(){
     const r=await fetch(EXEC+(EXEC.includes('?')?'&':'?')+'t='+Date.now(),{credentials:'omit',signal:ctrl?ctrl.signal:undefined});
     const d=JSON.parse(await r.text());
     if(!d.ok||!Array.isArray(d.rows))throw new Error(d.error||'Unerwartete Antwort');
-    loadRows(d.rows);showStand(d.modified);
-    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows}));
+    loadRows(d.rows,d.ferien);showStand(d.modified);
+    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null}));
   }catch(e){
     if(MODEL){const c=JSON.parse(store.get('tpg.data')||'null');showStand(c&&c.modified,'offline')}
     else setStatus('warn','Tagesprogramm konnte nicht geladen werden. Bitte Verbindung prüfen und «Neu laden» tippen.');
