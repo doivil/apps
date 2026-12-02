@@ -294,7 +294,7 @@ async function openAuftrag(b){
 function closeAuftrag(){$('pv').classList.remove('on');document.body.style.overflow=''}
 function openDetail(b){const x=EXT.find(e=>e.b===b),pv=$('pv'),ps=$('pvs');
   $('pvn').textContent='Arbeitsauftrag '+b+' · Detail';$('pvo').textContent=x.firma;
-  ps.innerHTML='<img src="'+x.detail+'?v=2" alt="Detailplan Arbeitsauftrag '+b+'" style="display:block;width:100%;max-width:1100px;margin:0 auto;border-radius:8px">';
+  ps.innerHTML='<img src="'+x.detail+'?v=3" alt="Detailplan Arbeitsauftrag '+b+'" style="display:block;width:100%;max-width:1100px;margin:0 auto;border-radius:8px">';
   pv.classList.add('on');document.body.style.overflow='hidden';try{history.pushState({pv:1},'')}catch(e){}}
 $('m').addEventListener('click',e=>{const b=e.target.closest('.open');if(!b)return;if(b.dataset.d)openDetail(b.dataset.d);else openAuftrag(b.dataset.b)});
 $('pvx').onclick=()=>{closeAuftrag();try{if(history.state&&history.state.pv)history.back()}catch(e){}};
