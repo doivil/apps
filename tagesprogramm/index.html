@@ -109,7 +109,7 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .bar .in{overflow:hidden;text-overflow:ellipsis}
 .abs{position:absolute;top:7px;height:20px;border-radius:3px;z-index:1;background:repeating-linear-gradient(135deg,var(--absence) 0 3px,var(--absence-soft) 3px 6px);font:500 10.5px var(--f-body);color:var(--fg);display:flex;align-items:center;white-space:nowrap;box-sizing:border-box}
 .abs span{background:var(--group);padding:0 4px;margin-left:3px;border-radius:2px;line-height:15px}
-#grid .abs{background:var(--abs-c,var(--absence));border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
+#grid .abs{background-color:var(--abs-c,var(--absence));background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px);background-size:var(--day-w) 100%;background-position:-1px 0;border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
 #grid .abs span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);margin:0;background:var(--group);color:var(--abs-c,var(--absence-ink));font-weight:600;padding:0 4px;border-radius:2px;white-space:nowrap;z-index:2}
 #grid .abs.in span{position:static;transform:none;background:none;color:var(--absence-fg);margin-left:3px}
 .ms{position:absolute;top:10px;width:10px;height:10px;background:var(--milestone);transform:rotate(45deg);z-index:2;border:1px solid var(--surface)}
