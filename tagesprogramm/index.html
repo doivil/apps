@@ -19,6 +19,7 @@
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
   --head-bg:#f2c200; --head-fg:#1b1b1b; --head-muted:#4a4127;
+  --spez:#7b4bc4; --spez-soft:#f3eefb; --spez-ink:#5a2f9e; --spez-line:#d9cbef;
   --grid:rgba(60,50,20,.09); --we-veil:rgba(255,253,247,.38);
   --bg:#f4f1e8; --surface:#fffdf7; --fg:#1b1b1b; --muted:#6b665a; --line:#e2dccb; --line-strong:#c9c1aa;
   --weekend:#efe9d8; --group:#ece6d3;
@@ -34,11 +35,11 @@
   --label-w:250px; --day-w:16px; --row-h:30px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --head-bg:#e0b400; --head-fg:#141414; --head-muted:#3a3218; --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --head-bg:#e0b400; --head-fg:#141414; --head-muted:#3a3218; --spez:#9b6be6; --spez-soft:#251d38; --spez-ink:#cbb3f2; --spez-line:#4a3a6b; --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --head-bg:#e0b400; --head-fg:#141414; --head-muted:#3a3218; --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --head-bg:#e0b400; --head-fg:#141414; --head-muted:#3a3218; --spez:#9b6be6; --spez-soft:#251d38; --spez-ink:#cbb3f2; --spez-line:#4a3a6b; --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
@@ -122,6 +123,14 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 #grid .abs{background-color:var(--abs-c,var(--absence));background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px);background-size:var(--day-w) 100%;background-position:-1px 0;border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
 #grid .abs span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);margin:0;background:var(--group);color:var(--abs-c,var(--absence-ink));font-weight:600;padding:0 4px;border-radius:2px;white-space:nowrap;z-index:2}
 #grid .abs.in span{position:static;transform:none;background:none;color:var(--absence-fg);margin-left:3px}
+.row.spezrow{background:var(--spez-soft)}
+.row.spezrow .lab{background:var(--spez-soft);color:var(--spez-ink);border-left:5px solid var(--spez)}
+.row.spezrow .lab .t{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.row.spezrow .lab .m{font:11px var(--f-body);color:var(--spez-ink);opacity:.85}
+.spz{position:absolute;height:18px;border-radius:9px;background:var(--spez);color:#fff;font:600 10.5px/18px var(--f-body);padding:0 8px;white-space:nowrap;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.2);overflow:hidden;box-sizing:border-box}
+.spbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--spez-soft);border:1px solid var(--spez-line);border-left:5px solid var(--spez);border-radius:6px;padding:7px 12px;font:13px var(--f-body);color:var(--spez-ink)}
+.spbar b{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.spbar span{background:var(--surface);border:1px solid var(--spez-line);border-radius:999px;padding:2px 10px}
 .aue{position:absolute;top:9px;width:12px;height:12px;background:var(--aue);transform:rotate(45deg);z-index:3;border:1px solid var(--surface)}
 .litem .w i.aueL{font-style:normal;font-weight:700;color:var(--aue)}
 .ms{position:absolute;top:10px;width:10px;height:10px;background:var(--milestone);transform:rotate(45deg);z-index:2;border:1px solid var(--surface)}
@@ -235,6 +244,7 @@ tr:last-child td{border-bottom:none}
       <li>Der Zeitplan beginnt am Montag der Vorwoche. Einsätze, die vorher schon beendet waren, stehen unter «Ohne festen Termin» als «vorbei».</li>
       <li>Absenzen werden aus der Spalte «Absenzen» der jeweiligen Equipe gelesen. Ferien kommen immer aus der Ferienliste im Drive (Ferien-/Pikettliste des Jahres); Ferien-Einträge in «Absenzen» und Einträge derselben Person an ihren Ferientagen werden dafür ausgeblendet.</li>
       <li>Feiertage aus der Ferienliste (grau markiert) zählen wie Wochenenden nicht als Arbeitstage.</li>
+      <li>Der Abschnitt «Spezielles/Weiterbildungen/Schulungen» erscheint im Zeitplan als violette Zeile oben und in der Liste als violette Leiste. Titel aus «Strasse / Nr. / Ort», Teilnehmer aus «Ausführung / Beschrieb», Tage aus «Personal/Fristen» (z.B. «16., 17., 18.11.» oder «16.-18.11.»).</li>
       <li>Der 18.12.2026 ist ein halber Arbeitstag (0.5 Tg, nur Vormittag). Die Betriebsferien vom 18.12. Mittag bis 03.01.2027 zählen wie Wochenenden nicht als Arbeitstage: Einsätze laufen danach weiter, Starts in dieser Zeit rücken auf Montag 04.01. (erster Arbeitstag).</li>
     </ul>
   </details>
@@ -556,6 +566,20 @@ function render(){
   const days=el('div','days lane');days.style.width=W+'px';
   for(let i=0;i<DAYS;i++){const dt=addD(START,i);const c=['dy'];if(isHol(dt))c.push('hol');else if(isWE(dt))c.push('we');else if(isHalf(dt))c.push('half');if(dt.getDay()===1)c.push('mon');if(+dt===+TODAY)c.push('td');days.appendChild(el('div',c.join(' '),dt.getDate()))}
   r2.appendChild(days);head.appendChild(r2);grid.appendChild(head);
+  if(SPEZ.length){
+    const sr=el('div','row spezrow');const undated=SPEZ.filter(x=>!x.runs.length);
+    const lab=el('div','lab',`<div class="t">Spezielles · Kurse</div>${undated.length?`<div class="m" title="${esc(undated.map(x=>x.title+(x.who?' · '+x.who:'')).join(', '))}">ohne Datum: ${esc(undated.map(x=>x.title).join(', '))}</div>`:''}`);
+    sr.appendChild(lab);const sl=el('div','lane');sl.style.width=W+'px';laneBg(sl,w);
+    const its=[];
+    for(const x of SPEZ)for(const [a,b] of x.runs){const s0=idx(a),s1=idx(b)+1;if(s1<0||s0>DAYS)continue;
+      const txt=x.title+(x.who?' · '+x.who:'');const bw=Math.max((s1-s0)*w,txt.length*6+18);its.push({x,a,b,s0,txt,x0:s0*w,x1:s0*w+bw,bw})}
+    its.sort((p,q)=>p.x0-q.x0);const ends=[];
+    for(const it of its){let k=ends.findIndex(e=>e<=it.x0-4);if(k<0){k=ends.length;ends.push(0)}ends[k]=it.x1;it.lane=k}
+    sr.style.height=Math.max(28,8+Math.max(1,ends.length)*22)+'px';
+    for(const it of its){const p=el('div','spz',esc(it.txt));p.style.left=it.x0+'px';p.style.width=it.bw+'px';p.style.top=(5+it.lane*22)+'px';
+      hover(p,`<b>${esc(it.x.title)}</b>${it.x.who?'<br>'+esc(it.x.who):''}<br>${fmtL(it.a)}${+it.b!==+it.a?' – '+fmtL(it.b):''}`);sl.appendChild(p)}
+    sr.appendChild(sl);grid.appendChild(sr);
+  }
 
   for(const g of visGroups()){
     const gr=el('div','row group');gr.appendChild(el('div','lab',`<div class="t">${esc(g.team)}</div>`));
@@ -656,6 +680,9 @@ const wd=dt=>dt.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','');
 function renderList(){
   if(VIEW!=='list'){return}
   listEl.innerHTML='';const lim=addD(TODAY,-7);
+  {const show=SPEZ.filter(x=>!x.runs.length||x.runs.some(([,b])=>b>=lim));
+   if(show.length){const f2=d=>`${d.getDate()}.${d.getMonth()+1}.`;
+     listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', '):' · ohne Datum'}</span>`).join('')))}}
   for(const g of visGroups()){
     const box=el('div','lgroup');{const n=g.tasks.filter(t=>t.end>=addD(TODAY,-7)).length;box.appendChild(el('h3','',`<span>${esc(g.team)}</span><small>${n} ${n===1?'Einsatz':'Einsätze'}</small>`))}
     const abs=g.abs.map(a=>{const [,,last]=span(a.start,a.days,a.off);return {a,last}}).filter(x=>x.last>=TODAY).sort((x,y)=>x.a.start-y.a.start);
@@ -684,11 +711,35 @@ function load(csvText){const first=!MODEL;MODEL=buildModel(parseCSV(csvText));re
 
 /* Daten: Google-Apps-Script liefert die Zeilen des Blatts «Baustellen» (ohne Telefonnummern/E-Mails) */
 const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
+// «Spezielles/Weiterbildungen/Schulungen»: Titel, Teilnehmer und Tage aus den Zeilen des Abschnitts
+let SPEZ=[];
+function parseDayList(txt){
+  const toks=[];const re=/(\d{1,2})\.(?:(\d{1,2})(?:\.(\d{4}|\d{2}(?!\d)))?\.?)?/g;let m;
+  while((m=re.exec(txt)))toks.push({d:+m[1],m:m[2]?+m[2]:null,y:m[3]?+m[3]:null,i:m.index,end:re.lastIndex});
+  for(let k=toks.length-1,mm=null,yy=null;k>=0;k--){if(toks[k].m){mm=toks[k].m;yy=toks[k].y}else{toks[k].m=mm;toks[k].y=yy}}
+  const days=[];
+  toks.forEach((t,k)=>{if(!t.m)return;const dt=mkDate(t.d,t.m,t.y);if(!dt)return;
+    const sep=k>0?txt.slice(toks[k-1].end,t.i):'';
+    if(k>0&&/^\s*(-|–|bis)\s*$/.test(sep)&&days.length){let x=addD(days[days.length-1],1);while(x<dt){days.push(x);x=addD(x,1)}}
+    days.push(dt)});
+  return [...new Map(days.map(d=>[+d,d])).values()].sort((a,b)=>a-b);
+}
+function setSpez(rows){
+  SPEZ=[];
+  for(const r0 of rows||[]){const r=r0.map(x=>squash(x));
+    const title=r[4]||r[6]||r[2]||r[8];if(!title)continue;
+    const who=r[4]?r[6]:'';
+    const days=parseDayList([r[8],r[9],r[5],r[6]].join(' '));
+    // zusammenhängende Tage zu Blöcken
+    const runs=[];for(const d of days){const l=runs[runs.length-1];if(l&&(d-l[1])/864e5<=1)l[1]=d;else runs.push([d,d])}
+    SPEZ.push({title,who,runs,txt:r[8]||''});
+  }
+}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
-function loadRows(rows,ferien){setFerien(ferien);const first=!MODEL;MODEL=buildModel(rows);render();if(first)toToday(false)}
+function loadRows(rows,ferien,spez){setFerien(ferien);setSpez(spez);const first=!MODEL;MODEL=buildModel(rows);render();if(first)toToday(false)}
 let busy=false,lastFetch=0;
 function showStand(mod,extra){setStatus(extra==='offline'?'warn':'live',`Stand Tabelle: ${mod?fmtTS(new Date(mod)):'unbekannt'} · KW${isoWeek(TODAY)}${extra==='offline'?' · keine Verbindung, gespeicherter Stand':''}`)}
-try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien);showStand(c.modified,'cache')}}catch(e){}
+try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien,c.spez);showStand(c.modified,'cache')}}catch(e){}
 async function refresh(){
   if(busy)return;busy=true;btnLive.disabled=true;lastFetch=Date.now();
   if(!EXEC||EXEC.startsWith('__')){setStatus('warn','Datenquelle noch nicht eingerichtet.');busy=false;btnLive.disabled=false;return}
@@ -697,8 +748,8 @@ async function refresh(){
     const r=await fetch(EXEC+(EXEC.includes('?')?'&':'?')+'t='+Date.now(),{credentials:'omit',signal:ctrl?ctrl.signal:undefined});
     const d=JSON.parse(await r.text());
     if(!d.ok||!Array.isArray(d.rows))throw new Error(d.error||'Unerwartete Antwort');
-    loadRows(d.rows,d.ferien);showStand(d.modified);
-    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null}));
+    loadRows(d.rows,d.ferien,d.spez);showStand(d.modified);
+    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null,spez:d.spez||[]}));
   }catch(e){
     if(MODEL){const c=JSON.parse(store.get('tpg.data')||'null');showStand(c&&c.modified,'offline')}
     else setStatus('warn','Tagesprogramm konnte nicht geladen werden. Bitte Verbindung prüfen und «Neu laden» tippen.');
