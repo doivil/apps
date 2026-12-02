@@ -4,6 +4,7 @@
  * Liefert
  *  - rows: das Blatt «Baustellen» der Tabelle TAGESPROGRAMM bis zum Abschnitt «Abklärungen (ALLE)»,
  *    Spalten A–K, ohne Telefonnummern und E-Mail-Adressen;
+ *  - spez: die Zeilen des Abschnitts «Spezielles/Weiterbildungen/Schulungen» (gleich bereinigt);
  *  - ferien: aus den Ferienlisten (Excel im Drive) die Feiertage und, nur für Personen der Equipen,
  *    Ferien (hellblau) und Schule (violett) im Zeitraum von 5 Wochen zurück bis 7 Monate voraus.
  * Alle Dateien werden nur gelesen. Bereitgestellt als Web-App (Ausführen als: Ich · Zugriff: Jeder).
@@ -37,10 +38,19 @@ function doGet() {
       if (/^\s*Abklärungen/i.test(r[0])) break;
       rows.push(r.map(clean));
     }
+    const spez = [];
+    const si = values.findIndex(function (r) { return /^\s*Spezielles/i.test(r[0]); });
+    if (si >= 0) {
+      for (let i = si + 1; i < values.length; i++) {
+        const r = values[i];
+        if (String(r[0]).trim()) break;                 // nächster Abschnitt
+        if (r.slice(1).some(function (x) { return String(x).trim(); })) spez.push(r.map(clean));
+      }
+    }
     const modified = DriveApp.getFileById(SHEET_ID).getLastUpdated().toISOString();
     let ferien = null;
     try { ferien = ferienFuer(rows); } catch (e) { ferien = { error: String(e && e.message || e) }; }
-    return json({ ok: true, modified: modified, rows: rows, ferien: ferien });
+    return json({ ok: true, modified: modified, rows: rows, spez: spez, ferien: ferien });
   } catch (e) {
     return json({ ok: false, error: String(e && e.message || e) });
   }
