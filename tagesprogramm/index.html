@@ -183,7 +183,7 @@ tr:last-child td{border-bottom:none}
       <span><i class="sw abs"></i>Absenz</span>
       <span><i class="sw today"></i>Heute</span>
       <span><i class="sw off"></i>Wochenende</span>
-      <span><i class="sw hol"></i>Betriebsferien 18.12. ab Mittag – 04.01.</span>
+      <span><i class="sw hol"></i>Betriebsferien 18.12. ab Mittag – 03.01.</span>
     </div>
     <div class="controls">
       <button id="btnLive" type="button" hidden>Neu laden</button>
@@ -223,7 +223,7 @@ tr:last-child td{border-bottom:none}
       <li>Der Zeitplan beginnt am Montag der Vorwoche. Einsätze, die vorher schon beendet waren, stehen unter «Ohne festen Termin» als «vorbei».</li>
       <li>Absenzen werden aus der Spalte «Absenzen» der jeweiligen Equipe gelesen. Ferien kommen immer aus der Ferienliste im Drive (Ferien-/Pikettliste des Jahres); Ferien-Einträge in «Absenzen» und Einträge derselben Person an ihren Ferientagen werden dafür ausgeblendet.</li>
       <li>Feiertage aus der Ferienliste (grau markiert) zählen wie Wochenenden nicht als Arbeitstage.</li>
-      <li>Der 18.12.2026 ist ein halber Arbeitstag (0.5 Tg, nur Vormittag). Die Betriebsferien vom 18.12. Mittag bis 04.01.2027 zählen wie Wochenenden nicht als Arbeitstage: Einsätze laufen danach weiter, Starts in dieser Zeit rücken auf den 05.01.</li>
+      <li>Der 18.12.2026 ist ein halber Arbeitstag (0.5 Tg, nur Vormittag). Die Betriebsferien vom 18.12. Mittag bis 03.01.2027 zählen wie Wochenenden nicht als Arbeitstage: Einsätze laufen danach weiter, Starts in dieser Zeit rücken auf Montag 04.01. (erster Arbeitstag).</li>
     </ul>
   </details>
 </div>
@@ -235,7 +235,7 @@ const EXCLUDE_TEAMS = [/^kevin$/i];
 const STOP = /^(Abklärungen|Reich Roland|Amine|Elsa|Marcel|Rechnung|Spezielles)/i;
 const ENDE_JAHR = [18,12];
 // Betriebsferien: gelten wie Wochenenden als arbeitsfrei (jeweils inkl. Start- und Enddatum)
-const CLOSED = [[[19,12,2026],[4,1,2027]]];
+const CLOSED = [[[19,12,2026],[3,1,2027]]];
 // Halbe Arbeitstage (nur Vormittag)
 const HALF = [[18,12,2026]];
 // Entscheide aus der Abstimmung mit Livio; greifen nur, solange die Tabelle selbst nichts angibt
