@@ -438,7 +438,8 @@ function addListAbsences(g){
     for(const [a,b] of runs){
       const days=workdays(a,b);if(days<=0)continue;
       g.abs=g.abs.filter(t=>t.src||!(nw(t.who||'')===nw(who)&&t.start<=b&&endDay(t.start,t.days||1)>=a));
-      g.abs.push({start:a,days,off:0,label:`${who} ${art}`,who,src:'liste'});
+      // kurze Abwesenheiten (bis 2 Arbeitstage) heissen «frei», längere «Ferien»
+      g.abs.push({start:a,days,off:0,label:`${who} ${art==='Ferien'&&days<=2?'frei':art}`,who,src:'liste'});
     }
   }
 }
