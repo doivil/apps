@@ -572,12 +572,12 @@ function render(){
     sr.appendChild(lab);const sl=el('div','lane');sl.style.width=W+'px';laneBg(sl,w);
     const its=[];
     for(const x of SPEZ)for(const [a,b] of x.runs){const s0=idx(a),s1=idx(b)+1;if(s1<0||s0>DAYS)continue;
-      const txt=x.title+(x.who?' · '+x.who:'');const bw=Math.max((s1-s0)*w,txt.length*6+18);its.push({x,a,b,s0,txt,x0:s0*w,x1:s0*w+bw,bw})}
+      const txt=x.title+(x.time?' '+x.time:'')+(x.who?' · '+x.who:'');const bw=Math.max((s1-s0)*w,txt.length*6+18);its.push({x,a,b,s0,txt,x0:s0*w,x1:s0*w+bw,bw})}
     its.sort((p,q)=>p.x0-q.x0);const ends=[];
     for(const it of its){let k=ends.findIndex(e=>e<=it.x0-4);if(k<0){k=ends.length;ends.push(0)}ends[k]=it.x1;it.lane=k}
     sr.style.height=Math.max(28,8+Math.max(1,ends.length)*22)+'px';
     for(const it of its){const p=el('div','spz',esc(it.txt));p.style.left=it.x0+'px';p.style.width=it.bw+'px';p.style.top=(5+it.lane*22)+'px';
-      hover(p,`<b>${esc(it.x.title)}</b>${it.x.who?'<br>'+esc(it.x.who):''}<br>${fmtL(it.a)}${+it.b!==+it.a?' – '+fmtL(it.b):''}`);sl.appendChild(p)}
+      hover(p,`<b>${esc(it.x.title)}</b>${it.x.who?'<br>'+esc(it.x.who):''}<br>${fmtL(it.a)}${+it.b!==+it.a?' – '+fmtL(it.b):''}${it.x.time?', '+it.x.time+' Uhr':''}`);sl.appendChild(p)}
     sr.appendChild(sl);grid.appendChild(sr);
   }
 
@@ -682,7 +682,7 @@ function renderList(){
   listEl.innerHTML='';const lim=addD(TODAY,-7);
   {const show=SPEZ.filter(x=>!x.runs.length||x.runs.some(([,b])=>b>=lim));
    if(show.length){const f2=d=>`${d.getDate()}.${d.getMonth()+1}.`;
-     listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', '):' · ohne Datum'}</span>`).join('')))}}
+     listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', ')+(x.time?' '+x.time:''):' · ohne Datum'}</span>`).join('')))}}
   for(const g of visGroups()){
     const box=el('div','lgroup');{const n=g.tasks.filter(t=>t.end>=addD(TODAY,-7)).length;box.appendChild(el('h3','',`<span>${esc(g.team)}</span><small>${n} ${n===1?'Einsatz':'Einsätze'}</small>`))}
     const abs=g.abs.map(a=>{const [,,last]=span(a.start,a.days,a.off);return {a,last}}).filter(x=>x.last>=TODAY).sort((x,y)=>x.a.start-y.a.start);
@@ -728,11 +728,14 @@ function setSpez(rows){
   SPEZ=[];
   for(const r0 of rows||[]){const r=r0.map(x=>squash(x));
     const title=r[4]||r[6]||r[2]||r[8];if(!title)continue;
-    const who=r[4]?r[6]:'';
-    const days=parseDayList([r[8],r[9],r[5],r[6]].join(' '));
+    const all=[r[8],r[9],r[5],r[6]].join(' ');
+    const days=parseDayList(all);
+    // Teilnehmer nur, wenn in «Ausführung» kein Datum steht
+    const who=r[4]&&!parseDayList(r[6]).length?r[6]:'';
+    const tm=all.match(/\b(\d{1,2})[:.](\d{2})(?!\.?\d)(?:\s*Uhr)?/);const time=tm&&+tm[1]<24&&+tm[2]<60?`${tm[1].padStart(2,'0')}:${tm[2]}`:'';
     // zusammenhängende Tage zu Blöcken
     const runs=[];for(const d of days){const l=runs[runs.length-1];if(l&&(d-l[1])/864e5<=1)l[1]=d;else runs.push([d,d])}
-    SPEZ.push({title,who,runs,txt:r[8]||''});
+    SPEZ.push({title,who,runs,time,txt:r[8]||''});
   }
 }
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
