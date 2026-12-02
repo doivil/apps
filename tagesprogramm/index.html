@@ -18,7 +18,7 @@
 <style>
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
-  --grid:rgba(60,50,20,.09); --we-veil:rgba(255,253,247,.62);
+  --grid:rgba(60,50,20,.09); --we-veil:rgba(255,253,247,.38);
   --bg:#f4f1e8; --surface:#fffdf7; --fg:#1b1b1b; --muted:#6b665a; --line:#e2dccb; --line-strong:#c9c1aa;
   --weekend:#efe9d8; --group:#ece6d3;
   --bar:#f2a900; --bar-fg:#1b1b1b; --bar-soft:#fde7a8;
@@ -33,11 +33,11 @@
   --label-w:250px; --day-w:16px; --row-h:30px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.6); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.6); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
@@ -107,7 +107,8 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .bar.ass .in{background:var(--surface);color:var(--fg);padding:0 4px;border-radius:2px;line-height:14px}
 .bar .bl{position:absolute;left:calc(100% + 6px);color:var(--muted);font:11px var(--f-mono);z-index:1}
 .bar .in{overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
-.bar .wkv{position:absolute;top:0;bottom:0;background:var(--we-veil);pointer-events:none}
+.bar .wkv,#grid .abs .wkv{position:absolute;top:0;bottom:0;background:var(--we-veil);pointer-events:none}
+#grid .abs.in span{position:relative;z-index:1}
 .abs{position:absolute;top:7px;height:20px;border-radius:3px;z-index:1;background:repeating-linear-gradient(135deg,var(--absence) 0 3px,var(--absence-soft) 3px 6px);font:500 10.5px var(--f-body);color:var(--fg);display:flex;align-items:center;white-space:nowrap;box-sizing:border-box}
 .abs span{background:var(--group);padding:0 4px;margin-left:3px;border-radius:2px;line-height:15px}
 #grid .abs{background-color:var(--abs-c,var(--absence));background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px);background-size:var(--day-w) 100%;background-position:-1px 0;border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
@@ -572,7 +573,8 @@ function render(){
       if(k<0){k=ends.length;ends.push(0)}ends[k]=it.x1;it.lane=k;if(pref[who]==null)pref[who]=k}
     const LH=24;if(ends.length>1)gr.style.height=(10+ends.length*LH)+'px';
     for(const {a,s,last,bw,inside,lane,first,days} of merged){
-      const ab=el('div','abs',`<span>${esc(a.label)}</span>`);ab.style.left=s*w+'px';ab.style.width=bw+'px';if(inside)ab.classList.add('in');ab.style.setProperty('--abs-c',absShade(g,a));
+      const ab=el('div','abs',`<span>${esc(a.label)}</span>`);ab.style.left=s*w+'px';ab.style.width=bw+'px';
+      {const e=s+bw/w;for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';ab.appendChild(v)}}if(inside)ab.classList.add('in');ab.style.setProperty('--abs-c',absShade(g,a));
       if(ends.length>1)ab.style.top=(6+lane*LH)+'px';
       hover(ab,`<b>${esc(a.label)}</b><br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
       gla.appendChild(ab)}
