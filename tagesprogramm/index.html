@@ -23,7 +23,7 @@
   --weekend:#efe9d8; --group:#ece6d3;
   --bar:#f2a900; --bar-fg:#1b1b1b; --bar-soft:#fde7a8;
   --absence:#2563c9; --absence-soft:#d8e5fb; --absence-fg:#ffffff; --absence-ink:#1a4a96;
-  --today:#e2231a; --today-fg:#ffffff; --milestone:#1b1b1b; --ok:#2f7d4f; --warn:#b5671a;
+  --aue:#c4161c; --today:#e2231a; --today-fg:#ffffff; --milestone:#1b1b1b; --ok:#2f7d4f; --warn:#b5671a;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -35,11 +35,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
-  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
+  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
   --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
-  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
+  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
 .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1800px;margin:0 auto}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
@@ -112,6 +112,9 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 #grid .abs{background-color:var(--abs-c,var(--absence));background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px);background-size:var(--day-w) 100%;background-position:-1px 0;border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
 #grid .abs span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);margin:0;background:var(--group);color:var(--abs-c,var(--absence-ink));font-weight:600;padding:0 4px;border-radius:2px;white-space:nowrap;z-index:2}
 #grid .abs.in span{position:static;transform:none;background:none;color:var(--absence-fg);margin-left:3px}
+.aue{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1px;background:var(--aue);z-index:3;border-radius:1px}
+.aue span{position:absolute;left:6px;top:50%;transform:translateY(-50%);font:700 10.5px/1.4 var(--f-body);color:#fff;background:var(--aue);padding:0 6px;border-radius:3px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.litem .w i.aueL{font-style:normal;font-weight:700;color:var(--aue)}
 .ms{position:absolute;top:10px;width:10px;height:10px;background:var(--milestone);transform:rotate(45deg);z-index:2;border:1px solid var(--surface)}
 .tip{position:fixed;z-index:20;background:var(--fg);color:var(--bg);font:12px/1.45 var(--f-body);padding:8px 10px;border-radius:4px;max-width:320px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .tip b{font-weight:600}
@@ -352,6 +355,9 @@ function parseTask(team,r){
   if(start&&t.vague&&start<WIN_START()){start=WIN_START();t.unfixed=true;t.notes.push(`Termin «${t.frist}» ist vorbei, kein festes Datum → ganz links eingeordnet`)}
   {const gd=findDates(String(G));for(const h of gd){if(start&&+h.date===+start)continue;t.ms.push({date:h.date,label:lineLabel(String(G),h,gd)})}}
 
+  // AUE (Abnahme) als verbindlicher Termin, z. B. «AUE: Do 03.12 09.30 Uhr»
+  {const am=fr.match(/AUE\s*:?\s*(?:[A-Za-zÄÖÜäöü]{2,10}\.?,?\s*)?(\d{1,2})\.(\d{1,2})\.?(\d{4}|\d{2}(?!\d))?(?:\s*(?:um\s*)?(\d{1,2})[.:](\d{2})(?:\s*Uhr)?)?/i);
+   if(am){const ad=mkDate(+am[1],+am[2],am[3]?+am[3]:null);if(ad){t.aue={date:ad,time:am[4]?`${am[4].padStart(2,'0')}:${am[5]}`:''};t.ms=t.ms.filter(m=>+m.date!==+ad)}}}
   for(const o of OVERRIDES){
     if(o.ort.test(ortFull)&&(!o.ifNoTg||t.tg==null)&&start){endFix=new Date(o.endDMY[2],o.endDMY[1]-1,o.endDMY[0]);t.notes.push(o.note);t.override=true}
   }
@@ -494,6 +500,7 @@ function spanPieces(start,tg,off=0){
   }
   return out;
 }
+const wdS=dt=>dt.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','');
 function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 // Blautöne für Absenzen: pro Person in einer Equipe ein eigener Ton
 const ABS_SHADES=['#2563c9','#0b2f6b','#0a85c2','#5b5fd6','#3d8fe0','#123f99'];
@@ -573,7 +580,7 @@ function render(){
       const r=el('div','row');
       r.appendChild(el('div','lab',`<div class="t" title="${esc((t.nr?t.nr+' · ':'')+t.ort+' – '+t.arb)}">${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`));
       const ln=el('div','lane');ln.style.width=W+'px';laneBg(ln,w);
-      const msTxt=t.ms.map(m=>`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
+      const msTxt=(t.aue?`<br><b>AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''} (verbindlich)</b>`:'')+t.ms.map(m=>`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
       const tgTxt=String(+t.tg.toFixed(2));
       t.segs.forEach((sg,k)=>{
         const [,,last]=span(sg.start,sg.tg);const pcs=spanPieces(sg.start,sg.tg);
@@ -583,6 +590,7 @@ function render(){
         if((e-s)*w>44)bar.innerHTML=`<span class="in">${lbl}</span>`;else if(lbl)bar.innerHTML=`<span class="bl">${lbl}</span>`;
         hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b><br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
         ln.appendChild(bar)})});
+      if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue',`<span>${esc(lb)}</span>`);d.style.left=(i+.5)*w+'px';hover(d,`<b>Abnahme (AUE) – verbindlicher Termin</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
       for(const m of t.ms){const i=idx(m.date);if(i<0||i>=DAYS)continue;const d=el('div','ms');d.style.left=(i+.5)*w-5+'px';hover(d,`<b>${esc(m.label)}</b><br>${fmtL(m.date)}<br>${esc(t.ort)}`);ln.appendChild(d)}
       r.appendChild(ln);grid.appendChild(r);
     }
@@ -649,9 +657,10 @@ function renderList(){
       if(t.a)cls+=' ass';
       const tg=String(+t.tg.toFixed(2));
       const ms=t.ms.map(m=>`◆ ${fmt(m.date)} ${esc(m.label)}`).join(' · ');
+      const aueL=t.aue?`<i class="aueL">AUE ${wd(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time+' Uhr':''} · verbindlich</i>`:'';
       const it=el('div','litem'+(past?' past':''),
         `<div class="d">${t.unfixed?'offen':`${wd(s)} ${fmt(s)}${+e!==+s?` – ${wd(e)} ${fmt(e)}`:''}`}<small>${tg} Tg${t.a?' · angenommen':''}</small></div>`+
-        `<div class="w"><b>${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${ms?`<i>${ms}</i>`:''}</div>`+
+        `<div class="w"><b>${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${ms?`<i>${ms}</i>`:''}</div>`+
         `<span class="${cls}" title="${esc(t.notes.join(' / '))}">${tag}</span>`);
       box.appendChild(it);
     }
