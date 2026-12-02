@@ -123,11 +123,12 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 #grid .abs{background-color:var(--abs-c,var(--absence));background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px);background-size:var(--day-w) 100%;background-position:-1px 0;border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
 #grid .abs span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);margin:0;background:var(--group);color:var(--abs-c,var(--absence-ink));font-weight:600;padding:0 4px;border-radius:2px;white-space:nowrap;z-index:2}
 #grid .abs.in span{position:static;transform:none;background:none;color:var(--absence-fg);margin-left:3px}
-.row.spezrow{background:var(--spez-soft)}
-.row.spezrow .lab{background:var(--spez-soft);color:var(--spez-ink);border-left:5px solid var(--spez)}
+.row.spezrow{border-bottom:2px solid var(--line-strong)}
+.row.spezrow .lab{color:var(--spez-ink);border-left:4px solid var(--spez);justify-content:center}
 .row.spezrow .lab .t{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
 .row.spezrow .lab .m{font:11px var(--f-body);color:var(--spez-ink);opacity:.85}
-.spz{position:absolute;height:18px;border-radius:9px;background:var(--spez);color:#fff;font:600 10.5px/18px var(--f-body);padding:0 8px;white-space:nowrap;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.2);overflow:hidden;box-sizing:border-box}
+.spz{position:absolute;height:12px;border-radius:3px;background:var(--spez);z-index:2;box-sizing:border-box;margin-left:1px}
+.spzl{position:absolute;font:600 10.5px/12px var(--f-body);color:var(--spez-ink);white-space:nowrap;z-index:2;pointer-events:none}
 .spbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--spez-soft);border:1px solid var(--spez-line);border-left:5px solid var(--spez);border-radius:6px;padding:7px 12px;font:13px var(--f-body);color:var(--spez-ink)}
 .spbar b{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
 .spbar span{background:var(--surface);border:1px solid var(--spez-line);border-radius:999px;padding:2px 10px}
@@ -572,12 +573,13 @@ function render(){
     sr.appendChild(lab);const sl=el('div','lane');sl.style.width=W+'px';laneBg(sl,w);
     const its=[];
     for(const x of SPEZ)for(const [a,b] of x.runs){const s0=idx(a),s1=idx(b)+1;if(s1<0||s0>DAYS)continue;
-      const txt=x.title+(x.time?' '+x.time:'')+(x.who?' · '+x.who:'');const bw=Math.max((s1-s0)*w,txt.length*6+18);its.push({x,a,b,s0,txt,x0:s0*w,x1:s0*w+bw,bw})}
+      const txt=x.title+(x.time?' '+x.time:'')+(x.who?' · '+x.who:'');const bw=(s1-s0)*w-2;its.push({x,a,b,s0,txt,x0:s0*w,bw,x1:s0*w+bw+8+txt.length*6})}
     its.sort((p,q)=>p.x0-q.x0);const ends=[];
-    for(const it of its){let k=ends.findIndex(e=>e<=it.x0-4);if(k<0){k=ends.length;ends.push(0)}ends[k]=it.x1;it.lane=k}
-    sr.style.height=Math.max(28,8+Math.max(1,ends.length)*22)+'px';
-    for(const it of its){const p=el('div','spz',esc(it.txt));p.style.left=it.x0+'px';p.style.width=it.bw+'px';p.style.top=(5+it.lane*22)+'px';
-      hover(p,`<b>${esc(it.x.title)}</b>${it.x.who?'<br>'+esc(it.x.who):''}<br>${fmtL(it.a)}${+it.b!==+it.a?' – '+fmtL(it.b):''}${it.x.time?', '+it.x.time+' Uhr':''}`);sl.appendChild(p)}
+    for(const it of its){let k=ends.findIndex(e=>e<=it.x0-6);if(k<0){k=ends.length;ends.push(0)}ends[k]=it.x1;it.lane=k}
+    sr.style.height=Math.max(26,8+Math.max(1,ends.length)*17)+'px';
+    for(const it of its){const top=(6+it.lane*17)+'px';const p=el('div','spz');p.style.left=it.x0+'px';p.style.width=it.bw+'px';p.style.top=top;
+      const l=el('div','spzl',esc(it.txt));l.style.left=(it.x0+it.bw+6)+'px';l.style.top=top;
+      hover(p,`<b>${esc(it.x.title)}</b>${it.x.who?'<br>'+esc(it.x.who):''}<br>${fmtL(it.a)}${+it.b!==+it.a?' – '+fmtL(it.b):''}${it.x.time?', '+it.x.time+' Uhr':''}`);sl.appendChild(p);sl.appendChild(l)}
     sr.appendChild(sl);grid.appendChild(sr);
   }
 
@@ -732,7 +734,7 @@ function setSpez(rows){
     const days=parseDayList(all);
     // Teilnehmer nur, wenn in «Ausführung» kein Datum steht
     const who=r[4]&&!parseDayList(r[6]).length?r[6]:'';
-    const tm=all.match(/\b(\d{1,2})[:.](\d{2})(?!\.?\d)(?:\s*Uhr)?/);const time=tm&&+tm[1]<24&&+tm[2]<60?`${tm[1].padStart(2,'0')}:${tm[2]}`:'';
+    const tm=all.match(/(?<![\d.])(\d{1,2}):(\d{2})(?!\d)/)||all.match(/(?<![\d.\-])(\d{1,2})\.(\d{2})\s*Uhr/i)||all.match(/\d{4}\s+(\d{1,2})\.(\d{2})(?![\d.])/);const time=tm&&+tm[1]<24&&+tm[2]<60?`${tm[1].padStart(2,'0')}:${tm[2]}`:'';
     // zusammenhängende Tage zu Blöcken
     const runs=[];for(const d of days){const l=runs[runs.length-1];if(l&&(d-l[1])/864e5<=1)l[1]=d;else runs.push([d,d])}
     SPEZ.push({title,who,runs,time,txt:r[8]||''});
