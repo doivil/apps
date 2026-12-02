@@ -18,7 +18,7 @@
 <style>
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
-  --grid:rgba(60,50,20,.09);
+  --grid:rgba(60,50,20,.09); --we-veil:rgba(255,253,247,.62);
   --bg:#f4f1e8; --surface:#fffdf7; --fg:#1b1b1b; --muted:#6b665a; --line:#e2dccb; --line-strong:#c9c1aa;
   --weekend:#efe9d8; --group:#ece6d3;
   --bar:#f2a900; --bar-fg:#1b1b1b; --bar-soft:#fde7a8;
@@ -33,11 +33,11 @@
   --label-w:250px; --day-w:16px; --row-h:30px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.6); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.6); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
@@ -105,8 +105,9 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .bar.eint{background:var(--plan);color:var(--plan-fg)}
 .bar.ass{background:repeating-linear-gradient(135deg,var(--plan) 0 5px,var(--plan-soft) 5px 10px);color:var(--fg)}
 .bar.ass .in{background:var(--surface);color:var(--fg);padding:0 4px;border-radius:2px;line-height:14px}
-.bar .bl{position:absolute;left:calc(100% + 6px);color:var(--muted);font:11px var(--f-mono)}
-.bar .in{overflow:hidden;text-overflow:ellipsis}
+.bar .bl{position:absolute;left:calc(100% + 6px);color:var(--muted);font:11px var(--f-mono);z-index:1}
+.bar .in{overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.bar .wkv{position:absolute;top:0;bottom:0;background:var(--we-veil);pointer-events:none}
 .abs{position:absolute;top:7px;height:20px;border-radius:3px;z-index:1;background:repeating-linear-gradient(135deg,var(--absence) 0 3px,var(--absence-soft) 3px 6px);font:500 10.5px var(--f-body);color:var(--fg);display:flex;align-items:center;white-space:nowrap;box-sizing:border-box}
 .abs span{background:var(--group);padding:0 4px;margin-left:3px;border-radius:2px;line-height:15px}
 #grid .abs{background-color:var(--abs-c,var(--absence));background-image:linear-gradient(to right,rgba(255,255,255,.45) 1px,transparent 1px);background-size:var(--day-w) 100%;background-position:-1px 0;border:0;color:var(--absence-fg);overflow:visible;min-width:6px}
@@ -588,6 +589,8 @@ function render(){
         bar.style.left=s*w+'px';bar.style.width=Math.max((e-s)*w,5)+'px';
         const lbl=k===t.segs.length-1&&pi===pcs.length-1?`${tgTxt} Tg`:'';
         if((e-s)*w>44)bar.innerHTML=`<span class="in">${lbl}</span>`;else if(lbl)bar.innerHTML=`<span class="bl">${lbl}</span>`;
+        // Wochenenden/Feiertage innerhalb des Balkens heller (transparenter) zeigen
+        for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';bar.appendChild(v)}
         hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b><br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
         ln.appendChild(bar)})});
       if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue');d.title=lb;d.style.left=(i+.5)*w-6+'px';hover(d,`<b>Abnahme (AUE) – verbindlicher Termin</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
