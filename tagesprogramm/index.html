@@ -225,7 +225,7 @@ tr:last-child td{border-bottom:none}
   <details class="rules">
     <summary>So wird das Tagesprogramm gelesen</summary>
     <ul>
-      <li>Quelle: Blatt «Baustellen» der Google-Tabelle TAGESPROGRAMM, bis zum Abschnitt «Abklärungen (ALLE)». Die Bauleiter-Blöcke danach und die Equipe Kevin sind ausgeblendet.</li>
+      <li>Quelle: Blatt «Baustellen» der Google-Tabelle TAGESPROGRAMM, bis zum Abschnitt «Abklärungen (ALLE)». Die Bauleiter-Blöcke danach sind ausgeblendet.</li>
       <li>Start = erstes Datum in «Personal/Fristen» (bei «start TT.MM.» dieses). Weitere Daten dort und in der Beschreibung erscheinen als Termine ◆.</li>
       <li>Dauer = «Tg» in Arbeitstagen (Mo–Fr). «2 x 0.5» = zwei Halbtage an aufeinanderfolgenden Arbeitstagen. Fehlt die Dauer, wird 1 Tg angenommen.</li>
       <li>«KW40» = Montag dieser Woche, «Oktober 2026» = 1. Arbeitstag des Monats, «… Ende Jahr» = bis 18.12. Mittag (letzter, halber Arbeitstag vor den Betriebsferien). Diese Balken sind schraffiert, ebenso Daten mit «?».</li>
@@ -241,7 +241,7 @@ tr:last-child td{border-bottom:none}
 
 <script>
 const FILE_ID = "1D7_bevvPjkK4LbNuYi120CjII8s0nmu4qiAcg4qyJWk";
-const EXCLUDE_TEAMS = [/^kevin$/i];
+const EXCLUDE_TEAMS = [];
 const STOP = /^(Abklärungen|Reich Roland|Amine|Elsa|Marcel|Rechnung|Spezielles)/i;
 const ENDE_JAHR = [18,12];
 // Betriebsferien: gelten wie Wochenenden als arbeitsfrei (jeweils inkl. Start- und Enddatum)
