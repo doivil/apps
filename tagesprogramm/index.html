@@ -18,6 +18,7 @@
 <style>
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
+  --grid:rgba(31,35,38,.08);
   --bg:#f3f3f1; --surface:#ffffff; --fg:#1f2326; --muted:#666d72; --line:#dcdedd; --line-strong:#b9bdbd;
   --weekend:#e9eae7; --group:#e4e6e3;
   --bar:#e0621b; --bar-fg:#ffffff; --bar-soft:#f6d3bd;
@@ -32,11 +33,11 @@
   --label-w:250px; --day-w:16px; --row-h:30px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f07a35; --bar-fg:#1a0d04; --bar-soft:#5a3420;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#f2c230; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#3a444a; --grp-fg:#ffffff; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f07a35; --bar-fg:#1a0d04; --bar-soft:#5a3420;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#f2c230; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#3a444a; --grp-fg:#ffffff; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
@@ -89,7 +90,8 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .dy.we{background:var(--weekend)}
 .dy.mon{border-left-color:var(--line-strong)}
 .dy.td{background:var(--today);color:#1f2326;font-weight:600}
-.bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.bg{position:absolute;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px);background-size:var(--day-w) 100%}
+.bg .dl{position:absolute;top:1px;font:500 9.5px/1 var(--f-mono);color:var(--muted);white-space:nowrap;padding-left:3px;opacity:.9}
 .bgc{position:absolute;top:0;bottom:0}
 .bgc.we{background:var(--weekend)}
 .bgc.hol{background:repeating-linear-gradient(135deg,var(--hol-a) 0 6px,var(--hol-b) 6px 12px);box-shadow:inset 1px 0 0 var(--hol-edge),inset -1px 0 0 var(--hol-edge)}
@@ -97,7 +99,7 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .dy.hol{background:var(--hol-b);color:var(--hol-fg)}
 .dy.half{background:linear-gradient(90deg,transparent 50%,var(--hol-b) 50%)}
 .sw.hol{background:repeating-linear-gradient(135deg,var(--hol-a) 0 3px,var(--hol-b) 3px 6px);box-shadow:inset 0 0 0 1px var(--hol-edge)}
-.bgc.mon{border-left:1px solid var(--line)}
+.bgc.mon{border-left:1px solid var(--line-strong)}
 .todayline{position:absolute;top:0;bottom:0;width:2px;background:var(--today);z-index:2;pointer-events:none}
 .bar{position:absolute;top:6px;height:calc(var(--row-h) - 12px);background:var(--bar);border-radius:3px;z-index:1;color:var(--bar-fg);font:500 11px var(--f-mono);display:flex;align-items:center;padding:0 5px;white-space:nowrap;overflow:visible;box-sizing:border-box}
 .bar.eint{background:var(--plan);color:var(--plan-fg)}
@@ -500,7 +502,9 @@ function absShade(g,a){const dark=matchMedia('(prefers-color-scheme: dark)').mat
 const isHol=(dt)=>CLOSED_R.some(([a,b])=>dt>=a&&dt<=b);
 function laneBg(lane,w,label){
   const bg=el('div','bg');
-  for(let i=0;i<DAYS;i++){const dt=addD(START,i);if(isHol(dt))continue;if(isWE(dt)||dt.getDay()===1){const c=el('div','bgc'+(isWE(dt)?' we':' mon'));c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}}
+  for(let i=0;i<DAYS;i++){const dt=addD(START,i);if(isHol(dt))continue;if(isWE(dt)||dt.getDay()===1){const c=el('div','bgc'+(isWE(dt)?' we':' mon'));c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}
+    // in den Equipen-Zeilen jeden Montag das Datum klein anzeigen
+    if(label&&dt.getDay()===1){const t=el('span','dl',`Mo ${dt.getDate()}.${dt.getMonth()+1}.`);t.style.left=i*w+'px';bg.appendChild(t)}}
   for(let i=0;i<DAYS;){if(!isHol(addD(START,i))){i++;continue}let j=i;while(j<DAYS&&isHol(addD(START,j)))j++;
     const h=i>0&&isHalf(addD(START,i-1))?.5:0;
     const c=el('div','bgc hol',label&&(j-i)*w>90?'<span>Betriebsferien</span>':'');c.style.left=(i-h)*w+'px';c.style.width=(j-i+h)*w+'px';bg.appendChild(c);i=j}
