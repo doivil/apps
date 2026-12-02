@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tagesprogramm</title>
-<meta name="theme-color" content="#1b1b1b">
+<meta name="theme-color" content="#f2c200">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tagesprogramm">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -18,6 +18,7 @@
 <style>
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
+  --head-bg:#f2c200; --head-fg:#1b1b1b; --head-muted:#4a4127;
   --grid:rgba(60,50,20,.09); --we-veil:rgba(255,253,247,.38);
   --bg:#f4f1e8; --surface:#fffdf7; --fg:#1b1b1b; --muted:#6b665a; --line:#e2dccb; --line-strong:#c9c1aa;
   --weekend:#efe9d8; --group:#ece6d3;
@@ -33,16 +34,20 @@
   --label-w:250px; --day-w:16px; --row-h:30px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --head-bg:#e0b400; --head-fg:#141414; --head-muted:#3a3218; --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
+  --head-bg:#e0b400; --head-fg:#141414; --head-muted:#3a3218; --grid:rgba(232,234,234,.07); --we-veil:rgba(22,25,27,.38); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
   --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
   --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --aue:#ff4a3d; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
 .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1800px;margin:0 auto}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;background:var(--head-bg);color:var(--head-fg);box-shadow:0 0 0 100vmax var(--head-bg);clip-path:inset(-200px -100vmax 0 -100vmax);padding-bottom:18px}
+header h1{color:var(--head-fg)}
+header .status,header .legend{color:var(--head-muted)}
+header .sw:not(.ms):not(.today){box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:10}
 h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
 .sub{color:var(--muted);margin-top:6px;font-size:13px}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
