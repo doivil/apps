@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tagesprogramm</title>
-<meta name="theme-color" content="#e2231a">
+<meta name="theme-color" content="#1b1b1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tagesprogramm">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -18,28 +18,28 @@
 <style>
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
-  --grid:rgba(31,35,38,.08);
-  --bg:#f3f3f1; --surface:#ffffff; --fg:#1f2326; --muted:#666d72; --line:#dcdedd; --line-strong:#b9bdbd;
-  --weekend:#e9eae7; --group:#e4e6e3;
-  --bar:#e0621b; --bar-fg:#ffffff; --bar-soft:#f6d3bd;
+  --grid:rgba(60,50,20,.09);
+  --bg:#f4f1e8; --surface:#fffdf7; --fg:#1b1b1b; --muted:#6b665a; --line:#e2dccb; --line-strong:#c9c1aa;
+  --weekend:#efe9d8; --group:#ece6d3;
+  --bar:#f2a900; --bar-fg:#1b1b1b; --bar-soft:#fde7a8;
   --absence:#2563c9; --absence-soft:#d8e5fb; --absence-fg:#ffffff; --absence-ink:#1a4a96;
-  --today:#e8b400; --milestone:#1f2326; --ok:#2f7d4f; --warn:#b5671a;
+  --today:#e2231a; --today-fg:#ffffff; --milestone:#1b1b1b; --ok:#2f7d4f; --warn:#b5671a;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  --grp-bg:#2b3236; --grp-fg:#ffffff; --grp-accent:#e2231a;
-  --plan:#2e8b57; --plan-soft:#cfe9d9; --plan-fg:#ffffff;
+  --grp-bg:#1b1b1b; --grp-fg:#f2c200; --grp-accent:#f2c200;
+  --plan:#3f7d3a; --plan-soft:#d3e6cf; --plan-fg:#ffffff;
   --hol-a:rgba(52,102,160,.07); --hol-b:rgba(52,102,160,.16); --hol-edge:rgba(52,102,160,.35); --hol-fg:#33597f;
   --label-w:250px; --day-w:16px; --row-h:30px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
-  --weekend:#1a1d1f; --group:#262b2e; --bar:#f07a35; --bar-fg:#1a0d04; --bar-soft:#5a3420;
-  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#f2c230; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#3a444a; --grp-fg:#ffffff; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
+  --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
+  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}}
 :root[data-theme="dark"]{
   --grid:rgba(232,234,234,.07); --bg:#16191b; --surface:#1e2225; --fg:#e8eaea; --muted:#9aa2a6; --line:#2d3337; --line-strong:#454c51;
-  --weekend:#1a1d1f; --group:#262b2e; --bar:#f07a35; --bar-fg:#1a0d04; --bar-soft:#5a3420;
-  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#f2c230; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#3a444a; --grp-fg:#ffffff; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
+  --weekend:#1a1d1f; --group:#262b2e; --bar:#f2b400; --bar-fg:#1b1b1b; --bar-soft:#4d3d10;
+  --absence:#4f8be0; --absence-soft:#1d3557; --absence-fg:#08162e; --absence-ink:#cfe0fa; --today:#ff5a4f; --today-fg:#ffffff; --milestone:#e8eaea; --ok:#5cc48a; --warn:#e9a25a; --grp-bg:#0b0b0b; --grp-fg:#f2c200; --grp-accent:#f2c200; --hol-a:rgba(130,170,220,.06); --hol-b:rgba(130,170,220,.15); --hol-edge:rgba(130,170,220,.35); --hol-fg:#a9c4e4; --plan:#4cbf85; --plan-soft:#1f4733; --plan-fg:#0c2117; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px}
 .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1800px;margin:0 auto}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
@@ -89,7 +89,7 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .dy{flex:none;width:var(--day-w);text-align:center;font:10px var(--f-mono);color:var(--muted);padding:3px 0;border-left:1px solid var(--line)}
 .dy.we{background:var(--weekend)}
 .dy.mon{border-left-color:var(--line-strong)}
-.dy.td{background:var(--today);color:#1f2326;font-weight:600}
+.dy.td{background:var(--today);color:var(--today-fg,#fff);font-weight:600}
 .bg{position:absolute;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px);background-size:var(--day-w) 100%}
 .bg .dl{position:absolute;top:1px;font:500 9.5px/1 var(--f-mono);color:var(--muted);white-space:nowrap;padding-left:3px;opacity:.9}
 .bgc{position:absolute;top:0;bottom:0}
