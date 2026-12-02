@@ -106,6 +106,7 @@ li{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 92px;
 .aa .bx{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);background:#1d4f91;color:#fff;font:700 26px/1 var(--f-display)}
 .aa b{display:block;font:600 20px/1.15 var(--f-display)}
 .aa ul{margin:6px 0 8px;padding-left:18px;font-size:14px;color:var(--muted)}
+.aa .open.map{background:#1a7f37;margin-top:6px;text-decoration:none}
 .aa .open.det{background:#e2231a;margin-top:6px}
 .aa .open{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-radius:var(--r);background:#1d4f91;color:#fff;font:600 15px var(--f-body);cursor:pointer}
 #pv{position:fixed;inset:0;background:#2b2f33;color:#fff;display:none;flex-direction:column;z-index:11}
@@ -260,11 +261,11 @@ const EXT=[
  {b:'B',firma:'Hans Reich AG',r:['Tramdepot Allschwilerstrasse (Prio 1)','Morgartenring – Brausebad, Linie 6 (Prio 1)','Aeschenplatz – Bahnhof SBB, Linien 8, 10, 11','Aeschenplatz – Schifflände – Ciba (Prio 1)']},
  {b:'C',firma:'Bertschmann AG',r:['Tramdepot Dreispitz (Prio 1)','Trassen Münchensteinerbrücke (Prio 1)','Bahnhof SBB – Bad. Bahnhof, Linie 2 (Prio 1)','Eglisee – Riehen Grenze, Linie 2 (Prio 2)','Kleinhüningen – Weil Grenze – Ciba, Linie 8 (Prio 2)']},
  {b:'D',firma:'Weber Forstdienst',r:['Tramdepot Wiesenplatz (Prio 1)','Saint-Louis Grenze – Schifflände, Linie 11 (Prio 3)','Barfüsserplatz – Burgfelderhof, Linie 3 (Prio 3)','Brausebad – Heuwaage, Linie 6 (Prio 3)']},
- {b:'E',firma:'Weber Forstdienst',detail:'img/detail-e-klybeck.jpg',r:['Busprovisorium Klybeck (Prio 1)','Hauptwerkstätte Klybeck (Prio 2)','Morgartenring – Allschwil, Linie 6 (Prio 2)']}
+ {b:'E',firma:'Weber Forstdienst',detail:'img/detail-e-klybeck.jpg',maps:'https://www.google.com/maps/search/?api=1&query=47.574162,7.591452',r:['Busprovisorium Klybeck (Prio 1)','Hauptwerkstätte Klybeck (Prio 2)','Morgartenring – Allschwil, Linie 6 (Prio 2)']}
 ];
 function renderExtern(){
   const firmen=[...new Set(EXT.map(x=>x.firma))];
-  $('m').innerHTML='<h2>Arbeitsaufträge Schneebekämpfung Extern</h2>'+firmen.map(f=>`<h2>${esc(f)}</h2><ul class="aa">`+EXT.filter(x=>x.firma===f).map(x=>`<li><span class="bx">${x.b}</span><div><b>Arbeitsauftrag ${x.b}</b><ul>${x.r.map(r=>`<li style="display:list-item;padding:0;border:0;background:none">${esc(r)}</li>`).join('')}</ul><button class="open" data-b="${x.b}">Plan öffnen</button>${x.detail?` <button class="open det" data-d="${x.b}">Detail Klybeck</button>`:''}</div></li>`).join('')+'</ul>').join('');
+  $('m').innerHTML='<h2>Arbeitsaufträge Schneebekämpfung Extern</h2>'+firmen.map(f=>`<h2>${esc(f)}</h2><ul class="aa">`+EXT.filter(x=>x.firma===f).map(x=>`<li><span class="bx">${x.b}</span><div><b>Arbeitsauftrag ${x.b}</b><ul>${x.r.map(r=>`<li style="display:list-item;padding:0;border:0;background:none">${esc(r)}</li>`).join('')}</ul><button class="open" data-b="${x.b}">Plan öffnen</button>${x.detail?` <button class="open det" data-d="${x.b}">Detail Klybeck</button>`:''}${x.maps?` <a class="open map" href="${x.maps}" target="_blank" rel="noopener">Einfahrt in Google Maps</a>`:''}</div></li>`).join('')+'</ul>').join('');
 }
 let pdfLib=null;
 function loadPdfLib(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;no(new Error('lib'))};document.head.appendChild(s)});return pdfLib}
@@ -294,7 +295,7 @@ async function openAuftrag(b){
 function closeAuftrag(){$('pv').classList.remove('on');document.body.style.overflow=''}
 function openDetail(b){const x=EXT.find(e=>e.b===b),pv=$('pv'),ps=$('pvs');
   $('pvn').textContent='Arbeitsauftrag '+b+' · Detail';$('pvo').textContent=x.firma;
-  ps.innerHTML='<img src="'+x.detail+'?v=3" alt="Detailplan Arbeitsauftrag '+b+'" style="display:block;width:100%;max-width:1100px;margin:0 auto;border-radius:8px">';
+  ps.innerHTML='<img src="'+x.detail+'?v=4" alt="Detailplan Arbeitsauftrag '+b+'" style="display:block;width:100%;max-width:1100px;margin:0 auto;border-radius:8px">'+(x.maps?'<p style="text-align:center;margin:14px 0"><a href="'+x.maps+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#1a7f37;color:#fff;font-weight:600;text-decoration:none">Einfahrt in Google Maps öffnen</a></p>':'');
   pv.classList.add('on');document.body.style.overflow='hidden';try{history.pushState({pv:1},'')}catch(e){}}
 $('m').addEventListener('click',e=>{const b=e.target.closest('.open');if(!b)return;if(b.dataset.d)openDetail(b.dataset.d);else openAuftrag(b.dataset.b)});
 $('pvx').onclick=()=>{closeAuftrag();try{if(history.state&&history.state.pv)history.back()}catch(e){}};
