@@ -26,6 +26,7 @@ const COLORS = {
   'FF99CCFF': 'Ferien', 'FFA4C2F4': 'Ferien', 'FF00FFFF': 'Ferien',
   'FF9900FF': 'Schule',
   'FFC0C0C0': 'Feiertag',
+  'FFFF0000': 'Pikett',
 };
 const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 
@@ -97,7 +98,83 @@ function ferienFuer(rows) {
     sources.push({ year: y, modified: new Date(stamp).toISOString() });
     for (const n in parsed) { persons[n] = Object.assign(persons[n] || {}, parsed[n]); }
   }
-  return buildFerien(rows, persons, ymd(from), ymd(to), sources);
+  const res = buildFerien(rows, persons, ymd(from), ymd(to), sources);
+  try { res.winter = winterFuer(); } catch (e) { res.winter = { error: String(e && e.message || e) }; }
+  return res;
+}
+
+/* ---------------- Winterdienst-Pikettliste ---------------- */
+
+/** Liest die aktuelle «Pikett Winterdienst»-Tabelle: Saison (erster bis letzter Tag mit x) und «ABWESEND»-Einträge. */
+function winterFuer() {
+  let best = null;
+  const it = DriveApp.searchFiles("title contains 'Pikett' and title contains 'Winterdienst' and trashed = false");
+  while (it.hasNext()) {
+    const f = it.next();
+    if (!/^Pikett\s+Winterdienst\s+\d{4}_\d{4}/i.test(f.getName().trim())) continue;
+    if (!best || f.getName() > best.getName()) best = f;
+  }
+  if (!best) return null;
+  const stamp = best.getLastUpdated().getTime();
+  const key = 'winter:' + best.getId() + ':' + stamp;
+  const cached = CacheService.getScriptCache().get(key);
+  if (cached) return JSON.parse(cached);
+  const files = {};
+  Utilities.unzip(best.getBlob().setContentType('application/zip')).forEach(function (b) { files[b.getName()] = b.getDataAsString('UTF-8'); });
+  const res = parseWinter(files);
+  res.file = best.getName();
+  res.modified = new Date(stamp).toISOString();
+  try { CacheService.getScriptCache().put(key, JSON.stringify(res), 21600); } catch (e) {}
+  return res;
+}
+
+function parseWinter(files) {
+  const strings = [];
+  (files['xl/sharedStrings.xml'] || '').replace(/<si>([\s\S]*?)<\/si>/g, function (_, si) {
+    let t = '';
+    si.replace(/<t[^>]*>([\s\S]*?)<\/t>/g, function (__, x) { t += x; return ''; });
+    strings.push(xmlText(t));
+    return '';
+  });
+  const sheetName = Object.keys(files).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); })
+    .sort(function (a, b) { return parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10); })[0];
+  const xml = files[sheetName] || '';
+  const cells = {};
+  const re = /<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    const t = (m[3].match(/\bt="(\w+)"/) || [])[1];
+    let v = ((m[4] || '').match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+    if (v != null && t === 's') v = strings[+v];
+    else if (v == null) { const is = (m[4] || '').match(/<t[^>]*>([\s\S]*?)<\/t>/); if (is) v = xmlText(is[1]); }
+    if (v == null || String(v).trim() === '') continue;
+    (cells[+m[2]] = cells[+m[2]] || {})[colNum(m[1])] = String(v).trim();
+  }
+  const rowNums = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
+  let month = 0, year = 0, colDate = {};
+  let lo = null, hi = null;
+  const abw = {};
+  for (const r of rowNums) {
+    const row = cells[r];
+    const head = String(row[3] || '').toLowerCase().match(/^([a-zäöü]+)\s+(\d{4})$/);
+    if (head && MONTHS[head[1]]) { month = MONTHS[head[1]]; year = +head[2]; colDate = {}; continue; }
+    if (!month) continue;
+    if (row[4] != null && /^1(\.0)?$/.test(row[4]) && /^2(\.0)?$/.test(String(row[5] || ''))) {
+      colDate = {};
+      for (let c = 4; c <= 34; c++) { const d = parseInt(row[c], 10); if (d >= 1 && d <= 31) colDate[c] = year + '-' + ('0' + month).slice(-2) + '-' + ('0' + d).slice(-2); }
+      continue;
+    }
+    const name = row[3];
+    if (!name) continue;
+    for (const c in colDate) {
+      const v = row[c];
+      if (!v) continue;
+      const d = colDate[c];
+      if (/^x$/i.test(v)) { if (!lo || d < lo) lo = d; if (!hi || d > hi) hi = d; }
+      else if (/abwesend/i.test(v)) (abw[name] = abw[name] || []).push(d);
+    }
+  }
+  return { season: lo ? [lo, hi] : null, abw: abw };
 }
 
 function findFile(year) {

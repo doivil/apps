@@ -54,6 +54,9 @@ header .sw:not(.ms):not(.today){box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:10}
 h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
 .sub{color:var(--muted);margin-top:6px;font-size:13px}
+.pikett{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px;font:13px var(--f-body);color:var(--head-fg)}
+.pikett b.k{font:700 11px var(--f-body);letter-spacing:.07em;text-transform:uppercase;background:var(--head-fg);color:var(--head-bg);padding:2px 7px;border-radius:3px}
+.pikett .pp{font-weight:700}.pikett .sub{font-weight:500;color:var(--head-muted);font-size:12px}.pikett .nx{opacity:.7;font-size:12px}.pikett .miss{color:#9b1c1c;font-weight:700}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -196,6 +199,7 @@ tr:last-child td{border-bottom:none}
     <div>
       <h1>Tagesprogramm</h1>
       <div class="status" id="status"><i class="dot"></i><span id="statusText">Lade Tagesprogramm …</span></div>
+      <div class="pikett" id="pikett" hidden></div>
     </div>
     <div class="legend">
       <span><i class="sw bar"></i>Einsatz (Tg = Arbeitstage)</span>
@@ -493,7 +497,7 @@ function buildModel(rows){
   const isEint=x=>/^zum einteilen$/i.test(x.team.trim());
   for(const g of groups)addListAbsences(g);
   const vis2=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
-  return {groups:vis2.filter(x=>!isEint(x)).concat(vis2.filter(isEint)),open};
+  return {groups:vis2.filter(x=>!isEint(x)).concat(vis2.filter(isEint)),open,all:groups};
 }
 
 /* ---------- Darstellung ---------- */
@@ -741,8 +745,56 @@ function setSpez(rows){
     SPEZ.push({title,who,runs,time,txt:r[8]||''});
   }
 }
+
+/* ---------- Wochenendpikett ---------- */
+// Winterdienst (Saison gemäss «Pikett Winterdienst»-Tabelle im Drive): diese Paare, sofern beide anwesend; sonst Ersatz.
+// Ausserhalb der Saison: rot markierte Personen in der Ferien-/Pikettliste.
+const PIKETT_PAARE=[['Sylvain','Grauer'],['Fadil','Taulant'],['Fernando','Jose']];
+const PIKETT_ERSATZ=['Plejorat','Vincenzo'];
+const PK_ALIAS={sylvain:['sylvain','rueher'],grauer:['grauer','sylvio'],fadil:['fadil'],taulant:['taulant','shaitaj','sahitaj'],fernando:['fernando','ribeiro'],jose:['jose','carneiro'],plejorat:['plejorat','plerat','ameti'],vincenzo:['vincenzo','sgarlata']};
+const PK_NOT={fernando:['jose','carneiro']};
+const pkWords=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/).filter(Boolean);
+function pkIs(key,text){const k=key.toLowerCase(),w=pkWords(text);if((PK_NOT[k]||[]).some(x=>w.includes(x)))return false;
+  return (PK_ALIAS[k]||[k]).some(a=>w.some(x=>x===a||(a.length>=5&&x.length>=5&&lev(x,a)<=1)))}
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function pkAbsent(key,days){
+  const ks=new Set(days.map(dkey));
+  for(const g of (MODEL&&MODEL.all)||[])for(const a of g.abs){
+    if(!pkIs(key,a.who||String(a.label).split(/\s+/)[0]))continue;
+    const e=endDay(a.start,a.days||1);for(let d=new Date(a.start);d<=e;d=addD(d,1))if(ks.has(dkey(d)))return true}
+  if(FERIEN&&Array.isArray(FERIEN.abs))for(const x of FERIEN.abs)if(x.art==='Ferien'&&ks.has(x.date)&&pkIs(key,x.who))return true;
+  const w=FERIEN&&FERIEN.winter;if(w&&w.abw)for(const n in w.abw)if(pkIs(key,n)&&w.abw[n].some(d=>ks.has(d)))return true;
+  return false}
+function pkWeekend(sat){
+  const sun=addD(sat,1);const both=[dkey(sat),dkey(sun)];
+  let prev=addD(sat,-1);for(let i=0;i<40&&!cap(prev);i++)prev=addD(prev,-1);
+  let next=addD(sun,1);for(let i=0;i<40&&!cap(next);i++)next=addD(next,1);
+  const away=k=>pkAbsent(k,[sat])||pkAbsent(k,[sun])||(pkAbsent(k,[prev])&&pkAbsent(k,[next]));
+  const red=FERIEN&&Array.isArray(FERIEN.abs)?[...new Set(FERIEN.abs.filter(x=>x.art==='Pikett'&&both.includes(x.date)).map(x=>x.who))]:[];
+  if(red.length)return {kind:'liste',html:`<span class="pp">${esc(red.join(' / '))}</span>`};
+  const se=FERIEN&&FERIEN.winter&&FERIEN.winter.season;
+  if(se&&both.some(d=>d>=se[0]&&d<=se[1])){
+    const used=new Set();const out=[];
+    for(const pr of PIKETT_PAARE){
+      const names=pr.map(p=>{if(!away(p))return esc(p);
+        const e=PIKETT_ERSATZ.find(x=>!used.has(x)&&!away(x));if(e){used.add(e);return `${esc(e)} <span class="sub">(für ${esc(p)})</span>`}
+        return `<span class="miss">${esc(p)} abwesend</span>`});
+      out.push(`<span class="pp">${names.join(' / ')}</span>`)}
+    return {kind:'winter',html:out.join(' · ')};
+  }
+  return null}
+function renderPikett(){
+  const box=document.getElementById('pikett');if(!box)return;
+  if(!FERIEN){box.hidden=true;return}
+  const dw=TODAY.getDay();const sat=addD(TODAY,dw===0?-1:6-dw);
+  const lab=s=>`${s.getDate()}./${addD(s,1).getDate()}.${addD(s,1).getMonth()+1}.`;
+  const a=pkWeekend(sat),b=pkWeekend(addD(sat,7));
+  box.innerHTML=`<b class="k">Wochenendpikett${a&&a.kind==='winter'?' · Winterdienst':''}</b><span>Sa/So ${lab(sat)}</span> ${a?a.html:'<span class="sub">nicht eingetragen</span>'}`+
+    `<span class="nx">· nächstes ${lab(addD(sat,7))}: ${b?b.html.replace(/class="pp"/g,''):'nicht eingetragen'}</span>`;
+  box.hidden=false}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
-function loadRows(rows,ferien,spez){setFerien(ferien);setSpez(spez);const first=!MODEL;MODEL=buildModel(rows);render();if(first)toToday(false)}
+function loadRows(rows,ferien,spez){setFerien(ferien);setSpez(spez);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
 function showStand(mod,extra){setStatus(extra==='offline'?'warn':'live',`Stand Tabelle: ${mod?fmtTS(new Date(mod)):'unbekannt'} · KW${isoWeek(TODAY)}${extra==='offline'?' · keine Verbindung, gespeicherter Stand':''}`)}
 try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien,c.spez);showStand(c.modified,'cache')}}catch(e){}
