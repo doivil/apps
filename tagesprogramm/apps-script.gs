@@ -330,7 +330,18 @@ function buildFerien(rows, persons, from, to, sources) {
       });
     });
   });
-  return { feiertage: feiertage, abs: abs, sources: sources };
+  // Wochenendpikett: rot markierte Tage aller Personen (Name wie in den Equipen, sonst Vorname)
+  const token = {};
+  teams.forEach(function (t) { t.members.forEach(function (m) { if (!token[m.person]) token[m.person] = m.token; }); });
+  const pikett = [];
+  names.forEach(function (n) {
+    for (const d in persons[n]) {
+      if (persons[n][d] !== 'Pikett' || d < from || d > to) continue;
+      pikett.push({ date: d, who: token[n] || n.split(/\s+/).slice(-1)[0], name: n });
+    }
+  });
+  pikett.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  return { feiertage: feiertage, abs: abs, pikett: pikett, sources: sources };
 }
 
 /* ---------------- Geburtstage ---------------- */

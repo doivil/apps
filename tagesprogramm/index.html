@@ -803,11 +803,7 @@ function setSpez(rows){
 /* ---------- Wochenendpikett ---------- */
 // Winterdienst (Saison gemäss «Pikett Winterdienst»-Tabelle im Drive): diese Paare, sofern beide anwesend; sonst Ersatz.
 // Ausserhalb der Saison: rot markierte Personen in der Ferien-/Pikettliste.
-// Wochenendpikett im Winterdienst: wird jeweils von Hand festgelegt (Samstag → Personen). Kein automatischer Tournus.
-const PIKETT_WE={
-  '2026-12-05':'Fadil / Vincenzo',
-  '2026-12-12':'Fadil / Taulant',
-};
+// Wochenendpikett: immer aus den roten Markierungen der Ferien-/Pikettliste
 const PK_ALIAS={sylvain:['sylvain','rueher'],grauer:['grauer','sylvio'],fadil:['fadil'],taulant:['taulant','shaitaj','sahitaj'],fernando:['fernando','ribeiro'],jose:['jose','carneiro'],plejorat:['plejorat','plerat','ameti'],vincenzo:['vincenzo','sgarlata']};
 const PK_NOT={fernando:['jose','carneiro']};
 const pkWords=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/).filter(Boolean);
@@ -823,19 +819,7 @@ function pkAbsent(key,days){
   if(FERIEN&&Array.isArray(FERIEN.abs))for(const x of FERIEN.abs)if(x.art==='Ferien'&&ks.has(x.date)&&pkIs(key,x.who))return true;
   const w=FERIEN&&FERIEN.winter;if(w&&w.abw)for(const n in w.abw)if(pkIs(key,n)&&w.abw[n].some(d=>ks.has(d)))return true;
   return false}
-function pkWeekend(sat){
-  const sun=addD(sat,1);const both=[dkey(sat),dkey(sun)];
-  let prev=addD(sat,-1);for(let i=0;i<40&&!cap(prev);i++)prev=addD(prev,-1);
-  let next=addD(sun,1);for(let i=0;i<40&&!cap(next);i++)next=addD(next,1);
-  const away=k=>pkAbsent(k,[sat])||pkAbsent(k,[sun])||(pkAbsent(k,[prev])&&pkAbsent(k,[next]));
-  const red=FERIEN&&Array.isArray(FERIEN.abs)?[...new Set(FERIEN.abs.filter(x=>x.art==='Pikett'&&both.includes(x.date)).map(x=>x.who))]:[];
-  if(red.length)return {kind:'liste',html:`<span class="pp">${esc(red.join(' / '))}</span>`};
-  const se=FERIEN&&FERIEN.winter&&FERIEN.winter.season;if(PIKETT_WE[dkey(sat)]&&!se)return {kind:'winter',html:`<span class="pp">${esc(PIKETT_WE[dkey(sat)])}</span>`};
-  if(se&&both.some(d=>d>=se[0]&&d<=se[1])){
-    const m=PIKETT_WE[dkey(sat)];
-    return {kind:'winter',html:m?`<span class="pp">${esc(m)}</span>`:'<span class="sub">noch offen</span>'};
-  }
-  return null}
+function pkWeekend(sat){const n=pkNames(sat);return n.length?{kind:'liste',html:`<span class="pp">${esc(n.join(' / '))}</span>`}:null}
 function renderPikett(){
   const box=document.getElementById('pikett');if(!box)return;
   if(!FERIEN){box.hidden=true;return}
@@ -873,10 +857,9 @@ function renderGebHead(){const box=document.getElementById('gebhd');if(!box)retu
 
 /* ---------- Wochenendpikett im Zeitplan markieren ---------- */
 const PK_MARK='A';  // rote Sterne an Sa + So in der Equipe der Pikett-Personen, ohne Namen
-function pkNames(sat){const k=dkey(sat);
-  if(PIKETT_WE[k])return PIKETT_WE[k].split(/\s*[\/,]\s*/).filter(Boolean);
-  if(FERIEN&&Array.isArray(FERIEN.abs)){const sun=dkey(addD(sat,1));return [...new Set(FERIEN.abs.filter(x=>x.art==='Pikett'&&(x.date===k||x.date===sun)).map(x=>x.who))]}
-  return []}
+function pkNames(sat){const k=dkey(sat),sun=dkey(addD(sat,1));
+  const src=FERIEN&&Array.isArray(FERIEN.pikett)?FERIEN.pikett:((FERIEN&&FERIEN.abs)||[]).filter(x=>x.art==='Pikett');
+  return [...new Set(src.filter(x=>x.date===k||x.date===sun).map(x=>x.who))]}
 function pkInTeam(name,team){const toks=String(team).replace(/[()]/g,'').split(/\s*[,/]\s*/).map(t=>t.trim().toLowerCase());const n=name.toLowerCase();
   return toks.some(t=>t===n||(PK_ALIAS[n]||[]).includes(t)||(t.length>=5&&n.length>=5&&lev(t,n)<=1))}
 function pkMarks(lane,team,w){
