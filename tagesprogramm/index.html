@@ -247,7 +247,7 @@ tr:last-child td{border-bottom:none}
       <span><i class="sw ass"></i>Nicht fix terminiert</span>
       <span><i class="sw eint"></i>Zum Einteilen</span>
       <span><i class="sw ms"></i>Termin</span>
-      <span><i class="sw ms" style="background:var(--aue)"></i>AUE (verbindlich)</span>
+      <span><i class="sw ms" style="background:var(--aue)"></i>Verbindlicher Termin (z. B. AUE)</span>
       <span><i class="sw abs"></i>Absenz</span>
       <span><b style="color:#d0021b;font-size:15px;line-height:1">★</b>Wochenendpikett</span>
       <span><i class="sw today"></i>Heute</span>
@@ -424,6 +424,16 @@ function parseTask(team,r){
   // AUE (Abnahme) als verbindlicher Termin, z. B. «AUE: Do 03.12 09.30 Uhr»
   {const am=fr.match(/AUE\s*:?\s*(?:[A-Za-zÄÖÜäöü]{2,10}\.?,?\s*)?(\d{1,2})\.(\d{1,2})\.?(\d{4}|\d{2}(?!\d))?(?:\s*(?:um\s*)?(\d{1,2})[.:](\d{2})(?:\s*Uhr)?)?/i);
    if(am){const ad=mkDate(+am[1],+am[2],am[3]?+am[3]:null);if(ad){t.aue={date:ad,time:am[4]?`${am[4].padStart(2,'0')}:${am[5]}`:''};t.ms=t.ms.filter(m=>+m.date!==+ad)}}}
+  // Verbindliche Termine allgemein: Datum mit Stichwort davor/dahinter (verbindlich, fix, spätestens, Abnahme, Frist, Endtermin, Deadline, muss bis)
+  {const FIX=/verbindlich|\bfix(?:termin|iert)?\b|spätestens|spaetestens|abnahme|\bfrist\b|endtermin|deadline|muss\s+bis/i;
+   for(const src of [fr,String(G)]){const hits=findDates(src);for(const h of hits){
+     const k=hits.indexOf(h),pe=k>0?hits[k-1].i+hits[k-1].len:0,ns=k<hits.length-1?hits[k+1].i:src.length;
+     let bef=src.slice(Math.max(pe,h.i-30),h.i);bef=bef.slice(Math.max(bef.lastIndexOf(','),bef.lastIndexOf('\n'))+1);
+     let aft=src.slice(h.i+h.len,Math.min(ns,h.i+h.len+20));aft=aft.split(/[,\n]/)[0];
+     if(!FIX.test(bef)&&!FIX.test(aft))continue;
+     if(t.aue&&+t.aue.date===+h.date)continue;
+     const ex=t.ms.find(m=>+m.date===+h.date);const lab=(lineLabel(src,h,hits)||'').trim();
+     if(ex){ex.fix=true;ex.label=ex.label&&ex.label!=='-'?ex.label:lab}else t.ms.push({date:h.date,label:lab,fix:true})}}}
   for(const o of OVERRIDES){
     if(o.ort.test(ortFull)&&(!o.ifNoTg||t.tg==null)&&start){endFix=new Date(o.endDMY[2],o.endDMY[1]-1,o.endDMY[0]);t.notes.push(o.note);t.override=true}
   }
@@ -675,7 +685,7 @@ function render(){
       const r=el('div','row');
       r.appendChild(el('div','lab',`<div class="t" title="${esc((t.nr?t.nr+' · ':'')+t.ort+' – '+t.arb)}">${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`));
       const ln=el('div','lane');ln.style.width=W+'px';laneBg(ln,w);
-      const msTxt=(t.aue?`<br><b>AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''} (verbindlich)</b>`:'')+t.ms.map(m=>`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
+      const msTxt=(t.aue?`<br><b>AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''} (verbindlich)</b>`:'')+t.ms.map(m=>m.fix?`<br><b style="color:var(--aue)">◆ ${fmt(m.date)} ${esc(m.label)} (verbindlich)</b>`:`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
       const tgTxt=String(+t.tg.toFixed(2));
       t.segs.forEach((sg,k)=>{
         const [,,last]=span(sg.start,sg.tg);const pcs=spanPieces(sg.start,sg.tg);
@@ -687,8 +697,8 @@ function render(){
         for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';bar.appendChild(v)}
         hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b><br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
         ln.appendChild(bar)})});
-      if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue');d.title=lb;d.style.left=(i+.5)*w-6+'px';hover(d,`<b>Abnahme (AUE) – verbindlicher Termin</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
-      for(const m of t.ms){const i=idx(m.date);if(i<0||i>=DAYS)continue;const d=el('div','ms');d.style.left=(i+.5)*w-5+'px';hover(d,`<b>${esc(m.label)}</b><br>${fmtL(m.date)}<br>${esc(t.ort)}`);ln.appendChild(d)}
+      if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue');d.title=lb;d.style.left=(i+.5)*w-6+'px';hover(d,`<b>Verbindlicher Termin: Abnahme (AUE)</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
+      for(const m of t.ms){const i=idx(m.date);if(i<0||i>=DAYS)continue;const d=el('div',m.fix?'aue':'ms');d.style.left=(i+.5)*w-(m.fix?6:5)+'px';hover(d,`<b>${m.fix?'Verbindlicher Termin':esc(m.label)}</b>${m.fix&&m.label?'<br>'+esc(m.label):''}<br>${fmtL(m.date)}<br>${esc(t.ort)}`);ln.appendChild(d)}
       r.appendChild(ln);grid.appendChild(r);
     }
   }
@@ -756,11 +766,11 @@ function renderList(){
       if(t.unfixed){tag='ohne Termin'}else if(past){tag='vorbei'}else if(now){tag='läuft';cls+=' now'}else if(days<=7){tag=days===1?'morgen':`in ${days} Tagen`;cls+=' soon'}else tag='ab '+fmt(s);
       if(t.a)cls+=' ass';
       const tg=String(+t.tg.toFixed(2));
-      const ms=t.ms.map(m=>`◆ ${fmt(m.date)} ${esc(m.label)}`).join(' · ');
-      const aueL=t.aue?`<i class="aueL">AUE ${wd(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time+' Uhr':''} · verbindlich</i>`:'';
+      const ms=t.ms.filter(m=>!m.fix).map(m=>`◆ ${fmt(m.date)} ${esc(m.label)}`).join(' · ');const fixL=t.ms.filter(m=>m.fix).map(m=>`<i class="aueL">◆ ${wd(m.date)} ${fmt(m.date)} ${esc(m.label)} · verbindlich</i>`).join('');
+      const aueL=t.aue?`<i class="aueL">◆ AUE ${wd(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time+' Uhr':''} · verbindlich</i>`:'';
       const it=el('div','litem'+(past?' past':''),
         `<div class="d">${t.unfixed?'offen':`${wd(s)} ${fmt(s)}${+e!==+s?` – ${wd(e)} ${fmt(e)}`:''}`}<small>${tg} Tg${t.a?' · angenommen':''}</small></div>`+
-        `<div class="w"><b>${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${ms?`<i>${ms}</i>`:''}</div>`+
+        `<div class="w"><b>${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${fixL}${ms?`<i>${ms}</i>`:''}</div>`+
         `<span class="${cls}" title="${esc(t.notes.join(' / '))}">${tag}</span>`);
       box.appendChild(it);
     }
