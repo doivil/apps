@@ -749,10 +749,10 @@ function setSpez(rows){
 /* ---------- Wochenendpikett ---------- */
 // Winterdienst (Saison gemäss «Pikett Winterdienst»-Tabelle im Drive): diese Paare, sofern beide anwesend; sonst Ersatz.
 // Ausserhalb der Saison: rot markierte Personen in der Ferien-/Pikettliste.
-const PIKETT_PAARE=[['Sylvain','Grauer'],['Fadil','Taulant'],['Fernando','Jose']];
-const PIKETT_ERSATZ=['Plejorat','Vincenzo'];
-// Wöchentlicher Wechsel der Paare; Bezug: Sa 7.11.2026 hatten Fadil/Taulant Pikett (letzte rote Markierung)
-const PIKETT_BEZUG=[new Date(2026,10,7),1];
+// Wochenendpikett im Winterdienst: wird jeweils von Hand festgelegt (Samstag → Personen). Kein automatischer Tournus.
+const PIKETT_WE={
+  '2026-12-05':'Fadil / Vincenzo',
+};
 const PK_ALIAS={sylvain:['sylvain','rueher'],grauer:['grauer','sylvio'],fadil:['fadil'],taulant:['taulant','shaitaj','sahitaj'],fernando:['fernando','ribeiro'],jose:['jose','carneiro'],plejorat:['plejorat','plerat','ameti'],vincenzo:['vincenzo','sgarlata']};
 const PK_NOT={fernando:['jose','carneiro']};
 const pkWords=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/).filter(Boolean);
@@ -775,14 +775,10 @@ function pkWeekend(sat){
   const away=k=>pkAbsent(k,[sat])||pkAbsent(k,[sun])||(pkAbsent(k,[prev])&&pkAbsent(k,[next]));
   const red=FERIEN&&Array.isArray(FERIEN.abs)?[...new Set(FERIEN.abs.filter(x=>x.art==='Pikett'&&both.includes(x.date)).map(x=>x.who))]:[];
   if(red.length)return {kind:'liste',html:`<span class="pp">${esc(red.join(' / '))}</span>`};
-  const se=FERIEN&&FERIEN.winter&&FERIEN.winter.season;
+  const se=FERIEN&&FERIEN.winter&&FERIEN.winter.season;if(PIKETT_WE[dkey(sat)]&&!se)return {kind:'winter',html:`<span class="pp">${esc(PIKETT_WE[dkey(sat)])}</span>`};
   if(se&&both.some(d=>d>=se[0]&&d<=se[1])){
-    const k=Math.round((sat-PIKETT_BEZUG[0])/(7*864e5));const pr=PIKETT_PAARE[((PIKETT_BEZUG[1]+k)%3+3)%3];
-    const used=new Set();
-    const out=pr.map(p=>{if(!away(p))return esc(p);
-      const e=PIKETT_ERSATZ.find(x=>!used.has(x)&&!away(x));if(e){used.add(e);return esc(e)}
-      return `<span class="miss">${esc(p)} abwesend</span>`});
-    return {kind:'winter',html:`<span class="pp">${out.join(' / ')}</span>`};
+    const m=PIKETT_WE[dkey(sat)];
+    return {kind:'winter',html:m?`<span class="pp">${esc(m)}</span>`:'<span class="sub">noch offen</span>'};
   }
   return null}
 function renderPikett(){
