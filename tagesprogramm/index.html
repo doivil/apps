@@ -732,7 +732,6 @@ const wd=dt=>dt.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','');
 function renderList(){
   if(VIEW!=='list'){return}
   listEl.innerHTML='';const lim=addD(TODAY,-7);
-  {const ev=gebEvents(TODAY,addD(TODAY,15));if(ev.length)listEl.appendChild(el('div','gebbar','<b>🎂 Geburtstage</b>'+ev.map(e=>`<span class="${+e.dt===+TODAY?'td':''}">${+e.dt===+TODAY?'Heute':wdS(e.dt)+' '+e.dt.getDate()+'.'+(e.dt.getMonth()+1)+'.'} ${esc(e.p.vn)} ${esc(e.p.nn)} wird ${e.age}</span>`).join('')))}
   {const show=SPEZ.filter(x=>!x.runs.length||x.runs.some(([,b])=>b>=lim));
    if(show.length){const f2=d=>`${d.getDate()}.${d.getMonth()+1}.`;
      listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', ')+(x.time?' '+x.time:''):' · ohne Datum'}</span>`).join('')))}}
@@ -839,7 +838,7 @@ function renderPikett(){
   box.hidden=false}
 
 /* ---------- Geburtstage (aus Sorba, geliefert vom Script) ---------- */
-const GEB_STIL='C';  // Geburtstag in der Zeile der eigenen Equipe, sonst in der Zeile «Geburtstage»
+const GEB_STIL='';  // Geburtstage nur im Feld oben (am Tag selbst), nicht im Zeitplan
 let GEB=[];
 function setGeb(list){GEB=(Array.isArray(list)?list:[]).map(x=>{const [y,m,d]=String(x.d).split('-').map(Number);return {vn:String(x.vn||'').split(/\s+/)[0],nn:x.nn||'',y,m,d}}).filter(x=>x.y&&x.m&&x.d)}
 function gebEvents(a,b){const out=[];for(const p of GEB)for(let y=a.getFullYear();y<=b.getFullYear();y++){const dt=new Date(y,p.m-1,p.d);if(dt>=a&&dt<b)out.push({p,dt,age:y-p.y})}return out.sort((x,y)=>x.dt-y.dt)}
