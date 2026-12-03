@@ -106,6 +106,22 @@ h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.0
 .nr.nrab .abr{margin:0 5px 0 0;border-radius:3px 0 0 3px;font-family:var(--f-body);vertical-align:0;line-height:16px;min-width:16px}
 .litem .w b .nr.nrab .abr{margin:0 5px 0 0}
 .bar .abrin{font:800 10.5px var(--f-body);margin-right:5px;padding-right:5px;border-right:1px solid rgba(0,0,0,.35)}
+.sbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.sbox input{flex:1 1 260px;max-width:460px;font:15px var(--f-body);padding:8px 12px 8px 34px;border:2px solid #1b1b1b;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231b1b1b' stroke-width='2.2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
+.sbox input:focus{outline:3px solid var(--head-bg);outline-offset:1px}
+.sbox .qi{font:600 13px var(--f-body);color:var(--muted)}
+.sbox button{padding:6px 10px}
+.row.shit .lab{background:#fff3b0;box-shadow:inset 4px 0 0 #1b1b1b}
+.row.sdim{opacity:.28}
+.litem.sdim{opacity:.3}.litem.shit{background:#fff3b0}
+.row.sflash .lab,.litem.sflash{animation:sflash 1.6s ease-out}
+@keyframes sflash{0%,40%{background:#ffd400}100%{background:inherit}}
+mark.sm{background:#ffd400;color:inherit;padding:0 1px;border-radius:2px}
+.shead{position:relative;margin-top:12px;max-width:520px}
+.shead input{width:100%;box-sizing:border-box;font:15px var(--f-body);padding:9px 12px 9px 34px;border:2px solid #1b1b1b;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231b1b1b' stroke-width='2.2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
+.sdrop{position:fixed;left:0;right:0;top:calc(100% + 4px);background:#fff;border:2px solid #1b1b1b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:80;max-height:60vh;overflow:auto}
+.sdrop div{padding:8px 12px;border-bottom:1px solid #eee;cursor:pointer;font:13px var(--f-body);color:#1b1b1b}
+.sdrop div:hover{background:#fff3b0}.sdrop div small{display:block;color:#666;font-size:12px}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -250,7 +266,7 @@ tr:last-child td{border-bottom:none}
     <div>
       <h1>Tagesprogramm</h1>
       <div class="status" id="status"><i class="dot"></i><span id="statusText">Lade Tagesprogramm …</span></div>
-      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div>
+      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div><div class="shead" id="shead" hidden><input id="q2" type="search" placeholder="Projekt, Auftrag oder Stichwort suchen …" autocomplete="off"><div class="sdrop" id="sdrop" hidden></div></div>
     </div>
     <div class="legend">
       <span><i class="sw bar"></i>Einsatz (Tg = Arbeitstage)</span>
@@ -279,6 +295,7 @@ tr:last-child td{border-bottom:none}
       </div>
     </div>
     <div class="chips" id="chips"></div>
+    <div class="sbox" id="sbox" hidden><input id="q" type="search" placeholder="Suchen: Nr., Ort, Arbeit, Bauherr, Equipe …" autocomplete="off"><span class="qi" id="qinfo"></span><button type="button" id="qprev" hidden>▲</button><button type="button" id="qnext" hidden>▼</button></div>
     <div class="save"><span id="saveHint">Link zu dieser Ansicht:</span> <code id="saveLink"></code> <button type="button" id="btnCopy">Link kopieren</button></div>
   </div>
 
@@ -661,7 +678,8 @@ function render(){
     gr.style.height=Math.max(26,8+ends.length*20)+'px';gr.appendChild(gl);grid.appendChild(gr)}}
 
   for(const g of visGroups()){
-    const gr=el('div','row group');gr.appendChild(el('div','lab',`<div class="t">${esc(g.team)}</div>`));
+    if(qFilter()&&!g.tasks.some(t=>qMatch(t,g.team)))continue;
+    const gr=el('div','row group');if(qMark()&&!g.tasks.some(t=>qMatch(t,g.team)))gr.classList.add('sdim');gr.appendChild(el('div','lab',`<div class="t">${esc(g.team)}</div>`));
     const gla=el('div','lane');gla.style.width=W+'px';laneBg(gla,w,true);
     // Absenzen, die sich (samt Beschriftung) überschneiden, untereinander in eigene Spuren legen
     const items=[];
@@ -693,7 +711,8 @@ function render(){
     if(PK_MARK)pkMarks(gla,g.team,w);
     gr.appendChild(gla);grid.appendChild(gr);
     for(const t of g.tasks.slice().sort((x,y)=>x.segs[0].start-y.segs[0].start)){
-      const r=el('div','row');
+      if(qFilter()&&!qMatch(t,g.team))continue;
+      const r=el('div','row');r.dataset.k=g.team+'|'+(t.nr||'')+'|'+t.ort;if(qMark())r.classList.add(qMatch(t,g.team)?'shit':'sdim');
       r.appendChild(el('div','lab',`<div class="t" title="${esc((t.nr?t.nr+' · ':'')+t.ort+' – '+t.arb)}">${abrB(t)}${nrB(t)}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`));
       const ln=el('div','lane');ln.style.width=W+'px';laneBg(ln,w);
       const msTxt=(t.aue?`<br><b>AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''} (verbindlich)</b>`:'')+t.ms.map(m=>m.fix?`<br><b style="color:var(--aue)">◆ ${fmt(m.date)} ${esc(m.label)} (verbindlich)</b>`:`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
@@ -714,7 +733,7 @@ function render(){
     }
   }
   const tb=document.querySelector('#open tbody');tb.innerHTML='';
-  for(const t of MODEL.open.filter(t=>SEL==='alle'||slug(t.team)===SEL)){const tr=el('tr');tr.innerHTML=`<td>${esc(t.team)}</td><td class="n">${esc(t.nr||'–')}</td><td>${esc(t.ort)}</td><td>${esc(t.arb)}</td><td class="n">${esc(t.tgRaw||'–')}</td><td><span class="pill">${esc(t.reason)}</span></td>`;tb.appendChild(tr)}
+  for(const t of MODEL.open.filter(t=>(SEL==='alle'||slug(t.team)===SEL)&&(!qFilter()||qMatch(t,t.team)))){const tr=el('tr');tr.innerHTML=`<td>${esc(t.team)}</td><td class="n">${esc(t.nr||'–')}</td><td>${esc(t.ort)}</td><td>${esc(t.arb)}</td><td class="n">${esc(t.tgRaw||'–')}</td><td><span class="pill">${esc(t.reason)}</span></td>`;tb.appendChild(tr)}
   if(!tb.children.length)tb.innerHTML='<tr><td colspan="6" class="empty">Keine Einträge ohne Termin für diese Equipe.</td></tr>';
   renderChips();renderList();
 }
@@ -766,10 +785,11 @@ function renderList(){
    if(show.length){const f2=d=>`${d.getDate()}.${d.getMonth()+1}.`;
      listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', ')+(x.time?' '+x.time:''):' · ohne Datum'}</span>`).join('')))}}
   for(const g of visGroups()){
+    if(qFilter()&&!g.tasks.some(t=>qMatch(t,g.team)))continue;
     const box=el('div','lgroup');{const n=g.tasks.filter(t=>t.end>=addD(TODAY,-7)).length;box.appendChild(el('h3','',`<span>${esc(g.team)}</span><small>${n} ${n===1?'Einsatz':'Einsätze'}</small>`))}
     const abs=g.abs.map(a=>{const [,,last]=span(a.start,a.days,a.off);return {a,last}}).filter(x=>x.last>=TODAY).sort((x,y)=>x.a.start-y.a.start);
     if(abs.length){const d=el('div','labs');for(const {a,last} of abs){const sp=el('span','',`${esc(a.label.replace(/[:\s]+$/,''))} · ${fmt(a.start)}${+last!==+a.start?'–'+fmt(last):''}`);sp.style.setProperty('--abs-c',absShade(g,a));d.appendChild(sp)}box.appendChild(d)}
-    const ts=g.tasks.filter(t=>t.end>=lim).sort((x,y)=>x.segs[0].start-y.segs[0].start);
+    const ts=g.tasks.filter(t=>(qWords().length&&SUCH!=='C'?true:t.end>=lim)&&(!qFilter()||qMatch(t,g.team))).sort((x,y)=>x.segs[0].start-y.segs[0].start);
     if(!ts.length)box.appendChild(el('div','empty','Keine Einsätze ab letzter Woche.'));
     for(const t of ts){
       const s=t.segs[0].start,e=t.end,past=!t.unfixed&&e<TODAY,now=s<=TODAY&&e>=TODAY,days=Math.round((s-TODAY)/864e5);
@@ -783,6 +803,7 @@ function renderList(){
         `<div class="d">${t.unfixed?'offen':`${wd(s)} ${fmt(s)}${+e!==+s?` – ${wd(e)} ${fmt(e)}`:''}`}<small>${tg} Tg${t.a?' · angenommen':''}</small></div>`+
         `<div class="w"><b>${abrB(t)}${nrB(t)}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${fixL}${ms?`<i>${ms}</i>`:''}</div>`+
         `<span class="${cls}" title="${esc(t.notes.join(' / '))}">${tag}</span>`);
+      it.dataset.k=g.team+'|'+(t.nr||'')+'|'+t.ort;if(qMark())it.classList.add(qMatch(t,g.team)?'shit':'sdim');
       box.appendChild(it);
     }
     listEl.appendChild(box);
@@ -899,6 +920,35 @@ const ABR_TXT={A:'Ausmass',R:'Regie',P:'Pauschal'};
 const abrB=t=>t.abr&&!t.nr?`<span class="abr ${t.abr}" title="${ABR_TXT[t.abr]}">${t.abr}</span>`:'';
 const nrB=t=>t.nr?`<span class="nr${t.abr?' nrab':''}">${t.abr?`<span class="abr ${t.abr}" title="${ABR_TXT[t.abr]}">${t.abr}</span>`:''}${esc(t.nr)}</span> `:'';
 document.documentElement.classList.add('abrS-'+(ABR_STIL==='C'?'C':ABR_STIL));
+
+/* ---------- Suche ---------- */
+const SUCH='A';  // Suche filtert Zeitplan und Liste auf die Treffer
+let Q='';
+const snorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const qWords=()=>snorm(Q).split(/\s+/).filter(Boolean);
+function qHay(t,team){return snorm([t.nr,t.ort,t.arb,t.bh,t.frist,team,ABR_TXT[t.abr]||''].join(' '))}
+function qMatch(t,team){const ws=qWords();if(!ws.length)return true;const h=qHay(t,team);return ws.every(w=>h.includes(w))}
+const qFilter=()=>SUCH==='A'&&qWords().length>0;
+const qMark=()=>SUCH==='B'&&qWords().length>0;
+function qHits(){const out=[];if(!MODEL)return out;for(const g of MODEL.groups)for(const t of g.tasks)if(qMatch(t,g.team))out.push({t,g});for(const t of MODEL.open)if(qMatch(t,t.team))out.push({t,g:{team:t.team},open:true});return out}
+function qInfo(){const ws=qWords();const n=ws.length?qHits().length:0;const qi=document.getElementById('qinfo');if(qi)qi.textContent=ws.length?(n?`${n} Treffer`:'keine Treffer'):'';
+  const nav=SUCH==='B'&&n>0;document.getElementById('qprev').hidden=!nav;document.getElementById('qnext').hidden=!nav}
+let qPos=-1;
+function qJump(d){const els=[...document.querySelectorAll(VIEW==='gantt'?'#grid .row.shit':'.litem.shit')];if(!els.length)return;qPos=(qPos+d+els.length)%els.length;const e=els[qPos];e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('sflash');void e.offsetWidth;e.classList.add('sflash')}
+function qSetup(){
+  if(SUCH==='C'){document.getElementById('shead').hidden=false;const inp=document.getElementById('q2'),dd=document.getElementById('sdrop');document.body.appendChild(dd);
+    const show=()=>{Q=inp.value;const ws=qWords();if(!ws.length){dd.hidden=true;return}const hs=qHits().slice(0,15);
+      {const r=inp.getBoundingClientRect();dd.style.position='fixed';dd.style.left=r.left+'px';dd.style.top=(r.bottom+4)+'px';dd.style.width=r.width+'px';dd.style.right='auto'}dd.innerHTML=hs.length?hs.map((h,i)=>`<div data-i="${i}"><b>${h.t.nr?esc(h.t.nr)+' · ':''}${esc(h.t.ort)}</b><small>${esc(h.g.team)} · ${esc(h.t.arb)}${h.open?' · ohne festen Termin':h.t.segs?' · '+fmt(h.t.segs[0].start):''}</small></div>`).join(''):'<div><small>Keine Treffer</small></div>';dd.hidden=false;
+      dd.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const h=hs[+x.dataset.i];dd.hidden=true;qGoto(h)})};
+    inp.addEventListener('input',show);inp.addEventListener('focus',show);document.addEventListener('click',e=>{if(!e.target.closest('#shead')&&!e.target.closest('#sdrop'))dd.hidden=true});addEventListener('scroll',()=>{dd.hidden=true},{passive:true});
+  }else{document.getElementById('sbox').hidden=false;const inp=document.getElementById('q');
+    inp.addEventListener('input',()=>{Q=inp.value;qPos=-1;render();qInfo()});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&SUCH==='B'){e.preventDefault();qJump(1)}});
+    document.getElementById('qnext').onclick=()=>qJump(1);document.getElementById('qprev').onclick=()=>qJump(-1)}}
+function qGoto(h){if(h.open){document.getElementById('open').scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(SEL!=='alle'&&slug(h.g.team)!==SEL){SEL='alle'}render();
+  const sel=VIEW==='gantt'?'#grid .row[data-k]':'.litem[data-k]';const k=h.g.team+'|'+(h.t.nr||'')+'|'+h.t.ort;
+  const e=[...document.querySelectorAll(sel)].find(x=>x.dataset.k===k);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('sflash');void e.offsetWidth;e.classList.add('sflash')}}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
@@ -926,6 +976,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
 document.getElementById('btnToday').addEventListener('click',()=>toToday(true));
 let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(render,150)});
+try{qSetup()}catch(e){console.error(e)}
 </script>
 
 </body>
