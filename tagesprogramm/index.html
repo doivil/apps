@@ -98,6 +98,14 @@ h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.0
 .pkm.r{top:2px;bottom:2px;border:2px solid #d0021b;border-radius:4px;background:rgba(208,2,27,.08);box-sizing:border-box}
 .pkm.r i{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px}
 .pkml{position:absolute;z-index:4;font:700 10.5px var(--f-body);color:#d0021b;white-space:nowrap;top:9px;pointer-events:none;background:var(--group);padding:0 3px;border-radius:2px}
+.abr{display:inline-block;min-width:15px;text-align:center;font:700 10.5px/15px var(--f-body);border-radius:3px;margin-right:4px;vertical-align:1px;box-sizing:border-box;padding:0 3px}
+.abrS-A .abr{background:#1b1b1b;color:#fff}
+.abrS-B .abr.A{background:#5b6670;color:#fff}.abrS-B .abr.R{background:#e07b00;color:#fff}.abrS-B .abr.P{background:#0f7c86;color:#fff}
+.abrS-C .abr{background:#fff;color:#1b1b1b;border:1.5px solid #1b1b1b;line-height:12px}
+.nr.nrab{padding-left:0;overflow:hidden;vertical-align:baseline}
+.nr.nrab .abr{margin:0 5px 0 0;border-radius:3px 0 0 3px;font-family:var(--f-body);vertical-align:0;line-height:16px;min-width:16px}
+.litem .w b .nr.nrab .abr{margin:0 5px 0 0}
+.bar .abrin{font:800 10.5px var(--f-body);margin-right:5px;padding-right:5px;border-right:1px solid rgba(0,0,0,.35)}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -225,6 +233,8 @@ tr:last-child td{border-bottom:none}
 .litem .w{min-width:0}
 .litem .w b{font-weight:600;display:block}
 .litem .w span{color:var(--muted);font-size:13px;display:block}
+.litem .w b .abr{display:inline-block;font-size:10.5px;margin-right:6px}
+.abrS-A .litem .w b .abr{color:#fff}.abrS-B .litem .w b .abr{color:#fff}.abrS-C .litem .w b .abr{color:#1b1b1b}
 .litem .w i{font-style:normal;font:11.5px var(--f-mono);color:var(--muted);display:block;margin-top:3px}
 .tag{font:600 11px var(--f-body);border-radius:10px;padding:2px 8px;white-space:nowrap;background:var(--group);color:var(--muted)}
 .tag.now{background:var(--bar);color:var(--bar-fg)}
@@ -250,6 +260,7 @@ tr:last-child td{border-bottom:none}
       <span><i class="sw ms" style="background:var(--aue)"></i>Verbindlicher Termin (z. B. AUE)</span>
       <span><i class="sw abs"></i>Absenz</span>
       <span><b style="color:#d0021b;font-size:15px;line-height:1">★</b>Wochenendpikett</span>
+      <span class="abrleg"><span class="abr A">A</span>Ausmass <span class="abr R">R</span>Regie <span class="abr P">P</span>Pauschal</span>
       <span><i class="sw today"></i>Heute</span>
       <span><i class="sw off"></i>Wochenende</span>
     </div>
@@ -391,14 +402,14 @@ function parseTg(F){
 
 const WIN_START=()=>monday(addD(TODAY,-7));
 function parseTask(team,r){
-  const [A,,C,D,E,F,G,,I]=r.map(x=>x??'');
+  const [A,B,C,D,E,F,G,,I]=r.map(x=>x??'');
   const ortFull=String(E).trim();
   const ort=ortFull.split(/\n|\s{4,}/)[0].trim().replace(/[\s.]+$/,'');
   const arb=squash(G);
   const bh=[squash(C),squash(D).replace(/\+?\d[\d\s]{6,}\d/g,'').trim()].filter(Boolean).join(' · ');
   const nr=/^\s*\d{5,}\s*$/.test(A)?A.trim():'';
   const fr=String(I);
-  const t={team,nr,ort,arb,bh,frist:squash(fr),tgRaw:squash(F),ms:[],a:false,notes:[]};
+  const t={team,nr,ort,arb,bh,frist:squash(fr),tgRaw:squash(F),ms:[],a:false,notes:[],abr:(String(B).trim().match(/^[ARP]/i)||[''])[0].toUpperCase()};
   const {tg,segs}=parseTg(F);t.tg=tg;
 
   let start=null,endFix=null;
@@ -683,7 +694,7 @@ function render(){
     gr.appendChild(gla);grid.appendChild(gr);
     for(const t of g.tasks.slice().sort((x,y)=>x.segs[0].start-y.segs[0].start)){
       const r=el('div','row');
-      r.appendChild(el('div','lab',`<div class="t" title="${esc((t.nr?t.nr+' · ':'')+t.ort+' – '+t.arb)}">${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`));
+      r.appendChild(el('div','lab',`<div class="t" title="${esc((t.nr?t.nr+' · ':'')+t.ort+' – '+t.arb)}">${abrB(t)}${nrB(t)}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`));
       const ln=el('div','lane');ln.style.width=W+'px';laneBg(ln,w);
       const msTxt=(t.aue?`<br><b>AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''} (verbindlich)</b>`:'')+t.ms.map(m=>m.fix?`<br><b style="color:var(--aue)">◆ ${fmt(m.date)} ${esc(m.label)} (verbindlich)</b>`:`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
       const tgTxt=String(+t.tg.toFixed(2));
@@ -691,11 +702,11 @@ function render(){
         const [,,last]=span(sg.start,sg.tg);const pcs=spanPieces(sg.start,sg.tg);
         pcs.forEach(([s,e],pi)=>{const bar=el('div','bar'+(t.a?' ass':'')+(/^zum einteilen$/i.test(g.team.trim())?' eint':''));
         bar.style.left=s*w+'px';bar.style.width=Math.max((e-s)*w,5)+'px';
-        const lbl=k===t.segs.length-1&&pi===pcs.length-1?`${tgTxt} Tg`:'';
+        const lbl=(k===0&&pi===0&&ABR_STIL==='C'&&t.abr?`<b class="abrin">${t.abr}</b>`:'')+(k===t.segs.length-1&&pi===pcs.length-1?`${tgTxt} Tg`:'');
         if((e-s)*w>44)bar.innerHTML=`<span class="in">${lbl}</span>`;else if(lbl)bar.innerHTML=`<span class="bl">${lbl}</span>`;
         // Wochenenden/Feiertage innerhalb des Balkens heller (transparenter) zeigen
         for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';bar.appendChild(v)}
-        hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b><br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
+        hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b>${t.abr?' · '+ABR_TXT[t.abr]:''}<br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
         ln.appendChild(bar)})});
       if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue');d.title=lb;d.style.left=(i+.5)*w-6+'px';hover(d,`<b>Verbindlicher Termin: Abnahme (AUE)</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
       for(const m of t.ms){const i=idx(m.date);if(i<0||i>=DAYS)continue;const d=el('div',m.fix?'aue':'ms');d.style.left=(i+.5)*w-(m.fix?6:5)+'px';hover(d,`<b>${m.fix?'Verbindlicher Termin':esc(m.label)}</b>${m.fix&&m.label?'<br>'+esc(m.label):''}<br>${fmtL(m.date)}<br>${esc(t.ort)}`);ln.appendChild(d)}
@@ -770,7 +781,7 @@ function renderList(){
       const aueL=t.aue?`<i class="aueL">◆ AUE ${wd(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time+' Uhr':''} · verbindlich</i>`:'';
       const it=el('div','litem'+(past?' past':''),
         `<div class="d">${t.unfixed?'offen':`${wd(s)} ${fmt(s)}${+e!==+s?` – ${wd(e)} ${fmt(e)}`:''}`}<small>${tg} Tg${t.a?' · angenommen':''}</small></div>`+
-        `<div class="w"><b>${t.nr?`<span class="nr">${esc(t.nr)}</span> `:''}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${fixL}${ms?`<i>${ms}</i>`:''}</div>`+
+        `<div class="w"><b>${abrB(t)}${nrB(t)}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${fixL}${ms?`<i>${ms}</i>`:''}</div>`+
         `<span class="${cls}" title="${esc(t.notes.join(' / '))}">${tag}</span>`);
       box.appendChild(it);
     }
@@ -882,6 +893,12 @@ function pkMarks(lane,team,w){
     else if(PK_MARK==='B'){const m=el('div','pkm b',`★<span>Pikett ${esc(who.join(', '))}</span>`);m.style.left=(x+1)+'px';m.style.width=(ww-2)+'px';hover(m,tip);lane.appendChild(m)}
     else if(PK_MARK==='C'){const m=el('div','pkm r','<i>🚨</i>');m.style.left=x+'px';m.style.width=ww+'px';hover(m,tip);lane.appendChild(m);
       const l=el('div','pkml','Pikett '+esc(who.join(', ')));l.style.left=(x+ww+3)+'px';lane.appendChild(l)}}}
+/* ---------- Abrechnungsart (Spalte «Regie/Ausmass/Pauschal») ---------- */
+const ABR_STIL='B';  // farbiges Kürzel, im Feld der Baustellennummer
+const ABR_TXT={A:'Ausmass',R:'Regie',P:'Pauschal'};
+const abrB=t=>t.abr&&!t.nr?`<span class="abr ${t.abr}" title="${ABR_TXT[t.abr]}">${t.abr}</span>`:'';
+const nrB=t=>t.nr?`<span class="nr${t.abr?' nrab':''}">${t.abr?`<span class="abr ${t.abr}" title="${ABR_TXT[t.abr]}">${t.abr}</span>`:''}${esc(t.nr)}</span> `:'';
+document.documentElement.classList.add('abrS-'+(ABR_STIL==='C'?'C':ABR_STIL));
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
