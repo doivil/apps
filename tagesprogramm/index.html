@@ -792,7 +792,7 @@ function renderPikett(){
   const dw=TODAY.getDay();const sat=addD(TODAY,dw===0?-1:6-dw);
   const lab=s=>`${s.getDate()}./${addD(s,1).getDate()}.${addD(s,1).getMonth()+1}.`;
   const a=pkWeekend(sat),b=pkWeekend(addD(sat,7));
-  box.innerHTML=`<b class="k">Wochenendpikett${a&&a.kind==='winter'?' · Winterdienst':''}</b><span>Sa/So ${lab(sat)}</span> ${a?a.html:'<span class="sub">nicht eingetragen</span>'}`+
+  box.innerHTML=`<b class="k">Wochenendpikett</b><span>Sa/So ${lab(sat)}</span> ${a?a.html:'<span class="sub">nicht eingetragen</span>'}`+
     `<span class="nx">· nächstes ${lab(addD(sat,7))}: ${b?b.html.replace(/class="pp"/g,''):'nicht eingetragen'}</span>`;
   box.hidden=false}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
