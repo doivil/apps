@@ -751,6 +751,8 @@ function setSpez(rows){
 // Ausserhalb der Saison: rot markierte Personen in der Ferien-/Pikettliste.
 const PIKETT_PAARE=[['Sylvain','Grauer'],['Fadil','Taulant'],['Fernando','Jose']];
 const PIKETT_ERSATZ=['Plejorat','Vincenzo'];
+// Wöchentlicher Wechsel der Paare; Bezug: Sa 7.11.2026 hatten Fadil/Taulant Pikett (letzte rote Markierung)
+const PIKETT_BEZUG=[new Date(2026,10,7),1];
 const PK_ALIAS={sylvain:['sylvain','rueher'],grauer:['grauer','sylvio'],fadil:['fadil'],taulant:['taulant','shaitaj','sahitaj'],fernando:['fernando','ribeiro'],jose:['jose','carneiro'],plejorat:['plejorat','plerat','ameti'],vincenzo:['vincenzo','sgarlata']};
 const PK_NOT={fernando:['jose','carneiro']};
 const pkWords=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/).filter(Boolean);
@@ -775,13 +777,12 @@ function pkWeekend(sat){
   if(red.length)return {kind:'liste',html:`<span class="pp">${esc(red.join(' / '))}</span>`};
   const se=FERIEN&&FERIEN.winter&&FERIEN.winter.season;
   if(se&&both.some(d=>d>=se[0]&&d<=se[1])){
-    const used=new Set();const out=[];
-    for(const pr of PIKETT_PAARE){
-      const names=pr.map(p=>{if(!away(p))return esc(p);
-        const e=PIKETT_ERSATZ.find(x=>!used.has(x)&&!away(x));if(e){used.add(e);return `${esc(e)} <span class="sub">(für ${esc(p)})</span>`}
-        return `<span class="miss">${esc(p)} abwesend</span>`});
-      out.push(`<span class="pp">${names.join(' / ')}</span>`)}
-    return {kind:'winter',html:out.join(' · ')};
+    const k=Math.round((sat-PIKETT_BEZUG[0])/(7*864e5));const pr=PIKETT_PAARE[((PIKETT_BEZUG[1]+k)%3+3)%3];
+    const used=new Set();
+    const out=pr.map(p=>{if(!away(p))return esc(p);
+      const e=PIKETT_ERSATZ.find(x=>!used.has(x)&&!away(x));if(e){used.add(e);return esc(e)}
+      return `<span class="miss">${esc(p)} abwesend</span>`});
+    return {kind:'winter',html:`<span class="pp">${out.join(' / ')}</span>`};
   }
   return null}
 function renderPikett(){
