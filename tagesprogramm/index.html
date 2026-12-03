@@ -19,7 +19,7 @@
 /* Layout: Kopfzeile mit Stand und Legende, darunter ein horizontal scrollbares Gantt (Equipen als Gruppen, Kalendertage als Raster), unten Liste ohne Termin */
 :root{
   --head-bg:#f2c200; --head-fg:#1b1b1b; --head-muted:#4a4127;
-  --spez:#7b4bc4; --spez-soft:#f3eefb; --spez-ink:#5a2f9e; --spez-line:#d9cbef;
+  --geb:#e0457b; --geb-soft:#fde6ee; --geb-ink:#a3164a; --spez:#7b4bc4; --spez-soft:#f3eefb; --spez-ink:#5a2f9e; --spez-line:#d9cbef;
   --grid:rgba(60,50,20,.09); --we-veil:rgba(255,253,247,.38);
   --bg:#f4f1e8; --surface:#fffdf7; --fg:#1b1b1b; --muted:#6b665a; --line:#e2dccb; --line-strong:#c9c1aa;
   --weekend:#efe9d8; --group:#ece6d3;
@@ -61,6 +61,36 @@ h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.0
 .pikett b.k{font:700 11px var(--f-body);letter-spacing:.07em;text-transform:uppercase;background:#fff;color:#d0021b;padding:2px 7px;border-radius:3px}
 .pikett b.k::before{content:"🚨 "}
 .pikett .pp{font-weight:700;font-size:17px}.pikett .sub{font-weight:500;color:#ffe1e1;font-size:13px}.pikett .nx{color:#ffe1e1;font-size:12px}.pikett .miss{color:#fff;font-weight:700;text-decoration:underline}
+.gebpill{position:absolute;height:18px;top:7px;border-radius:9px;background:var(--geb);color:#fff;font:700 10.5px/18px var(--f-body);padding:0 7px 0 4px;white-space:nowrap;z-index:3;box-shadow:0 1px 2px rgba(0,0,0,.25);cursor:default}
+.gebday{position:absolute;top:4px;bottom:4px;border-radius:4px;background:var(--geb);z-index:2;display:flex;align-items:center;justify-content:center;font-size:11px}
+.gebl{position:absolute;font:700 11px var(--f-body);color:var(--geb-ink);white-space:nowrap;z-index:2;pointer-events:none}
+.row.gebrow .lab{color:var(--geb-ink);border-left:4px solid var(--geb);justify-content:center}
+.row.gebrow .lab .t{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.gebcol{position:absolute;top:0;bottom:0;background:var(--geb-soft);border-left:1px dashed var(--geb);border-right:1px dashed var(--geb);z-index:0;pointer-events:none}
+.dy.geb{background:var(--geb);color:#fff;font-size:11px;padding:2px 0}
+.gebbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--geb-soft);border:1px solid var(--geb);border-left:5px solid var(--geb);border-radius:6px;padding:7px 12px;font:13px var(--f-body);color:var(--geb-ink);margin-bottom:8px}
+.gebbar b{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.gebbar span{background:var(--surface);border:1px solid var(--geb);border-radius:999px;padding:2px 10px}
+.gebbar span.td{background:var(--geb);color:#fff;font-weight:700}
+.gebhd{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0 12px;background:#fff;color:var(--geb-ink);border:2px solid var(--geb);border-radius:999px;padding:5px 14px;font:600 14px var(--f-body)}
+.gebhd b{color:var(--geb)}
+.gebhd{position:relative}
+.gebhd .ck{display:inline-block;font-size:18px}
+.gebhd.a1{animation:gebBlink .35s steps(1) 0s 6}
+@keyframes gebBlink{50%{background:var(--geb);color:#fff;border-color:#fff}}
+.gebhd.a1 b{animation:gebBlinkB .35s steps(1) 0s 6}@keyframes gebBlinkB{50%{color:#fff}}
+.gebhd.a2{animation:gebPulse 1s ease-in-out 0s 3}
+@keyframes gebPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(224,69,123,.6)}50%{transform:scale(1.07);box-shadow:0 0 0 12px rgba(224,69,123,0)}}
+.gebhd.a3 .ck{animation:gebWiggle .5s ease-in-out 0s 4}
+@keyframes gebWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg) scale(1.2)}75%{transform:rotate(18deg) scale(1.2)}}
+.gebconf{position:absolute;width:7px;height:10px;border-radius:2px;pointer-events:none;z-index:50;animation:gebConf 1.4s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes gebConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.gebhd.a4{animation:gebDrop .7s cubic-bezier(.3,1.6,.5,1) 0s 1}
+@keyframes gebDrop{0%{transform:translateY(-60px);opacity:0}100%{transform:none;opacity:1}}
+.gebhd.a4 .ck{animation:gebBounce .45s ease-in-out .7s 4}
+@keyframes gebBounce{50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.gebhd,.gebhd .ck,.gebhd b{animation:none!important}}
+
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -203,7 +233,7 @@ tr:last-child td{border-bottom:none}
     <div>
       <h1>Tagesprogramm</h1>
       <div class="status" id="status"><i class="dot"></i><span id="statusText">Lade Tagesprogramm …</span></div>
-      <div class="pikett" id="pikett" hidden></div>
+      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div>
     </div>
     <div class="legend">
       <span><i class="sw bar"></i>Einsatz (Tg = Arbeitstage)</span>
@@ -538,6 +568,7 @@ function absShade(g,a){const dark=matchMedia('(prefers-color-scheme: dark)').mat
 const isHol=(dt)=>CLOSED_R.some(([a,b])=>dt>=a&&dt<=b);
 function laneBg(lane,w,label){
   const bg=el('div','bg');
+  if(GEB_STIL==='B')for(const e of gebEvents(START,addD(START,DAYS))){const i=Math.round((e.dt-START)/864e5);const c=el('div','gebcol');c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}
   for(let i=0;i<DAYS;i++){const dt=addD(START,i);if(isHol(dt))continue;if(isWE(dt)||dt.getDay()===1){const c=el('div','bgc'+(isWE(dt)?' we':' mon'));c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}
     // in den Equipen-Zeilen jeden Montag das Datum klein anzeigen
     if(label&&dt.getDay()===1){const t=el('span','dl',`Mo ${dt.getDate()}.${dt.getMonth()+1}.`);t.style.left=i*w+'px';bg.appendChild(t)}}
@@ -573,7 +604,7 @@ function render(){
   r1.appendChild(weeks);head.appendChild(r1);
   const r2=el('div','row');r2.appendChild(el('div','lab',''));
   const days=el('div','days lane');days.style.width=W+'px';
-  for(let i=0;i<DAYS;i++){const dt=addD(START,i);const c=['dy'];if(isHol(dt))c.push('hol');else if(isWE(dt))c.push('we');else if(isHalf(dt))c.push('half');if(dt.getDay()===1)c.push('mon');if(+dt===+TODAY)c.push('td');days.appendChild(el('div',c.join(' '),dt.getDate()))}
+  for(let i=0;i<DAYS;i++){const dt=addD(START,i);const c=['dy'];if(isHol(dt))c.push('hol');else if(isWE(dt))c.push('we');else if(isHalf(dt))c.push('half');if(dt.getDay()===1)c.push('mon');if(+dt===+TODAY)c.push('td');const ge=GEB_STIL==='B'?gebEvents(dt,addD(dt,1)):[];if(ge.length)c.push('geb');const dc=el('div',c.join(' '),ge.length?'🎂':dt.getDate());if(ge.length)hover(dc,ge.map(gebTip).join('<br>'));days.appendChild(dc)}
   r2.appendChild(days);head.appendChild(r2);grid.appendChild(head);
   if(SPEZ.length){
     const sr=el('div','row spezrow');const undated=SPEZ.filter(x=>!x.runs.length);
@@ -590,6 +621,15 @@ function render(){
       hover(p,`<b>${esc(it.x.title)}</b>${it.x.who?'<br>'+esc(it.x.who):''}<br>${fmtL(it.a)}${+it.b!==+it.a?' – '+fmtL(it.b):''}${it.x.time?', '+it.x.time+' Uhr':''}`);sl.appendChild(p);sl.appendChild(l)}
     sr.appendChild(sl);grid.appendChild(sr);
   }
+
+  {const evs=gebEvents(START,addD(START,DAYS)).filter(e=>GEB_STIL==='A'||(GEB_STIL==='C'&&!gebHomeTeam(e.p)));
+   if(evs.length&&GEB_STIL!=='B'){
+    const gr=el('div','row gebrow');gr.appendChild(el('div','lab','<div class="t">🎂 Geburtstage</div>'));
+    const gl=el('div','lane');gl.style.width=W+'px';laneBg(gl,w);const ends=[];
+    for(const e of evs){const i=Math.round((e.dt-START)/864e5);const x0=i*w,x1=x0+w+8+gebTxt(e).length*6.5;let k=ends.findIndex(v=>v<=x0-4);if(k<0){k=ends.length;ends.push(0)}ends[k]=x1;
+      const top=4+k*20;const b=el('div','gebday','🎂');b.style.left=(x0+1)+'px';b.style.width=(w-2)+'px';b.style.top=top+'px';b.style.bottom='auto';b.style.height='16px';hover(b,gebTip(e));
+      const l=el('div','gebl',esc(gebTxt(e)));l.style.left=(x0+w+4)+'px';l.style.top=(top+2)+'px';gl.appendChild(b);gl.appendChild(l)}
+    gr.style.height=Math.max(26,8+ends.length*20)+'px';gr.appendChild(gl);grid.appendChild(gr)}}
 
   for(const g of visGroups()){
     const gr=el('div','row group');gr.appendChild(el('div','lab',`<div class="t">${esc(g.team)}</div>`));
@@ -620,6 +660,7 @@ function render(){
       if(ends.length>1)ab.style.top=(6+lane*LH)+'px';
       hover(ab,`<b>${esc(a.label)}</b><br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
       gla.appendChild(ab)}
+    if(GEB_STIL==='C')for(const e of gebEvents(START,addD(START,DAYS)).filter(e=>gebHomeTeam(e.p)===g.team)){const i=Math.round((e.dt-START)/864e5);const p=el('div','gebpill','🎂 '+esc(gebTxt(e)));p.style.left=(i*w)+'px';hover(p,gebTip(e));gla.appendChild(p)}
     gr.appendChild(gla);grid.appendChild(gr);
     for(const t of g.tasks.slice().sort((x,y)=>x.segs[0].start-y.segs[0].start)){
       const r=el('div','row');
@@ -691,6 +732,7 @@ const wd=dt=>dt.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','');
 function renderList(){
   if(VIEW!=='list'){return}
   listEl.innerHTML='';const lim=addD(TODAY,-7);
+  {const ev=gebEvents(TODAY,addD(TODAY,15));if(ev.length)listEl.appendChild(el('div','gebbar','<b>🎂 Geburtstage</b>'+ev.map(e=>`<span class="${+e.dt===+TODAY?'td':''}">${+e.dt===+TODAY?'Heute':wdS(e.dt)+' '+e.dt.getDate()+'.'+(e.dt.getMonth()+1)+'.'} ${esc(e.p.vn)} ${esc(e.p.nn)} wird ${e.age}</span>`).join('')))}
   {const show=SPEZ.filter(x=>!x.runs.length||x.runs.some(([,b])=>b>=lim));
    if(show.length){const f2=d=>`${d.getDate()}.${d.getMonth()+1}.`;
      listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', ')+(x.time?' '+x.time:''):' · ohne Datum'}</span>`).join('')))}}
@@ -795,11 +837,36 @@ function renderPikett(){
   box.innerHTML=`<b class="k">Wochenendpikett</b><span>Sa/So ${lab(sat)}</span> ${a?a.html:'<span class="sub">nicht eingetragen</span>'}`+
     `<span class="nx">· nächstes ${lab(addD(sat,7))}: ${b?b.html.replace(/class="pp"/g,''):'nicht eingetragen'}</span>`;
   box.hidden=false}
+
+/* ---------- Geburtstage (aus Sorba, geliefert vom Script) ---------- */
+const GEB_STIL='C';  // Geburtstag in der Zeile der eigenen Equipe, sonst in der Zeile «Geburtstage»
+let GEB=[];
+function setGeb(list){GEB=(Array.isArray(list)?list:[]).map(x=>{const [y,m,d]=String(x.d).split('-').map(Number);return {vn:String(x.vn||'').split(/\s+/)[0],nn:x.nn||'',y,m,d}}).filter(x=>x.y&&x.m&&x.d)}
+function gebEvents(a,b){const out=[];for(const p of GEB)for(let y=a.getFullYear();y<=b.getFullYear();y++){const dt=new Date(y,p.m-1,p.d);if(dt>=a&&dt<b)out.push({p,dt,age:y-p.y})}return out.sort((x,y)=>x.dt-y.dt)}
+function gebTeam(p,team){const toks=String(team).replace(/[()]/g,'').split(/\s*[,/]\s*/).map(t=>t.trim().toLowerCase()).filter(Boolean);
+  const ws=[p.vn,...String(p.nn).split(/[\s-]+/)].map(w=>w.toLowerCase()).filter(w=>w.length>=3);
+  return toks.some(t=>ws.some(w=>w===t||(w.length>=5&&t.length>=5&&lev(w,t)<=1)))}
+function gebHomeTeam(p){const gs=(MODEL&&MODEL.groups)||[];const g=gs.find(g=>!/einteilen/i.test(g.team)&&gebTeam(p,g.team));return g?g.team:null}
+const gebTxt=e=>`${e.p.vn} ${e.age}`;
+const gebTip=e=>`<b>🎂 ${esc(e.p.vn)} ${esc(e.p.nn)}</b><br>${wdS(e.dt)} ${fmtL(e.dt)}: wird ${e.age}`;
+const GEB_ANIM='3';  // Konfetti + wackelnde Torte beim Öffnen
+let gebAnimDone=false;
+function gebConfetti(box){const cols=['#e0457b','#f5c400','#141414','#3b82f6','#22a06b','#fff'];
+  for(let i=0;i<28;i++){const c=el('i','gebconf');const a=Math.random()*Math.PI*2,r=60+Math.random()*90;
+    c.style.left=(20+Math.random()*(box.offsetWidth-40))+'px';c.style.top='40%';c.style.background=cols[i%cols.length];
+    c.style.setProperty('--dx',Math.cos(a)*r+'px');c.style.setProperty('--dy',(Math.sin(a)*r-40)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    c.style.animationDelay=(Math.random()*.15)+'s';box.appendChild(c);setTimeout(()=>c.remove(),1800)}}
+function renderGebHead(){const box=document.getElementById('gebhd');if(!box)return;
+  const t=gebEvents(TODAY,addD(TODAY,1));
+  if(!t.length){box.hidden=true;return}
+  box.innerHTML=`<span class="ck">🎂</span><span>Heute Geburtstag: ${t.map(e=>`<b>${esc(e.p.vn)} ${esc(e.p.nn)}</b> wird ${e.age}`).join(', ')}</span>`;box.hidden=false;
+  if(!gebAnimDone){gebAnimDone=true;const a=GEB_ANIM;box.className='gebhd';void box.offsetWidth;
+    if(a==='3'){box.classList.add('a3');gebConfetti(box);setTimeout(()=>gebConfetti(box),900)}else box.classList.add('a'+a)}}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
-function loadRows(rows,ferien,spez){setFerien(ferien);setSpez(spez);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett()}catch(e){console.error(e)}if(first)toToday(false)}
+function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
 function showStand(mod,extra){setStatus(extra==='offline'?'warn':'live',`Stand Tabelle: ${mod?fmtTS(new Date(mod)):'unbekannt'} · KW${isoWeek(TODAY)}${extra==='offline'?' · keine Verbindung, gespeicherter Stand':''}`)}
-try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien,c.spez);showStand(c.modified,'cache')}}catch(e){}
+try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien,c.spez,c.geb);showStand(c.modified,'cache')}}catch(e){}
 async function refresh(){
   if(busy)return;busy=true;btnLive.disabled=true;lastFetch=Date.now();
   if(!EXEC||EXEC.startsWith('__')){setStatus('warn','Datenquelle noch nicht eingerichtet.');busy=false;btnLive.disabled=false;return}
@@ -808,8 +875,8 @@ async function refresh(){
     const r=await fetch(EXEC+(EXEC.includes('?')?'&':'?')+'t='+Date.now(),{credentials:'omit',signal:ctrl?ctrl.signal:undefined});
     const d=JSON.parse(await r.text());
     if(!d.ok||!Array.isArray(d.rows))throw new Error(d.error||'Unerwartete Antwort');
-    loadRows(d.rows,d.ferien,d.spez);showStand(d.modified);
-    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null,spez:d.spez||[]}));
+    loadRows(d.rows,d.ferien,d.spez,d.geb);showStand(d.modified);
+    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null,spez:d.spez||[],geb:d.geb||[]}));
   }catch(e){
     if(MODEL){const c=JSON.parse(store.get('tpg.data')||'null');showStand(c&&c.modified,'offline')}
     else setStatus('warn','Tagesprogramm konnte nicht geladen werden. Bitte Verbindung prüfen und «Neu laden» tippen.');

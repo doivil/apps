@@ -22,6 +22,9 @@ const ALIAS = {
   fernando: 'Da Silva Ribeiro Fernando Manuel',
   jose: 'Da Costa Carneiro Jose Fernando',
 };
+// Geburtstage (Google-Tabelle im Drive: Nachname, Vorname, Geburtsdatum)
+const GEB_SHEET_ID = '1AOCyvJRXOFd7B5ShUe0cey9tf7kp_Z8my2pyZXhHg3M';
+
 const COLORS = {
   'FF99CCFF': 'Ferien', 'FFA4C2F4': 'Ferien', 'FF00FFFF': 'Ferien',
   'FF9900FF': 'Schule',
@@ -51,7 +54,9 @@ function doGet() {
     const modified = DriveApp.getFileById(SHEET_ID).getLastUpdated().toISOString();
     let ferien = null;
     try { ferien = ferienFuer(rows); } catch (e) { ferien = { error: String(e && e.message || e) }; }
-    return json({ ok: true, modified: modified, rows: rows, spez: spez, ferien: ferien });
+    let geb = [];
+    try { geb = geburtstage(); } catch (e) { geb = []; }
+    return json({ ok: true, modified: modified, rows: rows, spez: spez, ferien: ferien, geb: geb });
   } catch (e) {
     return json({ ok: false, error: String(e && e.message || e) });
   }
@@ -326,4 +331,27 @@ function buildFerien(rows, persons, from, to, sources) {
     });
   });
   return { feiertage: feiertage, abs: abs, sources: sources };
+}
+
+/* ---------------- Geburtstage ---------------- */
+
+function geburtstage() {
+  const sh = SpreadsheetApp.openById(GEB_SHEET_ID).getSheets()[0];
+  const vals = sh.getDataRange().getValues();
+  const tz = Session.getScriptTimeZone();
+  const out = [];
+  for (let i = 1; i < vals.length; i++) {
+    const nn = String(vals[i][0] || '').trim(), vn = String(vals[i][1] || '').trim(), v = vals[i][2];
+    if (!nn && !vn) continue;
+    let d = '';
+    if (v instanceof Date) d = Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+    else {
+      const m = String(v).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      const m2 = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) d = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+      else if (m2) d = m2[0];
+    }
+    if (d) out.push({ nn: nn, vn: vn, d: d });
+  }
+  return out;
 }
