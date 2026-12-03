@@ -91,6 +91,13 @@ h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.0
 @keyframes gebBounce{50%{transform:translateY(-7px)}}
 @media (prefers-reduced-motion:reduce){.gebhd,.gebhd .ck,.gebhd b{animation:none!important}}
 
+.pkm{position:absolute;z-index:4;pointer-events:auto;cursor:default}
+.pkm.s{top:6px;height:22px;display:flex;align-items:center;justify-content:center;color:#d0021b;font-size:17px;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.pkm.b{top:7px;height:20px;border-radius:3px;background:#d0021b;color:#fff;font:700 10px/20px var(--f-body);white-space:nowrap;overflow:visible;padding-left:4px;box-sizing:border-box}
+.pkm.b span{position:absolute;left:calc(100% + 4px);color:#d0021b;background:var(--group);padding:0 4px;border-radius:2px;font-size:10.5px;line-height:15px;top:2px}
+.pkm.r{top:2px;bottom:2px;border:2px solid #d0021b;border-radius:4px;background:rgba(208,2,27,.08);box-sizing:border-box}
+.pkm.r i{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px}
+.pkml{position:absolute;z-index:4;font:700 10.5px var(--f-body);color:#d0021b;white-space:nowrap;top:9px;pointer-events:none;background:var(--group);padding:0 3px;border-radius:2px}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -661,6 +668,7 @@ function render(){
       hover(ab,`<b>${esc(a.label)}</b><br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
       gla.appendChild(ab)}
     if(GEB_STIL==='C')for(const e of gebEvents(START,addD(START,DAYS)).filter(e=>gebHomeTeam(e.p)===g.team)){const i=Math.round((e.dt-START)/864e5);const p=el('div','gebpill','🎂 '+esc(gebTxt(e)));p.style.left=(i*w)+'px';hover(p,gebTip(e));gla.appendChild(p)}
+    if(PK_MARK)pkMarks(gla,g.team,w);
     gr.appendChild(gla);grid.appendChild(gr);
     for(const t of g.tasks.slice().sort((x,y)=>x.segs[0].start-y.segs[0].start)){
       const r=el('div','row');
@@ -861,6 +869,25 @@ function renderGebHead(){const box=document.getElementById('gebhd');if(!box)retu
   box.innerHTML=`<span class="ck">🎂</span><span>Heute Geburtstag: ${t.map(e=>`<b>${esc(e.p.vn)} ${esc(e.p.nn)}</b> wird ${e.age}`).join(', ')}</span>`;box.hidden=false;
   if(!gebAnimDone){gebAnimDone=true;const a=GEB_ANIM;box.className='gebhd';void box.offsetWidth;
     if(a==='3'){box.classList.add('a3');gebConfetti(box);setTimeout(()=>gebConfetti(box),900)}else box.classList.add('a'+a)}}
+
+/* ---------- Wochenendpikett im Zeitplan markieren ---------- */
+const PK_MARK='A';  // rote Sterne an Sa + So in der Equipe der Pikett-Personen, ohne Namen
+function pkNames(sat){const k=dkey(sat);
+  if(PIKETT_WE[k])return PIKETT_WE[k].split(/\s*[\/,]\s*/).filter(Boolean);
+  if(FERIEN&&Array.isArray(FERIEN.abs)){const sun=dkey(addD(sat,1));return [...new Set(FERIEN.abs.filter(x=>x.art==='Pikett'&&(x.date===k||x.date===sun)).map(x=>x.who))]}
+  return []}
+function pkInTeam(name,team){const toks=String(team).replace(/[()]/g,'').split(/\s*[,/]\s*/).map(t=>t.trim().toLowerCase());const n=name.toLowerCase();
+  return toks.some(t=>t===n||(PK_ALIAS[n]||[]).includes(t)||(t.length>=5&&n.length>=5&&lev(t,n)<=1))}
+function pkMarks(lane,team,w){
+  for(let i=0;i<DAYS;i++){const dt=addD(START,i);if(dt.getDay()!==6)continue;
+    const who=pkNames(dt).filter(n=>pkInTeam(n,team));if(!who.length)continue;
+    const all=pkNames(dt).join(' / ');const tip=`<b>🚨 Wochenendpikett</b><br>Sa/So ${dt.getDate()}./${addD(dt,1).getDate()}.${addD(dt,1).getMonth()+1}.: ${esc(all)}`;
+    const x=i*w,ww=Math.min(2,DAYS-i)*w;
+    if(PK_MARK==='A'){for(let j=0;j<2&&i+j<DAYS;j++){const m=el('div','pkm s','★');m.style.left=(x+j*w)+'px';m.style.width=w+'px';hover(m,tip);lane.appendChild(m)}
+}
+    else if(PK_MARK==='B'){const m=el('div','pkm b',`★<span>Pikett ${esc(who.join(', '))}</span>`);m.style.left=(x+1)+'px';m.style.width=(ww-2)+'px';hover(m,tip);lane.appendChild(m)}
+    else if(PK_MARK==='C'){const m=el('div','pkm r','<i>🚨</i>');m.style.left=x+'px';m.style.width=ww+'px';hover(m,tip);lane.appendChild(m);
+      const l=el('div','pkml','Pikett '+esc(who.join(', ')));l.style.left=(x+ww+3)+'px';lane.appendChild(l)}}}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
