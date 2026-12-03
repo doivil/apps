@@ -600,13 +600,14 @@ function render(){
       if(pv&&(pv.a.who||'')===(it.a.who||'')&&pv.a.label===it.a.label&&it.s-pv.e<=2.01){pv.e=Math.max(pv.e,it.e);pv.last=it.last;pv.days=(pv.days||pv.a.days)+it.a.days}
       else merged.push(it)}
     for(const it of merged){it.bw=Math.max((it.e-it.s)*w,6);it.inside=(it.e-it.s)*w>it.a.label.length*6.3+16;it.x0=it.s*w;it.x1=it.x0+it.bw+(it.inside?0:it.a.label.length*6.3+18)}
+    // pro Person genau eine Zeile (Ferien und sonstige Absenzen derselben Person nebeneinander)
     merged.sort((p,q)=>p.x0-q.x0);const ends=[],pref={};
-    for(const it of merged){const who=it.a.who||'';let k=pref[who];
-      if(k==null||ends[k]>it.x0-4)k=ends.findIndex(x=>x<=it.x0-4);
-      if(k<0){k=ends.length;ends.push(0)}ends[k]=it.x1;it.lane=k;if(pref[who]==null)pref[who]=k}
+    const pk=it=>squash(it.a.who||(/[/,]/.test(g.team)?'?':g.team)).toLowerCase();
+    for(const it of merged){const who=pk(it);let k=pref[who];if(k==null){k=pref[who]=ends.length;ends.push([])}ends[k].push(it);it.lane=k}
+    for(const ln of ends)for(let i=0;i<ln.length;i++){const it=ln[i],nx=ln[i+1];it.room=nx?nx.x0-(it.x0+it.bw)-8:Infinity;if(it.inside&&nx&&nx.x0<it.x0+it.bw)it.inside=false}
     const LH=24;if(ends.length>1)gr.style.height=(10+ends.length*LH)+'px';
-    for(const {a,s,last,bw,inside,lane,first,days} of merged){
-      const ab=el('div','abs',`<span>${esc(a.label)}</span>`);ab.style.left=s*w+'px';ab.style.width=bw+'px';
+    for(const {a,s,last,bw,inside,lane,first,days,room} of merged){
+      const ab=el('div','abs',`<span>${esc(a.label)}</span>`);if(!inside&&room<a.label.length*6.3+12){const sp=ab.firstChild;if(room<24)sp.style.display='none';else{sp.style.maxWidth=room+'px';sp.style.overflow='hidden';sp.style.textOverflow='ellipsis'}}ab.style.left=s*w+'px';ab.style.width=bw+'px';
       {const e=s+bw/w;for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';ab.appendChild(v)}}if(inside)ab.classList.add('in');ab.style.setProperty('--abs-c',absShade(g,a));
       if(ends.length>1)ab.style.top=(6+lane*LH)+'px';
       hover(ab,`<b>${esc(a.label)}</b><br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
