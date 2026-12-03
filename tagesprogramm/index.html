@@ -48,8 +48,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 header h1{color:var(--head-fg)}
 header .status,header .legend{color:var(--head-muted)}
 /* gelb-schwarzer Warnstreifen rings um den Bildschirm */
-body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:10px;background:repeating-linear-gradient(-45deg,#f2c200 0 14px,#1b1b1b 14px 28px);pointer-events:none;z-index:60}
-.wrap{padding-top:34px!important;padding-bottom:44px!important;padding-left:max(26px,calc(env(safe-area-inset-left,0px) + 26px))!important;padding-right:max(26px,calc(env(safe-area-inset-right,0px) + 26px))!important}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);pointer-events:none;z-index:60}
+.wrap{padding-top:42px!important;padding-bottom:44px!important;padding-left:max(26px,calc(env(safe-area-inset-left,0px) + 26px))!important;padding-right:max(26px,calc(env(safe-area-inset-right,0px) + 26px))!important}
 header .sw:not(.ms):not(.today){box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:10}
 h1{font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.01em;margin:0;line-height:1;text-wrap:balance}
