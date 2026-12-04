@@ -124,6 +124,9 @@ mark.sm{background:#ffd400;color:inherit;padding:0 1px;border-radius:2px}
 .sdrop div:hover{background:#fff3b0}.sdrop div small{display:block;color:#666;font-size:12px}
 .spzcol{position:absolute;top:0;bottom:0;background:rgba(123,75,196,.22);border-left:1.5px solid var(--spez);border-right:1.5px solid var(--spez);z-index:1;pointer-events:none;box-sizing:border-box}
 .dy.spzd{background:var(--spez);color:#fff;font-weight:700}
+html.bfS-A #grid .abs .wkv.bfv{background:rgba(255,255,255,.62)}
+html.bfS-B #grid .abs .wkv.bfv{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.8) 0 4px,rgba(255,255,255,.25) 4px 8px)}
+html.bfS-C #grid .abs .wkv.bfv{background:rgba(255,255,255,.88);box-shadow:inset 0 2px 0 var(--abs-c),inset 0 -2px 0 var(--abs-c)}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -174,6 +177,8 @@ button:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .bgc{position:absolute;top:0;bottom:0}
 .bgc.we{background:var(--weekend)}
 .bgc.hol{background:repeating-linear-gradient(135deg,var(--hol-a) 0 6px,var(--hol-b) 6px 12px);box-shadow:inset 1px 0 0 var(--hol-edge),inset -1px 0 0 var(--hol-edge)}
+.row.group .bgc.hol span{top:2px!important;transform:translateX(-50%)!important;font-size:9.5px;opacity:.8}
+#grid .abs.in>span{text-shadow:0 0 3px rgba(0,0,0,.45)}
 .bgc.hol span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 10.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--hol-fg);white-space:nowrap}
 .dy.hol{background:var(--hol-b);color:var(--hol-fg)}
 .dy.half{background:linear-gradient(90deg,transparent 50%,var(--hol-b) 50%)}
@@ -543,9 +548,11 @@ function addListAbsences(g){
   for(const k in by){
     const [who,art]=k.split('|');const ds=by[k].sort((a,b)=>a-b);
     const runs=[];
+    // Ferien, die über die Betriebsferien hinweg eingetragen sind, laufen durch (dort hell dargestellt)
+    const bfIn=ds.some(d=>isHol(d));
     for(const d of ds){if(cap(d)<=0)continue;const r=runs[runs.length-1];
-      // zusammenhängend, wenn dazwischen nur Wochenenden/Feiertage liegen (Betriebsferien trennen)
-      let gapOk=false;if(r&&(d-r[1])/864e5<=4){gapOk=true;for(let x=addD(r[1],1);x<d;x=addD(x,1))if(!isWE(x)||isHol(x)){gapOk=false;break}}
+      // zusammenhängend, wenn dazwischen nur Wochenenden/Feiertage liegen; Betriebsferien nur, wenn die Person dort auch Ferien eingetragen hat
+      let gapOk=false;if(r&&((d-r[1])/864e5<=4||bfIn)){gapOk=true;for(let x=addD(r[1],1);x<d;x=addD(x,1))if(!isWE(x)||(isHol(x)&&!bfIn)){gapOk=false;break}}
       if(gapOk)r[1]=d;else runs.push([d,d])}
     for(const [a,b] of runs){
       const days=workdays(a,b);if(days<=0)continue;
@@ -707,7 +714,7 @@ function render(){
     const LH=24;if(ends.length>1)gr.style.height=(10+ends.length*LH)+'px';
     for(const {a,s,last,bw,inside,lane,first,days,room} of merged){
       const ab=el('div','abs',`<span>${esc(a.label)}</span>`);if(!inside&&room<a.label.length*6.3+12){const sp=ab.firstChild;if(room<24)sp.style.display='none';else{sp.style.maxWidth=room+'px';sp.style.overflow='hidden';sp.style.textOverflow='ellipsis'}}ab.style.left=s*w+'px';ab.style.width=bw+'px';
-      {const e=s+bw/w;for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';ab.appendChild(v)}}if(inside)ab.classList.add('in');ab.style.setProperty('--abs-c',absShade(g,a));
+      {const e=s+bw/w;for(let i=Math.floor(s);i<Math.ceil(e);i++){const di=addD(START,i);if(cap(di)>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i',isHol(di)?'wkv bfv':'wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';ab.appendChild(v)}}if(inside)ab.classList.add('in');ab.style.setProperty('--abs-c',absShade(g,a));
       if(ends.length>1)ab.style.top=(6+lane*LH)+'px';
       hover(ab,`<b>${esc(a.label)}</b><br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
       gla.appendChild(ab)}
@@ -728,7 +735,7 @@ function render(){
         const lbl=(k===0&&pi===0&&ABR_STIL==='C'&&t.abr?`<b class="abrin">${t.abr}</b>`:'')+(k===t.segs.length-1&&pi===pcs.length-1?`${tgTxt} Tg`:'');
         if((e-s)*w>44)bar.innerHTML=`<span class="in">${lbl}</span>`;else if(lbl)bar.innerHTML=`<span class="bl">${lbl}</span>`;
         // Wochenenden/Feiertage innerhalb des Balkens heller (transparenter) zeigen
-        for(let i=Math.floor(s);i<Math.ceil(e);i++){if(cap(addD(START,i))>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i','wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';bar.appendChild(v)}
+        for(let i=Math.floor(s);i<Math.ceil(e);i++){const di=addD(START,i);if(cap(di)>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i',isHol(di)?'wkv bfv':'wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';bar.appendChild(v)}
         hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b>${t.abr?' · '+ABR_TXT[t.abr]:''}<br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
         ln.appendChild(bar)})});
       if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue');d.title=lb;d.style.left=(i+.5)*w-6+'px';hover(d,`<b>Verbindlicher Termin: Abnahme (AUE)</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
@@ -958,6 +965,8 @@ function qGoto(h){if(h.open){document.getElementById('open').scrollIntoView({blo
 const ALLE_RE=/\b(alle|gesamte[sn]?|ganze[sn]?\s+(personal|firma|belegschaft|team)|s[äa]mtliche|belegschaft)\b/i;
 function alleTage(){const out=new Map();for(const x of SPEZ){if(!ALLE_RE.test(x.who||'')&&!ALLE_RE.test(x.title||''))continue;
   for(const [a,b] of x.runs)for(let d=new Date(a);d<=b;d=addD(d,1)){const i=Math.round((d-START)/864e5);if(i>=0&&i<DAYS)out.set(i,(out.get(i)?out.get(i)+', ':'')+x.title)}}return out}
+const BF_STIL='A';  // Ferien in den Betriebsferien: Balken läuft durch, dort hell
+document.documentElement.classList.add('bfS-'+BF_STIL);
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
