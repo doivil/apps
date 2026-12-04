@@ -122,6 +122,8 @@ mark.sm{background:#ffd400;color:inherit;padding:0 1px;border-radius:2px}
 .sdrop{position:fixed;left:0;right:0;top:calc(100% + 4px);background:#fff;border:2px solid #1b1b1b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:80;max-height:60vh;overflow:auto}
 .sdrop div{padding:8px 12px;border-bottom:1px solid #eee;cursor:pointer;font:13px var(--f-body);color:#1b1b1b}
 .sdrop div:hover{background:#fff3b0}.sdrop div small{display:block;color:#666;font-size:12px}
+.spzcol{position:absolute;top:0;bottom:0;background:rgba(123,75,196,.22);border-left:1.5px solid var(--spez);border-right:1.5px solid var(--spez);z-index:1;pointer-events:none;box-sizing:border-box}
+.dy.spzd{background:var(--spez);color:#fff;font-weight:700}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -614,6 +616,7 @@ function absShade(g,a){const dark=matchMedia('(prefers-color-scheme: dark)').mat
 const isHol=(dt)=>CLOSED_R.some(([a,b])=>dt>=a&&dt<=b);
 function laneBg(lane,w,label){
   const bg=el('div','bg');
+  for(const [i] of alleTage()){const c=el('div','spzcol');c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}
   if(GEB_STIL==='B')for(const e of gebEvents(START,addD(START,DAYS))){const i=Math.round((e.dt-START)/864e5);const c=el('div','gebcol');c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}
   for(let i=0;i<DAYS;i++){const dt=addD(START,i);if(isHol(dt))continue;if(isWE(dt)||dt.getDay()===1){const c=el('div','bgc'+(isWE(dt)?' we':' mon'));c.style.left=i*w+'px';c.style.width=w+'px';bg.appendChild(c)}
     // in den Equipen-Zeilen jeden Montag das Datum klein anzeigen
@@ -636,6 +639,7 @@ function setRange(){
   // Anzeige ab Montag der Vorwoche
   const lo=WIN_START();let hi=addD(TODAY,56);
   for(const g of visGroups())for(const t of g.tasks){if(t.end>hi)hi=t.end}
+  for(const x of SPEZ)for(const [,b] of x.runs){if(b>hi)hi=b}
   if(hi>addD(TODAY,182))hi=addD(TODAY,182);
   START=monday(lo);END=addD(monday(hi),6);DAYS=Math.round((END-START)/864e5)+1;
 }
@@ -650,7 +654,7 @@ function render(){
   r1.appendChild(weeks);head.appendChild(r1);
   const r2=el('div','row');r2.appendChild(el('div','lab',''));
   const days=el('div','days lane');days.style.width=W+'px';
-  for(let i=0;i<DAYS;i++){const dt=addD(START,i);const c=['dy'];if(isHol(dt))c.push('hol');else if(isWE(dt))c.push('we');else if(isHalf(dt))c.push('half');if(dt.getDay()===1)c.push('mon');if(+dt===+TODAY)c.push('td');const ge=GEB_STIL==='B'?gebEvents(dt,addD(dt,1)):[];if(ge.length)c.push('geb');const dc=el('div',c.join(' '),ge.length?'🎂':dt.getDate());if(ge.length)hover(dc,ge.map(gebTip).join('<br>'));days.appendChild(dc)}
+  for(let i=0;i<DAYS;i++){const dt=addD(START,i);const c=['dy'];if(isHol(dt))c.push('hol');else if(isWE(dt))c.push('we');else if(isHalf(dt))c.push('half');if(dt.getDay()===1)c.push('mon');if(+dt===+TODAY)c.push('td');const ge=GEB_STIL==='B'?gebEvents(dt,addD(dt,1)):[];{const at=alleTage().get(i);if(at)c.push('spzd')}if(ge.length)c.push('geb');const dc=el('div',c.join(' '),ge.length?'🎂':dt.getDate());if(ge.length)hover(dc,ge.map(gebTip).join('<br>'));{const at=alleTage().get(i);if(at)hover(dc,`<b>${esc(at)}</b><br>${fmtL(dt)} · ganzer Tag, alle`)}days.appendChild(dc)}
   r2.appendChild(days);head.appendChild(r2);grid.appendChild(head);
   if(SPEZ.length){
     const sr=el('div','row spezrow');const undated=SPEZ.filter(x=>!x.runs.length);
@@ -949,6 +953,11 @@ function qGoto(h){if(h.open){document.getElementById('open').scrollIntoView({blo
   if(SEL!=='alle'&&slug(h.g.team)!==SEL){SEL='alle'}render();
   const sel=VIEW==='gantt'?'#grid .row[data-k]':'.litem[data-k]';const k=h.g.team+'|'+(h.t.nr||'')+'|'+h.t.ort;
   const e=[...document.querySelectorAll(sel)].find(x=>x.dataset.k===k);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('sflash');void e.offsetWidth;e.classList.add('sflash')}}
+
+/* Ganztägige Anlässe für alle (Spezielles mit «alle», «gesamtes Personal» …) → Tag im ganzen Zeitplan markieren */
+const ALLE_RE=/\b(alle|gesamte[sn]?|ganze[sn]?\s+(personal|firma|belegschaft|team)|s[äa]mtliche|belegschaft)\b/i;
+function alleTage(){const out=new Map();for(const x of SPEZ){if(!ALLE_RE.test(x.who||'')&&!ALLE_RE.test(x.title||''))continue;
+  for(const [a,b] of x.runs)for(let d=new Date(a);d<=b;d=addD(d,1)){const i=Math.round((d-START)/864e5);if(i>=0&&i<DAYS)out.set(i,(out.get(i)?out.get(i)+', ':'')+x.title)}}return out}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
