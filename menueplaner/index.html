@@ -249,7 +249,27 @@
   function mismatch(m){ if(!m.recipe) return false; var t=norm2(m.recipe.title), w=norm2(m.dish).split(" ").filter(function(x){return x.length>=4;}); if(!w.length) return false;
     return !w.some(function(x){ return t.indexOf(x.slice(0,Math.max(4,x.length-2)))>=0; }); }
   /* Daten: Google-Apps-Script im Sheet «Menüplaner OTW70 – Daten» (Funktion doPost, siehe apps-script.gs) */
-  var EXEC="https://script.google.com/macros/s/AKfycbxVfLNht4FOfKmny9I3tHu3I5snY3j_UhseaxcCO3IctCdv_lJe032gWx4mD60CIZMvuA/exec";
+  /* Mehrere Haushalte: ?k=<Bereitstellungs-ID oder ganze /exec-URL> verbindet die Seite mit einer eigenen Kopie
+     der Tabelle; &n=<Name> setzt das Namensschild. Ohne k: Haushalt OTW70 (wie bisher). */
+  var HOME_ID="AKfycbxVfLNht4FOfKmny9I3tHu3I5snY3j_UhseaxcCO3IctCdv_lJe032gWx4mD60CIZMvuA";
+  var HH=(function(){
+    var q=new URLSearchParams(location.search), k=(q.get("k")||"").trim(), n=(q.get("n")||"").trim().slice(0,20);
+    var m=k.match(/\/macros\/s\/([\w-]+)/); if(m) k=m[1];
+    var ok=/^AKfy[\w-]{20,}$/.test(k), /* iPhone speichert die ganze Adresse samt ?k=; nur Android startet ohne Parameter (start_url) */
+        standalone=navigator.standalone===undefined&&!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+    try{
+      if(ok){ localStorage.setItem("mp_k",k); localStorage.setItem("mp_n",n); }
+      else if(standalone && localStorage.getItem("mp_k")){ k=localStorage.getItem("mp_k"); n=localStorage.getItem("mp_n")||""; ok=true; }
+    }catch(e){}
+    if(!ok||k===HOME_ID) return {id:HOME_ID,name:"OTW70",home:true};
+    return {id:k,name:n,home:false};
+  })();
+  var EXEC="https://script.google.com/macros/s/"+HH.id+"/exec";
+  function appLink(){ var u="https://doivil.github.io/apps/menueplaner/";
+    return HH.home?u:u+"?k="+encodeURIComponent(HH.id)+(HH.name?"&n="+encodeURIComponent(HH.name):""); }
+  (function(){ var pill=document.querySelector(".appname .an2");
+    if(pill){ if(HH.name) pill.textContent=HH.name; else pill.remove(); }
+    document.title="Menüplaner"+(HH.name?" "+HH.name:""); })();
   function run(fn){ var args=[].slice.call(arguments,1);
     return fetch(EXEC,{method:"POST",body:JSON.stringify({action:fn,args:args}),credentials:"omit"})
       .then(function(r){ return r.text(); })
@@ -496,14 +516,14 @@
     op(run("clearAll",weekKey())).then(function(){return load(true);}).catch(function(e){notice(errText(e));}); };
   $("#saveDrive").onclick=function(){
     if(!buildList().length){ $("#status").textContent="Die Einkaufsliste ist noch leer."; return; }
-    var btn=this; btn.disabled=true; $("#status").innerHTML='<i class="spinner"></i>Wird in der Ablage «Michèle-Livio» gespeichert …';
+    var btn=this; btn.disabled=true; $("#status").innerHTML='<i class="spinner"></i>Wird '+(HH.home?'in der Ablage «Michèle-Livio»':'in Google Drive')+' gespeichert …';
     run("exportWeek",weekKey(),weekLabel().replace(" / "," "),groups(),pantryNames()).then(function(url){
-      $("#status").innerHTML='Gespeichert in der Ablage «Michèle-Livio». <a href="'+esc(url)+'">Dokument öffnen</a>';
+      $("#status").innerHTML='Gespeichert '+(HH.home?'in der Ablage «Michèle-Livio»':'in Google Drive')+'. <a href="'+esc(url)+'">Dokument öffnen</a>';
     }).catch(function(e){ $("#status").textContent="Speichern nicht möglich: "+((e&&e.message)||e); }).then(function(){btn.disabled=false;});
   };
   $("#waList").onclick=function(){
     if(!buildList().length){ $("#status").textContent="Die Einkaufsliste ist noch leer."; return; }
-    var url="https://wa.me/?text="+encodeURIComponent(asText()+"\n\nMenüplaner: https://doivil.github.io/apps/menueplaner/");
+    var url="https://wa.me/?text="+encodeURIComponent(asText()+"\n\nMenüplaner: "+appLink());
     var w=window.open(url,"_blank"); if(!w) location.href=url; };
   $("#copyList").onclick=function(){
     var t=asText();
