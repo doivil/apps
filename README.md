@@ -12,7 +12,7 @@ Die Apps speichern keine Daten auf GitHub. Meldungen gehen direkt in die Google-
 
 Der Menüplaner arbeitet mit dem Apps-Script im Google Sheet «Menüplaner OTW70 – Daten» (Schnittstelle: `menueplaner/apps-script.gs`). Menüs, Einkaufsliste, E-Mail-Empfänger und der Gemini-Schlüssel stehen im Sheet, nicht auf GitHub.
 
-Das Tagesprogramm liest das Blatt «Baustellen» der Google-Tabelle TAGESPROGRAMM über ein Google-Apps-Script (`tagesprogramm/apps-script.gs`), ohne Telefonnummern und E-Mail-Adressen. Einzige Schreibaktion: visierte Absenzmeldungen (Visum LD) werden einmalig in Spalte K der Equipe eingetragen und in der Antworten-Tabelle (Spalte M) als «übertragen» vermerkt.
+Das Tagesprogramm liest das Blatt «Baustellen» der Google-Tabelle TAGESPROGRAMM über ein Google-Apps-Script (`tagesprogramm/apps-script.gs`), ohne Telefonnummern und E-Mail-Adressen. Einzige Schreibaktion: visierte Absenzmeldungen (Visum LD) werden einmalig in die Spalte «Absenzen» (per Überschrift erkannt, zurzeit L) der Equipe eingetragen und in der Antworten-Tabelle (Spalte M) als «übertragen» vermerkt.
 
 ## Winterdienst BVB: Haltestelle hinzufügen
 

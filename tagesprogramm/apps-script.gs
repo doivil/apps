@@ -8,7 +8,7 @@
  *  - ferien: aus den Ferienlisten (Excel im Drive) die Feiertage und, nur für Personen der Equipen,
  *    Ferien (hellblau) und Schule (violett) im Zeitraum von 5 Wochen zurück bis 7 Monate voraus.
  * Gelesen werden alle Dateien; geschrieben wird nur eines: visierte Absenzmeldungen (Visum LD) werden
- * einmalig in die Spalte K «Absenzen» der passenden Equipe im Tagesprogramm eingetragen und in der
+ * einmalig in die Spalte «Absenzen» der passenden Equipe im Tagesprogramm eingetragen und in der
  * Antworten-Tabelle in Spalte M als «übertragen» vermerkt.
  * Bereitgestellt als Web-App (Ausführen als: Ich · Zugriff: Jeder).
  */
@@ -42,7 +42,14 @@ function doGet() {
   try {
     const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
     try { meldungenUebertragen(sh); } catch (e) { console.warn('Übertragen: ' + e); }
-    const values = sh.getRange(1, 1, sh.getLastRow(), 11).getDisplayValues();
+    const cols = spalten(sh);
+    // Spalten A–J unverändert; K = Infos und Absenzen zusammen (wie früher in einer Spalte)
+    const values = sh.getRange(1, 1, sh.getLastRow(), Math.max(cols.abs, cols.info)).getDisplayValues().map(function (r) {
+      const a = r.slice(0, 10);
+      const extra = [r[cols.info - 1], cols.abs !== cols.info ? r[cols.abs - 1] : ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+      a.push(extra.join('  '));
+      return a;
+    });
     const rows = [];
     for (const r of values) {
       if (/^\s*Abklärungen/i.test(r[0])) break;
@@ -406,6 +413,16 @@ function meldungen() {
 
 /* ---------------- Visierte Meldungen ins Tagesprogramm eintragen ---------------- */
 
+/** Spaltennummern (1-basiert) von «Infos» und «Absenzen» anhand der Überschrift in den ersten Zeilen. */
+function spalten(sh) {
+  const head = sh.getRange(1, 1, 6, Math.min(sh.getLastColumn(), 20)).getDisplayValues();
+  let abs = 0, info = 0;
+  head.forEach(function (r) { r.forEach(function (c, j) { const t = String(c).trim(); if (!abs && /^Absenzen/i.test(t)) abs = j + 1; if (!info && /^Infos?\b/i.test(t)) info = j + 1; }); });
+  if (!info) info = 11;
+  if (!abs) abs = info;
+  return { abs: abs, info: info };
+}
+
 function nameWords(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter(function (w) { return w.length >= 3; });
 }
@@ -428,7 +445,8 @@ function meldungenUebertragen(sh) {
     };
     const dm = function (iso) { const p = iso.split('-'); return p[2] + '.' + p[1] + '.'; };
     // Equipen-Zeilen im Tagesprogramm (Spalte A Name, Spalte E leer), bis «Abklärungen»
-    const tv = sh.getRange(1, 1, sh.getLastRow(), 11).getDisplayValues();
+    const cols = spalten(sh);
+    const tv = sh.getRange(1, 1, sh.getLastRow(), Math.max(cols.abs, cols.info)).getDisplayValues();
     const teams = [];
     for (let i = 0; i < tv.length; i++) {
       const a = String(tv[i][0]).trim();
@@ -437,6 +455,18 @@ function meldungenUebertragen(sh) {
       const toks = a.replace(/[()]/g, '').split(/\s*[,\/;]\s*/).map(function (t) { return t.trim(); }).filter(Boolean);
       teams.push({ row: i + 1, toks: toks });
     }
+    // Einträge, die das Script früher in die Infos-Spalte geschrieben hat, in die Absenzen-Spalte verschieben
+    const GEN = /^(\S+ (frei|Ferien) \d\d\.\d\d\.(-\d\d\.\d\d\.)?( Vormittag| Nachmittag)?\s*)+$/;
+    if (cols.abs !== cols.info) teams.forEach(function (t) {
+      const kc = sh.getRange(t.row, cols.info), k = String(kc.getDisplayValue() || '').trim();
+      if (!k || !GEN.test(k)) return;
+      const lc = sh.getRange(t.row, cols.abs);let l = String(lc.getDisplayValue() || '').trim();
+      (k.match(/\S+ (frei|Ferien) \d\d\.\d\d\.(-\d\d\.\d\d\.)?( Vormittag| Nachmittag)?/g) || []).forEach(function (e) {
+        const tk = e.split(' ')[0].toLowerCase(), ds = e.match(/\d\d\.\d\d/g) || [];
+        if (!(l.toLowerCase().indexOf(tk) >= 0 && ds.some(function (x) { return l.indexOf(x) >= 0; }))) l = l ? l + '  ' + e : e;
+      });
+      lc.setValue(l); kc.setValue('');
+    });
     for (let i = 1; i < mv.length; i++) {
       const r = mv[i];
       if (!String(r[1] || '').trim() || !String(r[10] || '').trim() || String(r[12] || '').trim()) continue;
@@ -458,9 +488,9 @@ function meldungenUebertragen(sh) {
         const z = String(r[4] || '');
         txt = tok + ' frei ' + dm(von) + (/morgen|vormittag/i.test(z) ? ' Vormittag' : /nachmittag/i.test(z) ? ' Nachmittag' : '');
       } else txt = tok + (von === bis ? ' frei ' + dm(von) : ' Ferien ' + dm(von) + '-' + dm(bis));
-      const cell = sh.getRange(hit.row, 11);
+      const cell = sh.getRange(hit.row, cols.abs);
       const cur = String(cell.getDisplayValue() || '');
-      const already = cur.toLowerCase().indexOf(tok.toLowerCase()) >= 0 && cur.indexOf(dm(von).slice(0, 5)) >= 0;
+      const already = cur.toLowerCase().indexOf(tok.toLowerCase()) >= 0 && (cur.indexOf(dm(von).slice(0, 5)) >= 0 || cur.indexOf(dm(bis).slice(0, 5)) >= 0);
       if (!already) cell.setValue(cur ? cur.replace(/\s+$/, '') + '  ' + txt : txt);
       msh.getRange(i + 1, 13).setValue((already ? 'schon eingetragen ' : 'übertragen ') + Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm'));
     }
