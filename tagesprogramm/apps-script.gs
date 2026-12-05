@@ -490,7 +490,9 @@ function meldungenUebertragen(sh) {
       } else txt = tok + (von === bis ? ' frei ' + dm(von) : ' Ferien ' + dm(von) + '-' + dm(bis));
       const cell = sh.getRange(hit.row, cols.abs);
       const cur = String(cell.getDisplayValue() || '');
-      const already = cur.toLowerCase().indexOf(tok.toLowerCase()) >= 0 && (cur.indexOf(dm(von).slice(0, 5)) >= 0 || cur.indexOf(dm(bis).slice(0, 5)) >= 0);
+      const tw = nameWords(tok)[0] || tok.toLowerCase();
+      const hasName = nameWords(cur).some(function (w) { return w === tw || (w.length >= 5 && tw.length >= 5 && dist(w, tw) <= 1); });
+      const already = hasName && (cur.indexOf(dm(von).slice(0, 5)) >= 0 || cur.indexOf(dm(bis).slice(0, 5)) >= 0);
       if (!already) cell.setValue(cur ? cur.replace(/\s+$/, '') + '  ' + txt : txt);
       msh.getRange(i + 1, 13).setValue((already ? 'schon eingetragen ' : 'übertragen ') + Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm'));
     }
