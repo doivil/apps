@@ -29,13 +29,6 @@
    "text": "Prozesse, Formulare, Weisungen",
    "icon": "📘",
    "href": "iso/"
-  },
-  {
-   "id": "winterdienst",
-   "titel": "Winterdienst",
-   "text": "Haltestellen BVB & Team",
-   "icon": "❄️",
-   "href": "winterdienst-bvb/"
   }
  ]
 }
