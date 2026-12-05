@@ -580,5 +580,6 @@ function telefonliste(pin) {
   const liste = telefonDaten();
   const gueltig = pin.length === 4 && liste.some(function (x) { return x.nummern.some(function (n) { return istHandy(n) && String(n).replace(/\D/g, '').slice(-4) === pin; }); });
   if (!gueltig) { cache.put('tel:fails', String(fails + 1), 600); return { ok: false, error: 'PIN stimmt nicht.' }; }
-  return { ok: true, liste: liste };
+  // Nur die Geschäftsnummer (erste Spalte «Mobile-Geschäft») verlassen das Script; private Nummern nie
+  return { ok: true, liste: liste.map(function (x) { return { name: x.name, nummern: x.nummern.slice(0, 1), mail: x.mail, gruppe: x.gruppe }; }) };
 }
