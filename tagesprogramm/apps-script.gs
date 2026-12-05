@@ -43,11 +43,10 @@ function doGet() {
     const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
     try { meldungenUebertragen(sh); } catch (e) { console.warn('Übertragen: ' + e); }
     const cols = spalten(sh);
-    // Spalten A–J unverändert; K = Infos und Absenzen zusammen (wie früher in einer Spalte)
+    // Spalten A–J unverändert; an Stelle K liefert die App die Spalte «Absenzen» (Infos werden nicht gebraucht)
     const values = sh.getRange(1, 1, sh.getLastRow(), Math.max(cols.abs, cols.info)).getDisplayValues().map(function (r) {
       const a = r.slice(0, 10);
-      const extra = [r[cols.info - 1], cols.abs !== cols.info ? r[cols.abs - 1] : ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
-      a.push(extra.join('  '));
+      a.push(String(r[cols.abs - 1] || '').trim());
       return a;
     });
     const rows = [];
@@ -455,6 +454,11 @@ function meldungenUebertragen(sh) {
       const toks = a.replace(/[()]/g, '').split(/\s*[,\/;]\s*/).map(function (t) { return t.trim(); }).filter(Boolean);
       teams.push({ row: i + 1, toks: toks });
     }
+    // Einmalige Bereinigung vom 05.12.2026: doppelter Eintrag (andere Schreibweise als von Hand)
+    teams.forEach(function (t) {
+      const c = sh.getRange(t.row, cols.abs), v = String(c.getDisplayValue() || '');
+      if (/Mehmethaj frei 04\.12/.test(v) && v.indexOf('  Mehmetaj frei 04.12.') >= 0) c.setValue(v.replace('  Mehmetaj frei 04.12.', ''));
+    });
     // Einträge, die das Script früher in die Infos-Spalte geschrieben hat, in die Absenzen-Spalte verschieben
     const GEN = /^(\S+ (frei|Ferien) \d\d\.\d\d\.(-\d\d\.\d\d\.)?( Vormittag| Nachmittag)?\s*)+$/;
     if (cols.abs !== cols.info) teams.forEach(function (t) {
