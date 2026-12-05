@@ -127,6 +127,18 @@ mark.sm{background:#ffd400;color:inherit;padding:0 1px;border-radius:2px}
 html.bfS-A #grid .abs .wkv.bfv{background:rgba(255,255,255,.62)}
 html.bfS-B #grid .abs .wkv.bfv{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.8) 0 4px,rgba(255,255,255,.25) 4px 8px)}
 html.bfS-C #grid .abs .wkv.bfv{background:rgba(255,255,255,.88);box-shadow:inset 0 2px 0 var(--abs-c),inset 0 -2px 0 var(--abs-c)}
+.absov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.absov[hidden]{display:none}
+.abssheet{background:var(--bg);border:3px solid #1b1b1b;border-radius:12px;width:min(560px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+.abssheet .hd{display:flex;align-items:center;justify-content:space-between;background:var(--head-bg);padding:10px 14px;border-bottom:3px solid #1b1b1b;font:700 17px var(--f-head,var(--f-body));color:#1b1b1b}
+.abssheet .hd button{font-size:20px;line-height:1;padding:4px 10px;background:#fff}
+.abssheet iframe{display:block;width:100%;border:0;height:760px;background:transparent}
+.absfab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:8px;background:#1b1b1b;color:#f2c200;border:0;border-radius:999px;padding:13px 18px 13px 14px;font:700 15px var(--f-body);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.absfab b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:19px;line-height:1}
+.abshd{margin:14px 0 2px 6px;display:inline-flex;align-items:center;gap:8px;background:#1b1b1b;color:#f2c200;border:0;border-radius:999px;padding:11px 18px 11px 12px;font:700 15px var(--f-body);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+.abshd b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:19px;line-height:1}
+.abshd:hover{background:#000}
+#vMeld{font-weight:700}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -273,7 +285,7 @@ tr:last-child td{border-bottom:none}
     <div>
       <h1>Tagesprogramm</h1>
       <div class="status" id="status"><i class="dot"></i><span id="statusText">Lade Tagesprogramm …</span></div>
-      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div><div class="shead" id="shead" hidden><input id="q2" type="search" placeholder="Projekt, Auftrag oder Stichwort suchen …" autocomplete="off"><div class="sdrop" id="sdrop" hidden></div></div>
+      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div><button type="button" class="abshd" id="absHd" hidden><b>+</b>Absenz / Ferien melden</button><div class="shead" id="shead" hidden><input id="q2" type="search" placeholder="Projekt, Auftrag oder Stichwort suchen …" autocomplete="off"><div class="sdrop" id="sdrop" hidden></div></div>
     </div>
     <div class="legend">
       <span><i class="sw bar"></i>Einsatz (Tg = Arbeitstage)</span>
@@ -299,6 +311,7 @@ tr:last-child td{border-bottom:none}
       <div class="seg" role="group" aria-label="Darstellung">
         <button type="button" id="vGantt" aria-pressed="true">Zeitplan</button>
         <button type="button" id="vList" aria-pressed="false">Liste</button>
+        <button type="button" id="vMeld" hidden>+ Absenz melden</button>
       </div>
     </div>
     <div class="chips" id="chips"></div>
@@ -306,6 +319,8 @@ tr:last-child td{border-bottom:none}
     <div class="save"><span id="saveHint">Link zu dieser Ansicht:</span> <code id="saveLink"></code> <button type="button" id="btnCopy">Link kopieren</button></div>
   </div>
 
+  <button type="button" class="absfab" id="absFab" hidden><b>+</b>Absenz melden</button>
+  <div class="absov" id="absOv" hidden><div class="abssheet" role="dialog" aria-label="Absenz oder Ferien melden"><div class="hd"><span>Absenz / Ferien melden</span><button type="button" id="absX" aria-label="Schliessen">✕</button></div><iframe id="absFr" title="Absenzmeldung" loading="lazy"></iframe></div></div>
   <div class="gantt" id="gantt"><div class="grid" id="grid"></div></div>
   <div class="list" id="list" hidden></div>
 
@@ -584,7 +599,7 @@ function buildModel(rows){
   const vis=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   // «Zum Einteilen» immer als letzte Rubrik
   const isEint=x=>/^zum einteilen$/i.test(x.team.trim());
-  for(const g of groups)addListAbsences(g);
+  for(const g of groups){addListAbsences(g);addMeldAbsences(g)}
   const vis2=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   return {groups:vis2.filter(x=>!isEint(x)).concat(vis2.filter(isEint)),open,all:groups};
 }
@@ -716,7 +731,7 @@ function render(){
       const ab=el('div','abs',`<span>${esc(a.label)}</span>`);if(!inside&&room<a.label.length*6.3+12){const sp=ab.firstChild;if(room<24)sp.style.display='none';else{sp.style.maxWidth=room+'px';sp.style.overflow='hidden';sp.style.textOverflow='ellipsis'}}ab.style.left=s*w+'px';ab.style.width=bw+'px';
       {const e=s+bw/w;for(let i=Math.floor(s);i<Math.ceil(e);i++){const di=addD(START,i);if(cap(di)>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i',isHol(di)?'wkv bfv':'wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';ab.appendChild(v)}}if(inside)ab.classList.add('in');ab.style.setProperty('--abs-c',absShade(g,a));
       if(ends.length>1)ab.style.top=(6+lane*LH)+'px';
-      hover(ab,`<b>${esc(a.label)}</b><br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
+      hover(ab,`<b>${esc(a.label)}</b>${a.src==='meld'?'<br>Absenzmeldung (visiert)':''}<br>${fmtL(first)}${+last!==+first?' – '+fmtL(last):''}${a.assumed?'<br>'+esc(a.assumed):''}`);
       gla.appendChild(ab)}
     if(GEB_STIL==='C')for(const e of gebEvents(START,addD(START,DAYS)).filter(e=>gebHomeTeam(e.p)===g.team)){const i=Math.round((e.dt-START)/864e5);const p=el('div','gebpill','🎂 '+esc(gebTxt(e)));p.style.left=(i*w)+'px';hover(p,gebTip(e));gla.appendChild(p)}
     if(PK_MARK)pkMarks(gla,g.team,w);
@@ -967,11 +982,36 @@ function alleTage(){const out=new Map();for(const x of SPEZ){if(!ALLE_RE.test(x.
   for(const [a,b] of x.runs)for(let d=new Date(a);d<=b;d=addD(d,1)){const i=Math.round((d-START)/864e5);if(i>=0&&i<DAYS)out.set(i,(out.get(i)?out.get(i)+', ':'')+x.title)}}return out}
 const BF_STIL='A';  // Ferien in den Betriebsferien: Balken läuft durch, dort hell
 document.documentElement.classList.add('bfS-'+BF_STIL);
+
+/* ---------- Absenzmeldung (Formular der Absenzen-App) ---------- */
+const MELD_EIN='C';   // A Knopf bei Zeitplan/Liste, B runder Knopf unten rechts, C Knopf im Kopf
+let MELD=[];
+function setMeld(list){MELD=Array.isArray(list)?list:[]}
+function meldTok(name,team){const toks=String(team).replace(/[()]/g,'').split(/\s*[,/]\s*/).map(t=>t.trim()).filter(Boolean);
+  const ws=pkWords(name);for(const t of toks){const tl=t.toLowerCase();if(ws.some(w=>w===tl||(w.length>=5&&tl.length>=5&&lev(w,tl)<=1)||(PK_ALIAS[tl]||[]).includes(w)))return t}return null}
+function addMeldAbsences(g){
+  // nur visierte Meldungen (Visum LD) erscheinen im Zeitplan
+  for(const m of MELD){if(!m.ok)continue;const who=meldTok(m.who,g.raw||g.team);if(!who)continue;
+    const ps=d=>{const [y,mo,dd]=String(d).split('-').map(Number);return new Date(y,mo-1,dd)};const a=ps(m.von),b=ps(m.bis||m.von);if(!(a<=b))continue;
+    let days=m.art==='kurz'?1:workdays(a,b),off=0;if(m.art==='kurz'&&/vormittag|morgen/i.test(m.zeit||''))days=.5;if(m.art==='kurz'&&/nachmittag/i.test(m.zeit||'')){days=.5;off=.5}
+    if(days<=0)continue;
+    if(g.abs.some(t=>squash(t.who||'').toLowerCase()===who.toLowerCase()&&t.start<=b&&endDay(t.start,t.days||1)>=a))continue;
+    const lab=m.art==='kurz'?`${who} frei${days===.5?(off?' (NM)':' (VM)'):''}`:`${who} ${days<=2?'frei':'Ferien'}`;
+    g.abs.push({start:a,days,off,label:lab,who,src:'meld',ok:!!m.ok})}}
+function meldSetup(){
+  const ov=document.getElementById('absOv'),fr=document.getElementById('absFr');
+  const open=()=>{if(!fr.src)fr.src='../absenzen/?embed=1';ov.hidden=false;document.body.style.overflow='hidden'};
+  const close=()=>{ov.hidden=true;document.body.style.overflow=''};
+  document.getElementById('absX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+  addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.absenzHoehe)fr.style.height=(e.data.absenzHoehe+8)+'px';
+});
+  const b={A:'vMeld',B:'absFab',C:'absHd'}[MELD_EIN];if(b){const x=document.getElementById(b);x.hidden=false;x.onclick=open}}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
-function loadRows(rows,ferien,spez,geb){setFerien(ferien);setSpez(spez);setGeb(geb);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
+let LAST=null;
+function loadRows(rows,ferien,spez,geb,meld){LAST={rows,ferien,spez,geb};setFerien(ferien);setSpez(spez);setGeb(geb);if(meld)setMeld(meld);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
 let busy=false,lastFetch=0;
 function showStand(mod,extra){setStatus(extra==='offline'?'warn':'live',`Stand Tabelle: ${mod?fmtTS(new Date(mod)):'unbekannt'} · KW${isoWeek(TODAY)}${extra==='offline'?' · keine Verbindung, gespeicherter Stand':''}`)}
-try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien,c.spez,c.geb);showStand(c.modified,'cache')}}catch(e){}
+try{const c=JSON.parse(store.get('tpg.data')||'null');if(c&&c.rows){loadRows(c.rows,c.ferien,c.spez,c.geb,c.meld);showStand(c.modified,'cache')}}catch(e){}
 async function refresh(){
   if(busy)return;busy=true;btnLive.disabled=true;lastFetch=Date.now();
   if(!EXEC||EXEC.startsWith('__')){setStatus('warn','Datenquelle noch nicht eingerichtet.');busy=false;btnLive.disabled=false;return}
@@ -980,8 +1020,8 @@ async function refresh(){
     const r=await fetch(EXEC+(EXEC.includes('?')?'&':'?')+'t='+Date.now(),{credentials:'omit',signal:ctrl?ctrl.signal:undefined});
     const d=JSON.parse(await r.text());
     if(!d.ok||!Array.isArray(d.rows))throw new Error(d.error||'Unerwartete Antwort');
-    loadRows(d.rows,d.ferien,d.spez,d.geb);showStand(d.modified);
-    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null,spez:d.spez||[],geb:d.geb||[]}));
+    loadRows(d.rows,d.ferien,d.spez,d.geb,d.meld);showStand(d.modified);
+    store.set('tpg.data',JSON.stringify({modified:d.modified,rows:d.rows,ferien:d.ferien||null,spez:d.spez||[],geb:d.geb||[],meld:d.meld||[]}));
   }catch(e){
     if(MODEL){const c=JSON.parse(store.get('tpg.data')||'null');showStand(c&&c.modified,'offline')}
     else setStatus('warn','Tagesprogramm konnte nicht geladen werden. Bitte Verbindung prüfen und «Neu laden» tippen.');
@@ -995,6 +1035,7 @@ setInterval(()=>{if(!document.hidden)refresh()},10*60e3);
 document.getElementById('btnToday').addEventListener('click',()=>toToday(true));
 let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 try{qSetup()}catch(e){console.error(e)}
+try{meldSetup()}catch(e){console.error(e)}
 </script>
 
 </body>

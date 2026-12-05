@@ -23,6 +23,8 @@ const ALIAS = {
   jose: 'Da Costa Carneiro Jose Fernando',
 };
 // Geburtstage (Google-Tabelle im Drive: Nachname, Vorname, Geburtsdatum)
+// Absenzmeldungen (Antworten der Absenzen-App); nur visierte Meldungen (Visum LD) werden geliefert, ohne Grund
+const MELD_SHEET_ID = '1SOYX0DOqCIifcq1mzKxy0WwieeF4xBfECDMj7Mhh_AU';
 const GEB_SHEET_ID = '1AOCyvJRXOFd7B5ShUe0cey9tf7kp_Z8my2pyZXhHg3M';
 
 const COLORS = {
@@ -56,7 +58,9 @@ function doGet() {
     try { ferien = ferienFuer(rows); } catch (e) { ferien = { error: String(e && e.message || e) }; }
     let geb = [];
     try { geb = geburtstage(); } catch (e) { geb = []; }
-    return json({ ok: true, modified: modified, rows: rows, spez: spez, ferien: ferien, geb: geb });
+    let meld = [];
+    try { meld = meldungen(); } catch (e) { meld = []; }
+    return json({ ok: true, modified: modified, rows: rows, spez: spez, ferien: ferien, geb: geb, meld: meld });
   } catch (e) {
     return json({ ok: false, error: String(e && e.message || e) });
   }
@@ -363,6 +367,35 @@ function geburtstage() {
       else if (m2) d = m2[0];
     }
     if (d) out.push({ nn: nn, vn: vn, d: d });
+  }
+  return out;
+}
+
+/* ---------------- Absenzmeldungen (nur visiert) ---------------- */
+
+function meldungen() {
+  const sh = SpreadsheetApp.openById(MELD_SHEET_ID).getSheets()[0];
+  const vals = sh.getDataRange().getValues();
+  const tz = Session.getScriptTimeZone();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const lo = ymd(new Date(today.getTime() - 40 * 864e5)), hi = ymd(new Date(today.getTime() + 400 * 864e5));
+  const d = function (v) {
+    if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+    const m = String(v || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    const m2 = String(v || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m2 ? m2[0].slice(0, 10) : '';
+  };
+  const out = [];
+  for (let i = 1; i < vals.length; i++) {
+    const r = vals[i];
+    const who = String(r[1] || '').trim(), art = String(r[2] || ''), visum = String(r[10] || '').trim();
+    if (!who || !visum) continue;
+    let von, bis, zeit = '';
+    if (/kurz/i.test(art)) { von = bis = d(r[3]); zeit = String(r[4] || '').trim(); }
+    else { von = d(r[5]); bis = d(r[6]) || von; }
+    if (!von || bis < von || bis < lo || von > hi) continue;
+    out.push({ who: who, art: /kurz/i.test(art) ? 'kurz' : 'ferien', von: von, bis: bis, zeit: zeit, ok: true });
   }
   return out;
 }
