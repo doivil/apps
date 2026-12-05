@@ -1028,6 +1028,9 @@ function meldSetup(){
 
 /* ---------- Projektdetails beim Antippen ---------- */
 let DSEL=null;
+// Kürzel Spalte «SB» = Verantwortlicher
+const SB_NAMEN={as:'Amine Stirner',rr:'Roland Reich',eg:'Elsa Gasser',ld:'Livio Domeniconi',mt:'Marcel Thüring'};
+const sbName=k=>String(k||'').split(/[\s,\/]+/).filter(Boolean).map(x=>SB_NAMEN[x.toLowerCase()]||x).join(', ');
 function closeDetail(){const c=document.getElementById('dcard');c.hidden=true;document.getElementById('dov').hidden=true;document.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));DSEL=null}
 function openDetail(t,g,row){
   if(DSEL===t){closeDetail();return}
@@ -1036,7 +1039,7 @@ function openDetail(t,g,row){
   const zeit=t.unfixed?'noch nicht fix terminiert':s0?`${fmtL(s0)}${t.end&&+t.end!==+s0?` – ${fmtL(t.end)}`:''}`:'';
   const ter=[t.aue?`<span class="red">◆ AUE ${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''} (verbindlich)</span>`:'',...t.ms.map(m=>m.fix?`<span class="red">◆ ${fmtL(m.date)} ${esc(m.label)} (verbindlich)</span>`:`◆ ${fmtL(m.date)} ${esc(m.label)}`)].filter(Boolean).join('<br>');
   const rows=[['Arbeit',esc(t.arbFull||t.arb)],['Ort',esc(t.ortFull&&t.ortFull!==t.ort?t.ortFull:'')],['Zeitraum',zeit?esc(zeit)+(t.tg?` · ${String(+t.tg.toFixed(2))} Tg`:''):''],['Termine',ter],['Personal / Fristen',esc(t.frRaw)],
-    ['Bauherr',esc(t.bauherr)],['Sachbearb.',esc(t.sachb)],['Abrechnung',t.abr?ABR_TXT[t.abr]+(t.abrRaw&&t.abrRaw.length>1?` (${esc(t.abrRaw)})`:''):esc(t.abrRaw)],['Anzahl',esc(t.anz)],['Infos',esc(t.info)],['Notizen',t.notes.map(esc).join('<br>')],['SB',esc(t.sbz)]].filter(x=>x[1]);
+    ['Bauherr',esc(t.bauherr)],['Sachbearb.',esc(t.sachb)],['Abrechnung',t.abr?ABR_TXT[t.abr]+(t.abrRaw&&t.abrRaw.length>1?` (${esc(t.abrRaw)})`:''):esc(t.abrRaw)],['Anzahl',esc(t.anz)],['Infos',esc(t.info)],['Notizen',t.notes.map(esc).join('<br>')],['Verantwortlich',esc(sbName(t.sbz))]].filter(x=>x[1]);
   const q=(t.ortFull||t.ort).split(/\n|\s{3,}|\|/)[0].replace(/,?\s*(Trottoir|Strasse)\s*$/i,'').trim();
   const maps=q?`<a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+', Schweiz')}" target="_blank" rel="noopener">📍 In Google Maps zeigen</a>`:'';
   c.innerHTML=`<div class="dh"><div><h3>${abrB(t)}${nrB(t)}${esc(t.ort)}</h3><small>${esc(g.team)}</small></div><button type="button" aria-label="Schliessen">✕</button></div>${maps}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
