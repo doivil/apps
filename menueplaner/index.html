@@ -260,12 +260,9 @@
   var HH=(function(){
     var q=new URLSearchParams(location.search), k=(q.get("k")||"").trim(), n=(q.get("n")||"").trim().slice(0,20);
     var m=k.match(/\/macros\/s\/([\w-]+)/); if(m) k=m[1];
-    var ok=/^AKfy[\w-]{20,}$/.test(k), /* iPhone speichert die ganze Adresse samt ?k=; nur Android startet ohne Parameter (start_url) */
-        standalone=navigator.standalone===undefined&&!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
-    try{
-      if(ok){ localStorage.setItem("mp_k",k); localStorage.setItem("mp_n",n); }
-      else if(standalone && localStorage.getItem("mp_k")){ k=localStorage.getItem("mp_k"); n=localStorage.getItem("mp_n")||""; ok=true; }
-    }catch(e){}
+    var ok=/^AKfy[\w-]{20,}$/.test(k);
+    /* bewusst kein Merken im Browser: jeder Link zeigt genau den Haushalt, der in ihm steht */
+    try{ localStorage.removeItem("mp_k"); localStorage.removeItem("mp_n"); }catch(e){}
     if(!ok||k===HOME_ID) return {id:HOME_ID,name:"OTW70",home:true};
     return {id:k,name:n,home:false};
   })();
