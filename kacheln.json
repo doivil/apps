@@ -22,13 +22,6 @@
    "text": "Mitarbeitende & Büro",
    "icon": "📞",
    "href": "telefon/"
-  },
-  {
-   "id": "iso",
-   "titel": "ISO-Dokumente",
-   "text": "Prozesse, Formulare, Weisungen",
-   "icon": "📘",
-   "href": "iso/"
   }
  ]
 }

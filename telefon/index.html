@@ -58,7 +58,7 @@ function nr(n){const d=String(n).replace(/[^\d+]/g,'');return d.startsWith('00')
 function zeigen(){$('q').hidden=false;$('out').hidden=false;const q=norm($('q').value).split(/\s+/).filter(Boolean);
   const ls=LISTE.filter(x=>q.every(w=>norm(x.name).includes(w)));
   const gr=[...new Set(ls.map(x=>x.gruppe))];
-  $('main').innerHTML=ls.length?gr.map(g=>`<h2>${esc(g)}</h2>`+ls.filter(x=>x.gruppe===g).map(x=>`<div class="p"><b>${esc(x.name)}</b><div class="acts">${x.nummern.map(n=>`<a class="tel" href="tel:${esc(nr(n))}">📞 ${esc(n)}</a>`).join('')}${x.mail?`<a href="mailto:${esc(x.mail)}">✉️ E-Mail</a>`:''}</div></div>`).join('')).join(''):'<p class="msg">Keine Treffer.</p>'}
+  $('main').innerHTML=ls.length?gr.map(g=>`<h2>${esc(g)}</h2>`+ls.filter(x=>x.gruppe===g).map(x=>`<div class="p"><b>${esc(x.name)}</b><div class="acts">${x.nummern.slice(0,1).map(n=>`<a class="tel" href="tel:${esc(nr(n))}">📞 ${esc(n)}</a>`).join('')}${x.mail?`<a href="mailto:${esc(x.mail)}">✉️ E-Mail</a>`:''}</div></div>`).join('')).join(''):'<p class="msg">Keine Treffer.</p>'}
 $('q').addEventListener('input',()=>LISTE&&zeigen());
 $('out').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){}LISTE=null;pinForm()};
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(_){}

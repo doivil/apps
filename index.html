@@ -103,8 +103,7 @@ $('edit').onclick=()=>{EDIT=!EDIT;$('edit').classList.toggle('on',EDIT);$('edit'
 fetch('kacheln.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{KACH=j.kacheln||[];render()}).catch(()=>{});
 // ISO: Anzahl neuer/geänderter Dokumente (letzte 30 Tage)
 function isoNeu(list){const lim=addD(TODAY,-30);ISO_NEU=(list||[]).filter(x=>new Date(x.geaendert)>=lim).length;if(KACH.length)render()}
-isoNeu(store.get('iso.data',[]));
-fetch(EXEC+'?iso=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok){store.set('iso.data',d.iso);isoNeu(d.iso)}}).catch(()=>{});
+if(location.search.includes('iso')){isoNeu(store.get('iso.data',[]))}
 </script>
 </body>
 </html>

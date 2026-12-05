@@ -6,7 +6,6 @@
 | **Startseite H. Reich AG** (Kacheln, Einstellungen pro Gerät; neue Kachel in `kacheln.json`) | https://doivil.github.io/apps/ |
 | Tagesprogramm | https://doivil.github.io/apps/tagesprogramm/ |
 | Telefonliste (PIN = letzte 4 Ziffern der eigenen Handynummer) | https://doivil.github.io/apps/telefon/ |
-| ISO-Dokumente (PDFs aus den Prozess-Ordnern 1.–3.) | https://doivil.github.io/apps/iso/ |
 | Winterdienst BAG & HRAG | https://doivil.github.io/apps/winterdienst-bvb/ |
 | Menüplaner OTW70 (privat) | https://doivil.github.io/apps/menueplaner/ |
 | Menüplaner OTW68 (privat) | https://doivil.github.io/apps/menueplaner/otw68/ |
