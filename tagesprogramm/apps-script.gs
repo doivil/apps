@@ -7,7 +7,10 @@
  *  - spez: die Zeilen des Abschnitts «Spezielles/Weiterbildungen/Schulungen» (gleich bereinigt);
  *  - ferien: aus den Ferienlisten (Excel im Drive) die Feiertage und, nur für Personen der Equipen,
  *    Ferien (hellblau) und Schule (violett) im Zeitraum von 5 Wochen zurück bis 7 Monate voraus.
- * Alle Dateien werden nur gelesen. Bereitgestellt als Web-App (Ausführen als: Ich · Zugriff: Jeder).
+ * Gelesen werden alle Dateien; geschrieben wird nur eines: visierte Absenzmeldungen (Visum LD) werden
+ * einmalig in die Spalte K «Absenzen» der passenden Equipe im Tagesprogramm eingetragen und in der
+ * Antworten-Tabelle in Spalte M als «übertragen» vermerkt.
+ * Bereitgestellt als Web-App (Ausführen als: Ich · Zugriff: Jeder).
  */
 const SHEET_ID = '1D7_bevvPjkK4LbNuYi120CjII8s0nmu4qiAcg4qyJWk';
 const SHEET_NAME = 'Baustellen';
@@ -38,6 +41,7 @@ const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, j
 function doGet() {
   try {
     const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
+    try { meldungenUebertragen(sh); } catch (e) { console.warn('Übertragen: ' + e); }
     const values = sh.getRange(1, 1, sh.getLastRow(), 11).getDisplayValues();
     const rows = [];
     for (const r of values) {
@@ -398,4 +402,67 @@ function meldungen() {
     out.push({ who: who, art: /kurz/i.test(art) ? 'kurz' : 'ferien', von: von, bis: bis, zeit: zeit, ok: true });
   }
   return out;
+}
+
+/* ---------------- Visierte Meldungen ins Tagesprogramm eintragen ---------------- */
+
+function nameWords(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter(function (w) { return w.length >= 3; });
+}
+
+/** Trägt visierte, noch nicht übertragene Meldungen (ab gestern) in Spalte K der Equipen-Zeile ein. */
+function meldungenUebertragen(sh) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const msh = SpreadsheetApp.openById(MELD_SHEET_ID).getSheets()[0];
+    const mv = msh.getDataRange().getValues();
+    if (!String(mv[0][12] || '').trim()) msh.getRange(1, 13).setValue('Tagesprogramm');
+    const tz = Session.getScriptTimeZone();
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const lo = Utilities.formatDate(new Date(today.getTime() - 864e5), tz, 'yyyy-MM-dd');
+    const d = function (v) {
+      if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+      const m = String(v || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+    };
+    const dm = function (iso) { const p = iso.split('-'); return p[2] + '.' + p[1] + '.'; };
+    // Equipen-Zeilen im Tagesprogramm (Spalte A Name, Spalte E leer), bis «Abklärungen»
+    const tv = sh.getRange(1, 1, sh.getLastRow(), 11).getDisplayValues();
+    const teams = [];
+    for (let i = 0; i < tv.length; i++) {
+      const a = String(tv[i][0]).trim();
+      if (/^Abklärungen/i.test(a)) break;
+      if (!a || /\d{3}/.test(a) || String(tv[i][4]).trim() || /^(Baustelle|Sofortige|Zum Einteilen|Spezielles)/i.test(a)) continue;
+      const toks = a.replace(/[()]/g, '').split(/\s*[,\/;]\s*/).map(function (t) { return t.trim(); }).filter(Boolean);
+      teams.push({ row: i + 1, toks: toks });
+    }
+    for (let i = 1; i < mv.length; i++) {
+      const r = mv[i];
+      if (!String(r[1] || '').trim() || !String(r[10] || '').trim() || String(r[12] || '').trim()) continue;
+      const kurz = /kurz/i.test(String(r[2]));
+      const von = kurz ? d(r[3]) : d(r[5]), bis = kurz ? von : (d(r[6]) || von);
+      if (!von || bis < lo) continue;
+      const ws = nameWords(r[1]);
+      let hit = null, tok = '';
+      for (const t of teams) {
+        for (const k of t.toks) {
+          const kw = nameWords(k)[0];
+          if (kw && ws.some(function (w) { return w === kw || (w.length >= 5 && kw.length >= 5 && dist(w, kw) <= 1); })) { hit = t; tok = k; break; }
+        }
+        if (hit) break;
+      }
+      if (!hit) continue;                       // Person in keiner Equipe: nicht eintragen (wird später erneut versucht)
+      let txt;
+      if (kurz) {
+        const z = String(r[4] || '');
+        txt = tok + ' frei ' + dm(von) + (/morgen|vormittag/i.test(z) ? ' Vormittag' : /nachmittag/i.test(z) ? ' Nachmittag' : '');
+      } else txt = tok + (von === bis ? ' frei ' + dm(von) : ' Ferien ' + dm(von) + '-' + dm(bis));
+      const cell = sh.getRange(hit.row, 11);
+      const cur = String(cell.getDisplayValue() || '');
+      const already = cur.toLowerCase().indexOf(tok.toLowerCase()) >= 0 && cur.indexOf(dm(von).slice(0, 5)) >= 0;
+      if (!already) cell.setValue(cur ? cur.replace(/\s+$/, '') + '  ' + txt : txt);
+      msh.getRange(i + 1, 13).setValue((already ? 'schon eingetragen ' : 'übertragen ') + Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm'));
+    }
+  } finally { lock.releaseLock(); }
 }
