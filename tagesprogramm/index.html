@@ -1029,8 +1029,9 @@ function meldSetup(){
 /* ---------- Projektdetails beim Antippen ---------- */
 let DSEL=null;
 // Kürzel Spalte «SB» = Verantwortlicher
-const SB_NAMEN={as:'Amine Stirner',rr:'Roland Reich',eg:'Elsa Gasser',ld:'Livio Domeniconi',mt:'Marcel Thüring'};
-const sbName=k=>String(k||'').split(/[\s,\/]+/).filter(Boolean).map(x=>SB_NAMEN[x.toLowerCase()]||x).join(', ');
+const SB_NAMEN={as:'Amine Stirner',rr:'Roland Reich',eg:'Elsa Gasser',ld:'Livio Domeniconi'};
+const SB_WEG=['mt'];   // nicht mehr verwendet: wird nicht angezeigt
+const sbName=k=>String(k||'').split(/[\s,\/]+/).filter(x=>x&&!SB_WEG.includes(x.toLowerCase())).map(x=>SB_NAMEN[x.toLowerCase()]||x).join(', ');
 function closeDetail(){const c=document.getElementById('dcard');c.hidden=true;document.getElementById('dov').hidden=true;document.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));DSEL=null}
 function openDetail(t,g,row){
   if(DSEL===t){closeDetail();return}
