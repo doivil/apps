@@ -47,6 +47,7 @@ function doGet() {
     const values = sh.getRange(1, 1, sh.getLastRow(), Math.max(cols.abs, cols.info)).getDisplayValues().map(function (r) {
       const a = r.slice(0, 10);
       a.push(String(r[cols.abs - 1] || '').trim());
+      a.push(cols.info !== cols.abs ? String(r[cols.info - 1] || '').trim() : '');   // L-Position: Infos
       return a;
     });
     const rows = [];

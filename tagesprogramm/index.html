@@ -139,6 +139,22 @@ html.bfS-C #grid .abs .wkv.bfv{background:rgba(255,255,255,.88);box-shadow:inset
 .abshd b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:19px;line-height:1}
 .abshd:hover{background:#000}
 #vMeld{font-weight:700}
+.dov{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.25)}
+.dov[hidden]{display:none}
+.dcard{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 20px));max-height:72vh;overflow:auto;background:var(--surface,#fff);color:var(--fg);border:3px solid #1b1b1b;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);z-index:151;animation:dIn .18s ease-out}
+@keyframes dIn{from{transform:translate(-50%,24px);opacity:0}}
+.dcard .dh{position:sticky;top:0;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--head-bg);padding:12px 14px;border-bottom:3px solid #1b1b1b}
+.dcard .dh h3{margin:0;font:700 17px/1.25 var(--f-head,var(--f-body));color:#1b1b1b}
+.dcard .dh small{display:block;font:600 12px var(--f-body);color:#3a3a3a;margin-top:3px}
+.dcard .dh button{flex:none;font-size:18px;line-height:1;padding:5px 10px;background:#fff;border:2px solid #1b1b1b;border-radius:8px;cursor:pointer}
+.dcard dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin:0;padding:12px 14px 16px;font:14px/1.4 var(--f-body)}
+.dcard dt{font:700 11px/1.9 var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.dcard dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.dcard .maps{display:inline-flex;align-items:center;gap:6px;margin:12px 14px 0;padding:9px 14px;border-radius:999px;background:#1b1b1b;color:#f2c200;font:700 14px var(--f-body);text-decoration:none}
+.dcard .maps:hover{background:#000}
+.dcard dd .red{color:var(--aue);font-weight:700}
+.row.sel .lab{box-shadow:inset 4px 0 0 #1b1b1b;background:#fff3b0}
+.row:not(.group):not(.gebrow):not(.spezrow) .lab,.lane .bar{cursor:pointer}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status.live .dot{background:var(--ok)}
@@ -320,6 +336,7 @@ tr:last-child td{border-bottom:none}
   </div>
 
   <button type="button" class="absfab" id="absFab" hidden><b>+</b>Absenz melden</button>
+  <div class="dov" id="dov" hidden></div><div class="dcard" id="dcard" hidden role="dialog" aria-label="Projektdetails"></div>
   <div class="absov" id="absOv" hidden><div class="abssheet" role="dialog" aria-label="Absenz oder Ferien melden"><div class="hd"><span>Absenz / Ferien melden</span><button type="button" id="absX" aria-label="Schliessen">✕</button></div><iframe id="absFr" title="Absenzmeldung" loading="lazy"></iframe></div></div>
   <div class="gantt" id="gantt"><div class="grid" id="grid"></div></div>
   <div class="list" id="list" hidden></div>
@@ -441,14 +458,14 @@ function parseTg(F){
 
 const WIN_START=()=>monday(addD(TODAY,-7));
 function parseTask(team,r){
-  const [A,B,C,D,E,F,G,,I]=r.map(x=>x??'');
+  const [A,B,C,D,E,F,G,H,I,J,,L]=r.map(x=>x??'');
   const ortFull=String(E).trim();
   const ort=ortFull.split(/\n|\s{4,}/)[0].trim().replace(/[\s.]+$/,'');
   const arb=squash(G);
   const bh=[squash(C),squash(D).replace(/\+?\d[\d\s]{6,}\d/g,'').trim()].filter(Boolean).join(' · ');
   const nr=/^\s*\d{5,}\s*$/.test(A)?A.trim():'';
   const fr=String(I);
-  const t={team,nr,ort,arb,bh,frist:squash(fr),tgRaw:squash(F),ms:[],a:false,notes:[],abr:(String(B).trim().match(/^[ARP]/i)||[''])[0].toUpperCase()};
+  const t={team,nr,ort,arb,bh,frist:squash(fr),tgRaw:squash(F),ms:[],a:false,notes:[],abr:(String(B).trim().match(/^[ARP]/i)||[''])[0].toUpperCase(),abrRaw:String(B).trim(),ortFull:squash(ortFull),arbFull:String(G).trim(),bauherr:squash(C),sachb:squash(D).replace(/\+?\d[\d\s]{6,}\d/g,'').trim(),anz:squash(H),sbz:squash(J),frRaw:String(I).trim(),info:String(L||'').trim()};
   const {tg,segs}=parseTg(F);t.tg=tg;
 
   let start=null,endFix=null;
@@ -739,7 +756,7 @@ function render(){
     for(const t of g.tasks.slice().sort((x,y)=>x.segs[0].start-y.segs[0].start)){
       if(qFilter()&&!qMatch(t,g.team))continue;
       const r=el('div','row');r.dataset.k=g.team+'|'+(t.nr||'')+'|'+t.ort;if(qMark())r.classList.add(qMatch(t,g.team)?'shit':'sdim');
-      r.appendChild(el('div','lab',`<div class="t" title="${esc((t.nr?t.nr+' · ':'')+t.ort+' – '+t.arb)}">${abrB(t)}${nrB(t)}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`));
+      {const lb=el('div','lab',`<div class="t">${abrB(t)}${nrB(t)}${esc(t.ort)}</div><div class="m">${esc(t.arb)}</div>`);lb.onclick=()=>openDetail(t,g,r);r.appendChild(lb);if(DSEL&&DSEL.ort===t.ort&&DSEL.nr===t.nr)r.classList.add('sel')}
       const ln=el('div','lane');ln.style.width=W+'px';laneBg(ln,w);
       const msTxt=(t.aue?`<br><b>AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''} (verbindlich)</b>`:'')+t.ms.map(m=>m.fix?`<br><b style="color:var(--aue)">◆ ${fmt(m.date)} ${esc(m.label)} (verbindlich)</b>`:`<br>◆ ${fmt(m.date)} ${esc(m.label)}`).join('');
       const tgTxt=String(+t.tg.toFixed(2));
@@ -752,7 +769,7 @@ function render(){
         // Wochenenden/Feiertage innerhalb des Balkens heller (transparenter) zeigen
         for(let i=Math.floor(s);i<Math.ceil(e);i++){const di=addD(START,i);if(cap(di)>0)continue;const a0=Math.max(i,s),a1=Math.min(i+1,e);if(a1<=a0)continue;const v=el('i',isHol(di)?'wkv bfv':'wkv');v.style.left=(a0-s)*w+'px';v.style.width=(a1-a0)*w+'px';bar.appendChild(v)}
         hover(bar,`<b>${t.nr?'Nr. '+esc(t.nr)+' · ':''}${esc(t.ort)}</b>${t.abr?' · '+ABR_TXT[t.abr]:''}<br>${esc(t.arb)}${t.bh?'<br>'+esc(t.bh):''}<br>${fmtL(t.segs[0].start)} – ${fmtL(t.end&&k===t.segs.length-1?last:last)} · ${tgTxt} Tg${msTxt}${t.notes.length?'<br><i>'+t.notes.map(esc).join('<br>')+'</i>':''}`);
-        ln.appendChild(bar)})});
+        bar.onclick=e=>{e.stopPropagation();openDetail(t,g,r)};ln.appendChild(bar)})});
       if(t.aue){const i=idx(t.aue.date);if(i>=0&&i<DAYS){const lb=`AUE ${wdS(t.aue.date)} ${fmt(t.aue.date)}${t.aue.time?' '+t.aue.time:''}`;const d=el('div','aue');d.title=lb;d.style.left=(i+.5)*w-6+'px';hover(d,`<b>Verbindlicher Termin: Abnahme (AUE)</b><br>${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''}<br>${esc(t.ort)}`);ln.appendChild(d)}}
       for(const m of t.ms){const i=idx(m.date);if(i<0||i>=DAYS)continue;const d=el('div',m.fix?'aue':'ms');d.style.left=(i+.5)*w-(m.fix?6:5)+'px';hover(d,`<b>${m.fix?'Verbindlicher Termin':esc(m.label)}</b>${m.fix&&m.label?'<br>'+esc(m.label):''}<br>${fmtL(m.date)}<br>${esc(t.ort)}`);ln.appendChild(d)}
       r.appendChild(ln);grid.appendChild(r);
@@ -829,7 +846,7 @@ function renderList(){
         `<div class="d">${t.unfixed?'offen':`${wd(s)} ${fmt(s)}${+e!==+s?` – ${wd(e)} ${fmt(e)}`:''}`}<small>${tg} Tg${t.a?' · angenommen':''}</small></div>`+
         `<div class="w"><b>${abrB(t)}${nrB(t)}${esc(t.ort)}</b><span>${esc(t.arb)}</span>${t.bh?`<i>${esc(t.bh)}</i>`:''}${aueL}${fixL}${ms?`<i>${ms}</i>`:''}</div>`+
         `<span class="${cls}" title="${esc(t.notes.join(' / '))}">${tag}</span>`);
-      it.dataset.k=g.team+'|'+(t.nr||'')+'|'+t.ort;if(qMark())it.classList.add(qMatch(t,g.team)?'shit':'sdim');
+      it.dataset.k=g.team+'|'+(t.nr||'')+'|'+t.ort;it.style.cursor='pointer';it.onclick=()=>openDetail(t,g,null);if(qMark())it.classList.add(qMatch(t,g.team)?'shit':'sdim');
       box.appendChild(it);
     }
     listEl.appendChild(box);
@@ -1008,6 +1025,23 @@ function meldSetup(){
   const b={A:'vMeld',B:'absFab',C:'absHd'}[MELD_EIN];if(b){const x=document.getElementById(b);x.hidden=false;x.onclick=open}
   // Aufruf aus der alten Absenzen-App: Formular gleich öffnen
   if(/[?&]melden=1/.test(location.search)){open();try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}}}
+
+/* ---------- Projektdetails beim Antippen ---------- */
+let DSEL=null;
+function closeDetail(){const c=document.getElementById('dcard');c.hidden=true;document.getElementById('dov').hidden=true;document.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));DSEL=null}
+function openDetail(t,g,row){
+  if(DSEL===t){closeDetail();return}
+  tip.hidden=true;closeDetail();DSEL=t;if(row)row.classList.add('sel');
+  const c=document.getElementById('dcard');const s0=t.segs&&t.segs[0]?t.segs[0].start:null;
+  const zeit=t.unfixed?'noch nicht fix terminiert':s0?`${fmtL(s0)}${t.end&&+t.end!==+s0?` – ${fmtL(t.end)}`:''}`:'';
+  const ter=[t.aue?`<span class="red">◆ AUE ${fmtL(t.aue.date)}${t.aue.time?', '+t.aue.time+' Uhr':''} (verbindlich)</span>`:'',...t.ms.map(m=>m.fix?`<span class="red">◆ ${fmtL(m.date)} ${esc(m.label)} (verbindlich)</span>`:`◆ ${fmtL(m.date)} ${esc(m.label)}`)].filter(Boolean).join('<br>');
+  const rows=[['Arbeit',esc(t.arbFull||t.arb)],['Ort',esc(t.ortFull&&t.ortFull!==t.ort?t.ortFull:'')],['Zeitraum',zeit?esc(zeit)+(t.tg?` · ${String(+t.tg.toFixed(2))} Tg`:''):''],['Termine',ter],['Personal / Fristen',esc(t.frRaw)],
+    ['Bauherr',esc(t.bauherr)],['Sachbearb.',esc(t.sachb)],['Abrechnung',t.abr?ABR_TXT[t.abr]+(t.abrRaw&&t.abrRaw.length>1?` (${esc(t.abrRaw)})`:''):esc(t.abrRaw)],['Anzahl',esc(t.anz)],['Infos',esc(t.info)],['Notizen',t.notes.map(esc).join('<br>')],['SB',esc(t.sbz)]].filter(x=>x[1]);
+  const q=(t.ortFull||t.ort).split(/\n|\s{3,}|\|/)[0].replace(/,?\s*(Trottoir|Strasse)\s*$/i,'').trim();
+  const maps=q?`<a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+', Schweiz')}" target="_blank" rel="noopener">📍 In Google Maps zeigen</a>`:'';
+  c.innerHTML=`<div class="dh"><div><h3>${abrB(t)}${nrB(t)}${esc(t.ort)}</h3><small>${esc(g.team)}</small></div><button type="button" aria-label="Schliessen">✕</button></div>${maps}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  c.querySelector('button').onclick=closeDetail;c.hidden=false;document.getElementById('dov').hidden=false}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DSEL)closeDetail()});
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 let LAST=null;
 function loadRows(rows,ferien,spez,geb,meld){LAST={rows,ferien,spez,geb};setFerien(ferien);setSpez(spez);setGeb(geb);if(meld)setMeld(meld);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}
@@ -1038,6 +1072,7 @@ document.getElementById('btnToday').addEventListener('click',()=>toToday(true));
 let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 try{qSetup()}catch(e){console.error(e)}
 try{meldSetup()}catch(e){console.error(e)}
+document.getElementById('dov').onclick=closeDetail;
 </script>
 
 </body>
