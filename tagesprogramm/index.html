@@ -1005,7 +1005,9 @@ function meldSetup(){
   document.getElementById('absX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
   addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.absenzHoehe)fr.style.height=(e.data.absenzHoehe+8)+'px';
 });
-  const b={A:'vMeld',B:'absFab',C:'absHd'}[MELD_EIN];if(b){const x=document.getElementById(b);x.hidden=false;x.onclick=open}}
+  const b={A:'vMeld',B:'absFab',C:'absHd'}[MELD_EIN];if(b){const x=document.getElementById(b);x.hidden=false;x.onclick=open}
+  // Aufruf aus der alten Absenzen-App: Formular gleich öffnen
+  if(/[?&]melden=1/.test(location.search)){open();try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}}}
 function setFerien(f){FERIEN=f&&!f.error?f:null;OFF.clear();if(FERIEN&&Array.isArray(FERIEN.feiertage))FERIEN.feiertage.forEach(d=>OFF.add(d))}
 let LAST=null;
 function loadRows(rows,ferien,spez,geb,meld){LAST={rows,ferien,spez,geb};setFerien(ferien);setSpez(spez);setGeb(geb);if(meld)setMeld(meld);const first=!MODEL;MODEL=buildModel(rows);render();try{renderPikett();renderGebHead()}catch(e){console.error(e)}if(first)toToday(false)}

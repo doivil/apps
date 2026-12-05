@@ -2,7 +2,7 @@
 
 | App | Adresse |
 |---|---|
-| Absenzen- & Ferienmeldung | https://doivil.github.io/apps/absenzen/ |
+| Absenzen- & Ferienmeldung (leitet ins Tagesprogramm um, Formular dort über «Absenz / Ferien melden») | https://doivil.github.io/apps/absenzen/ |
 | Tagesprogramm | https://doivil.github.io/apps/tagesprogramm/ |
 | Winterdienst BAG & HRAG | https://doivil.github.io/apps/winterdienst-bvb/ |
 | Menüplaner OTW70 (privat) | https://doivil.github.io/apps/menueplaner/ |
