@@ -27,8 +27,9 @@ for folder, name, kid in HAUSHALTE:
     h = src
     for f in ("icon-180.png", "icon-192.png", "icon-512.png"):
         h = h.replace('"' + f, '"../' + f)
+    h = sub1(r'  /\* alte Haushalts-Links[^\n]*\n[^\n]*\n', "", h)
     h = sub1(r"<title>[^<]*</title>", "<title>Menüplaner " + name + "</title>", h)
-    h = sub1(r'var q=new URLSearchParams\(location\.search\), k=\(q\.get\("k"\)\|\|""\)\.trim\(\), n=\(q\.get\("n"\)\|\|""\)\.trim\(\)\.slice\(0,20\);',
+    h = sub1(r'var k="", n=""; /\*[^*]*\*/',
              'var k=' + json.dumps(kid) + ', n=' + json.dumps(name, ensure_ascii=False) + '; /* feste Adresse dieses Haushalts */', h)
     h = sub1(r'function appLink\(\)\{ var u="https://doivil\.github\.io/apps/menueplaner/";',
              'function appLink(){ return "https://doivil.github.io/apps/menueplaner/' + folder + '/"; var u="";', h)
