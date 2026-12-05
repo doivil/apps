@@ -27,6 +27,10 @@ const ALIAS = {
 };
 // Geburtstage (Google-Tabelle im Drive: Nachname, Vorname, Geburtsdatum)
 // Absenzmeldungen (Antworten der Absenzen-App); nur visierte Meldungen (Visum LD) werden geliefert, ohne Grund
+// ISO-Dokumente: nur PDFs aus den Prozess-Ordnern «1. …», «2. …», «3. …» (keine Mitarbeitergespräche o.ä.)
+// Telefonliste Mitarbeiter (Google-Dokument); Freigabe mit den letzten 4 Ziffern der eigenen Handynummer
+const TEL_DOC_ID = '1T5gu_2GdnkK9BPeOFkGAWHWwh9UiP5llkFimOzSGOmo';
+const ISO_FOLDER_ID = '1_EiSCSvV_k_lG6ZT41-vCtx6I4UAsgrG';
 const MELD_SHEET_ID = '1SOYX0DOqCIifcq1mzKxy0WwieeF4xBfECDMj7Mhh_AU';
 const GEB_SHEET_ID = '1AOCyvJRXOFd7B5ShUe0cey9tf7kp_Z8my2pyZXhHg3M';
 
@@ -38,7 +42,9 @@ const COLORS = {
 };
 const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.tel != null) { try { return json(telefonliste(String(e.parameter.tel))); } catch (err) { return json({ ok: false, error: 'Fehler beim Laden' }); } }
+  if (e && e.parameter && e.parameter.iso) { try { return json({ ok: true, iso: isoListe() }); } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); } }
   try {
     const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
     try { meldungenUebertragen(sh); } catch (e) { console.warn('Übertragen: ' + e); }
@@ -502,4 +508,77 @@ function meldungenUebertragen(sh) {
       msh.getRange(i + 1, 13).setValue((already ? 'schon eingetragen ' : 'übertragen ') + Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm'));
     }
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- ISO-Dokumente (Liste für die Startseite) ---------------- */
+
+function isoListe() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('iso:v1');
+  if (hit) return JSON.parse(hit);
+  const out = [];
+  const subs = DriveApp.getFolderById(ISO_FOLDER_ID).getFolders();
+  while (subs.hasNext()) {
+    const f = subs.next();
+    const fname = f.getName().trim();
+    if (!/^\d\.\s/.test(fname)) continue;              // nur «1. Managementprozess» usw.
+    const files = f.getFiles();
+    while (files.hasNext()) {
+      const x = files.next();
+      if (x.getMimeType() !== 'application/pdf') continue;
+      const name = x.getName().replace(/\.pdf$/i, '').trim();
+      const m = name.match(/^(\d{2}(?:\.\d{2}){0,2})\s+(.*)$/);
+      out.push({ id: x.getId(), nr: m ? m[1] : '', titel: m ? m[2] : name, gruppe: fname, url: 'https://drive.google.com/file/d/' + x.getId() + '/view', geaendert: x.getLastUpdated().toISOString() });
+    }
+  }
+  out.sort(function (a, b) { return (a.nr + a.titel).localeCompare(b.nr + b.titel, 'de'); });
+  try { cache.put('iso:v1', JSON.stringify(out), 3600); } catch (e) {}
+  return out;
+}
+
+/* ---------------- Telefonliste (nur mit PIN) ---------------- */
+
+/** Liest das Dokument: pro Absatz Name, Telefonnummern und E-Mail; Absätze ohne Nummer gelten als Zwischentitel. */
+function telefonDaten() {
+  const paras = DocumentApp.openById(TEL_DOC_ID).getBody().getParagraphs();
+  const out = [];
+  let gruppe = 'Mitarbeitende';
+  paras.forEach(function (p) {
+    const t = p.getText().replace(/\u00a0/g, ' ').trim();
+    if (!t || /^TELEFONLISTE/i.test(t) || /^Name\s/i.test(t)) return;
+    const mail = (t.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i) || [''])[0];
+    const rest = t.replace(mail, ' ');
+    const first = rest.search(/[+\d]/);
+    if (first < 0) { gruppe = t.replace(/:$/, ''); return; }
+    const name = rest.slice(0, first).replace(/[:\s]+$/, '').replace(/\s+/g, ' ').trim();
+    // Ziffernblöcke zu Nummern zusammensetzen (CH: 10 Ziffern ab 0; Ausland: 00… 12–13 Ziffern; +…)
+    const toks = rest.slice(first).split(/\s+/).filter(function (x) { return /^\+?\d+$/.test(x); });
+    const nums = [];
+    let cur = '';
+    toks.forEach(function (x) {
+      cur = cur ? cur + ' ' + x : x;
+      const d = cur.replace(/\D/g, '');
+      const plus = cur.charAt(0) === '+';
+      if ((!plus && d.charAt(0) === '0' && d.charAt(1) !== '0' && d.length >= 10) || (!plus && d.slice(0, 2) === '00' && d.length >= 13) || (plus && d.length >= 11)) { nums.push(cur); cur = ''; }
+    });
+    if (cur) nums.push(cur);
+    out.push({ name: name, nummern: nums, mail: mail, gruppe: /^Büro/i.test(name) ? 'Büro' : gruppe });
+  });
+  return out;
+}
+
+function istHandy(n) {
+  const d = String(n).replace(/\D/g, '');
+  return /^07[5-9]/.test(d) || /^00417[5-9]/.test(d) || /^417[5-9]/.test(d) || /^00336|^00337|^336|^337/.test(d) || /^00491[5-7]|^491[5-7]/.test(d);
+}
+
+function telefonliste(pin) {
+  pin = String(pin || '').replace(/\D/g, '');
+  const cache = CacheService.getScriptCache();
+  const fails = +(cache.get('tel:fails') || 0);
+  if (fails >= 10) return { ok: false, error: 'Zu viele Versuche. Bitte in 10 Minuten nochmals.' };
+  const liste = telefonDaten();
+  const gueltig = pin.length === 4 && liste.some(function (x) { return x.nummern.some(function (n) { return istHandy(n) && String(n).replace(/\D/g, '').slice(-4) === pin; }); });
+  if (!gueltig) { cache.put('tel:fails', String(fails + 1), 600); return { ok: false, error: 'PIN stimmt nicht.' }; }
+  return { ok: true, liste: liste };
 }

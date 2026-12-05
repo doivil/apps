@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ISO-Dokumente · H. Reich AG</title>
+<meta name="theme-color" content="#f2c200">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--y:#f2c200;--ink:#1b1b1b;--bg:#ffeea0;--f:"IBM Plex Sans",system-ui,sans-serif;--fh:"Barlow Condensed","IBM Plex Sans",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);z-index:60;pointer-events:none}
+header{background:var(--y);padding:calc(30px + env(safe-area-inset-top,0px)) 20px 16px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.in{max-width:900px;margin:0 auto}
+.back{display:inline-block;font:700 14px var(--f);color:var(--ink);text-decoration:none;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;margin-bottom:10px}
+h1{margin:0;font:700 32px/1 var(--fh)}
+.q{margin-top:14px;width:100%;max-width:520px;font:15px var(--f);padding:9px 12px;border:2px solid var(--ink);border-radius:8px}
+main{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+h2{font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5a4b00;margin:20px 4px 8px}
+.doc{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-decoration:none;color:var(--ink)}
+.doc:hover{background:#fff8d6}
+.doc .nr{flex:none;font:500 12px "IBM Plex Mono",monospace;background:var(--y);border:1.5px solid var(--ink);border-radius:5px;padding:2px 6px}
+.doc .t{flex:1;font:600 14px/1.3 var(--f)}
+.doc .t small{display:block;font:400 12px var(--f);color:#666;margin-top:2px}
+.doc .neu{flex:none;background:#d0021b;color:#fff;font:700 11px var(--f);border-radius:999px;padding:2px 8px}
+.msg{font:14px var(--f);color:#5a4b00;margin:12px 4px}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="back" href="../">‹ Start</a><h1>ISO-Dokumente</h1><input class="q" id="q" type="search" placeholder="Suchen: Nummer oder Titel …" autocomplete="off"></div></header>
+<main><div id="list"><p class="msg">Lade Dokumente …</p></div></main>
+<script>
+const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let DOCS=[];try{DOCS=JSON.parse(localStorage.getItem('iso.data')||'[]')}catch(_){}
+const lim=new Date();lim.setDate(lim.getDate()-30);
+function render(){const q=norm(document.getElementById('q').value).split(/\s+/).filter(Boolean);const box=document.getElementById('list');
+  const ds=DOCS.filter(d=>{const h=norm(d.nr+' '+d.titel);return q.every(w=>h.includes(w))});
+  if(!DOCS.length){box.innerHTML='<p class="msg">Lade Dokumente …</p>';return}
+  if(!ds.length){box.innerHTML='<p class="msg">Keine Treffer.</p>';return}
+  const groups=[...new Set(ds.map(d=>d.gruppe))].sort();
+  box.innerHTML=groups.map(g=>`<h2>${esc(g)}</h2>`+ds.filter(d=>d.gruppe===g).map(d=>{const dt=new Date(d.geaendert);
+    return `<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener">${d.nr?`<span class="nr">${esc(d.nr)}</span>`:''}<span class="t">${esc(d.titel)}<small>geändert ${dt.toLocaleDateString('de-CH')}</small></span>${dt>=lim?'<span class="neu">neu</span>':''}</a>`}).join('')).join('')}
+document.getElementById('q').addEventListener('input',render);render();
+fetch(EXEC+'?iso=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok){DOCS=d.iso;try{localStorage.setItem('iso.data',JSON.stringify(DOCS))}catch(_){}render()}else if(!DOCS.length)document.getElementById('list').innerHTML='<p class="msg">Dokumente konnten nicht geladen werden.</p>'}).catch(()=>{if(!DOCS.length)document.getElementById('list').innerHTML='<p class="msg">Keine Verbindung.</p>'});
+</script>
+</body>
+</html>

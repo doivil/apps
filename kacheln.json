@@ -1,0 +1,41 @@
+{
+ "_hinweis": "Neue Kachel: einen Eintrag ergänzen (id eindeutig, href relativ zu /apps/ oder volle Adresse). dunkel:true = schwarze Kachel.",
+ "kacheln": [
+  {
+   "id": "tagesprogramm",
+   "titel": "Tagesprogramm",
+   "text": "Zeitplan & Liste aller Equipen",
+   "icon": "📅",
+   "href": "tagesprogramm/",
+   "dunkel": true
+  },
+  {
+   "id": "melden",
+   "titel": "Absenz / Ferien melden",
+   "text": "Kurzabsenz oder Ferien",
+   "icon": "✋",
+   "href": "tagesprogramm/?melden=1"
+  },
+  {
+   "id": "telefon",
+   "titel": "Telefonliste",
+   "text": "Mitarbeitende & Büro",
+   "icon": "📞",
+   "href": "telefon/"
+  },
+  {
+   "id": "iso",
+   "titel": "ISO-Dokumente",
+   "text": "Prozesse, Formulare, Weisungen",
+   "icon": "📘",
+   "href": "iso/"
+  },
+  {
+   "id": "winterdienst",
+   "titel": "Winterdienst",
+   "text": "Haltestellen BVB & Team",
+   "icon": "❄️",
+   "href": "winterdienst-bvb/"
+  }
+ ]
+}

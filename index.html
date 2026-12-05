@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>H. Reich AG</title>
+<meta name="theme-color" content="#f2c200">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="tagesprogramm/icon-180.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reich AG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--y:#f2c200;--ink:#1b1b1b;--bg:#ffeea0;--f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fh:"Barlow Condensed","IBM Plex Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);z-index:60;pointer-events:none}
+header{background:var(--y);padding:calc(34px + env(safe-area-inset-top,0px)) 20px 18px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.in{max-width:1100px;margin:0 auto}
+h1{margin:0;font:700 34px/1 var(--fh);letter-spacing:.01em}
+.sub{font:600 13px var(--f);color:#3b3b3b;margin-top:6px}
+.pikett{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:16px 0 6px 6px;background:#d0021b;color:#fff;padding:9px 16px;border-radius:6px;box-shadow:0 0 0 3px #fff,0 0 0 6px #d0021b;font-size:15px;animation:pk 2s ease-in-out infinite}
+@keyframes pk{50%{box-shadow:0 0 0 3px #fff,0 0 0 9px rgba(208,2,27,.35)}}
+.pikett[hidden],.geb[hidden]{display:none}
+.pikett b.k{font:700 11px var(--f);letter-spacing:.07em;text-transform:uppercase;background:#fff;color:#d0021b;padding:2px 7px;border-radius:3px}
+.pikett b.k::before{content:"🚨 "}
+.pikett .pp{font-weight:700;font-size:17px}.pikett .nx{color:#ffe1e1;font-size:12px}
+.geb{display:flex;width:fit-content;gap:8px;align-items:center;margin:12px 0 0 6px;background:#fff;color:#a3164a;border:2px solid #e0457b;border-radius:999px;padding:5px 14px;font:600 14px var(--f)}
+.geb b{color:#e0457b}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 10px}
+h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5a4b00}
+.edit{font:600 13px var(--f);background:transparent;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.edit.on{background:var(--ink);color:var(--y)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:136px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tile .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:var(--y);border:2px solid var(--ink)}
+.tile b{display:block;font:700 19px/1.1 var(--fh);margin-top:12px;letter-spacing:.01em;overflow-wrap:break-word}
+.tile small{display:block;font:500 12px/1.35 var(--f);color:#555;margin-top:4px}
+.tile.dunkel{background:var(--ink);color:var(--y)}.tile.dunkel small{color:#ddd}
+.tile .badge{position:absolute;top:10px;right:10px;background:#d0021b;color:#fff;font:700 11px var(--f);border-radius:999px;padding:2px 8px}
+.tile.aus{opacity:.35}
+.tile .ctl{display:none;position:absolute;left:8px;right:8px;bottom:8px;gap:6px;justify-content:space-between}
+.editing .tile .ctl{display:flex}
+.editing .tile{min-height:176px;padding-bottom:50px}
+.ctl button{flex:1;font:700 14px var(--f);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:4px 0;cursor:pointer}
+.tile.dunkel .ctl button{background:var(--y)}
+.hint{font:13px var(--f);color:#5a4b00;margin:14px 4px 0}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>H. Reich AG</h1>
+  <div class="sub" id="sub"></div>
+  <div class="pikett" id="pikett" hidden></div>
+  <div class="geb" id="geb" hidden></div>
+</div></header>
+<main>
+  <div class="bar"><h2>Meine Apps</h2><button class="edit" id="edit" type="button">Anpassen</button></div>
+  <div class="tiles" id="tiles"></div>
+  <p class="hint" id="hint" hidden>Mit 👁 ein- oder ausblenden, mit ◀ ▶ verschieben. Gilt nur auf diesem Gerät.</p>
+</main>
+<script>
+const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(_){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+function kw(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+// Kopf
+{const h=new Date().getHours();const g=h<11?'Guten Morgen':h<17?'Guten Tag':'Guten Abend';
+ $('sub').textContent=`${g} · ${TODAY.toLocaleDateString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})} · KW${kw(TODAY)}`}
+// Pikett und Geburtstag aus den Daten des Tagesprogramms (gleicher Zwischenspeicher)
+function zeigeInfos(d){if(!d)return;
+  const pk=(d.ferien&&d.ferien.pikett)||[];
+  const names=sat=>{const a=dkey(sat),b=dkey(addD(sat,1));return [...new Set(pk.filter(x=>x.date===a||x.date===b).map(x=>x.who))]};
+  const dw=TODAY.getDay();const sat=addD(TODAY,dw===0?-1:6-dw);const lab=s=>`${s.getDate()}./${addD(s,1).getDate()}.${addD(s,1).getMonth()+1}.`;
+  const a=names(sat),b=names(addD(sat,7));
+  $('pikett').innerHTML=`<b class="k">Wochenendpikett</b><span>Sa/So ${lab(sat)}</span>${a.length?`<span class="pp">${esc(a.join(' / '))}</span>`:'<span>nicht eingetragen</span>'}<span class="nx">· nächstes ${lab(addD(sat,7))}: ${b.length?esc(b.join(' / ')):'nicht eingetragen'}</span>`;$('pikett').hidden=false;
+  const heute=(d.geb||[]).map(x=>{const [y,m,dd]=String(x.d).split('-').map(Number);return {x,y,m,dd}}).filter(o=>o.m===TODAY.getMonth()+1&&o.dd===TODAY.getDate());
+  if(heute.length){$('geb').innerHTML=`🎂 Heute Geburtstag: ${heute.map(o=>`<b>${esc(String(o.x.vn).split(/\s+/)[0])} ${esc(o.x.nn)}</b> wird ${TODAY.getFullYear()-o.y}`).join(', ')}`;$('geb').hidden=false}}
+zeigeInfos(store.get('tpg.data',null));
+fetch(EXEC,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)return;const c={modified:d.modified,rows:d.rows,ferien:d.ferien,spez:d.spez||[],geb:d.geb||[],meld:d.meld||[]};store.set('tpg.data',c);zeigeInfos(c)}).catch(()=>{});
+// Kacheln
+let KACH=[],PREF=store.get('start.kacheln',{order:[],hidden:[]}),EDIT=false,ISO_NEU=0;
+function ordered(){const o=PREF.order||[];return KACH.slice().sort((a,b)=>{const ia=o.indexOf(a.id),ib=o.indexOf(b.id);return (ia<0?999+KACH.indexOf(a):ia)-(ib<0?999+KACH.indexOf(b):ib)})}
+function render(){const box=$('tiles');box.innerHTML='';box.classList.toggle('editing',EDIT);$('hint').hidden=!EDIT;
+  const list=ordered();PREF.order=list.map(k=>k.id);
+  for(const k of list){const aus=(PREF.hidden||[]).includes(k.id);if(aus&&!EDIT)continue;
+    const a=document.createElement('a');a.className='tile'+(k.dunkel?' dunkel':'')+(aus?' aus':'');a.href=k.href;
+    const badge=k.id==='iso'&&ISO_NEU?`<span class="badge">${ISO_NEU} neu</span>`:'';
+    a.innerHTML=`${badge}<span class="ic">${k.icon||'▢'}</span><div><b>${esc(k.titel)}</b>${k.text?`<small>${esc(k.text)}</small>`:''}</div><div class="ctl"><button data-a="l" title="nach vorne">◀</button><button data-a="h" title="ein-/ausblenden">${aus?'🚫':'👁'}</button><button data-a="r" title="nach hinten">▶</button></div>`;
+    a.addEventListener('click',e=>{if(!EDIT)return;e.preventDefault();const b=e.target.closest('button');if(!b)return;const i=PREF.order.indexOf(k.id);
+      if(b.dataset.a==='h'){PREF.hidden=aus?PREF.hidden.filter(x=>x!==k.id):[...(PREF.hidden||[]),k.id]}
+      else{const j=b.dataset.a==='l'?i-1:i+1;if(j>=0&&j<PREF.order.length){[PREF.order[i],PREF.order[j]]=[PREF.order[j],PREF.order[i]]}}
+      store.set('start.kacheln',PREF);render()});
+    box.appendChild(a)}}
+$('edit').onclick=()=>{EDIT=!EDIT;$('edit').classList.toggle('on',EDIT);$('edit').textContent=EDIT?'Fertig':'Anpassen';render()};
+fetch('kacheln.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{KACH=j.kacheln||[];render()}).catch(()=>{});
+// ISO: Anzahl neuer/geänderter Dokumente (letzte 30 Tage)
+function isoNeu(list){const lim=addD(TODAY,-30);ISO_NEU=(list||[]).filter(x=>new Date(x.geaendert)>=lim).length;if(KACH.length)render()}
+isoNeu(store.get('iso.data',[]));
+fetch(EXEC+'?iso=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok){store.set('iso.data',d.iso);isoNeu(d.iso)}}).catch(()=>{});
+</script>
+</body>
+</html>

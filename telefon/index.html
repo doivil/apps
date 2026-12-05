@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Telefonliste · H. Reich AG</title>
+<meta name="theme-color" content="#f2c200">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--y:#f2c200;--ink:#1b1b1b;--bg:#ffeea0;--f:"IBM Plex Sans",system-ui,sans-serif;--fh:"Barlow Condensed","IBM Plex Sans",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);z-index:60;pointer-events:none}
+header{background:var(--y);padding:calc(30px + env(safe-area-inset-top,0px)) 20px 16px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.in{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.back,.out{display:inline-block;font:700 14px var(--f);color:var(--ink);text-decoration:none;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;margin-bottom:10px;cursor:pointer}
+.out{font-weight:600;font-size:13px}.out[hidden]{display:none}
+h1{margin:0;font:700 32px/1 var(--fh)}
+.q{margin-top:14px;width:100%;font:15px var(--f);padding:9px 12px;border:2px solid var(--ink);border-radius:8px}.q[hidden]{display:none}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.pin{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:20px;max-width:380px;margin:10px auto;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.pin p{margin:0 0 14px;font:15px/1.4 var(--f)}
+.pin input#pin{font:700 30px "IBM Plex Mono",monospace;letter-spacing:.5em;text-align:center;width:190px;padding:8px 0 8px .5em;border:3px solid var(--ink);border-radius:10px}
+.pin button{display:block;width:100%;margin-top:14px;font:700 16px var(--f);background:var(--ink);color:var(--y);border:0;border-radius:999px;padding:12px;cursor:pointer}
+.pin label{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;font:14px var(--f)}
+.pin label input{width:18px;height:18px}
+.err{color:#b00012;font:600 14px var(--f);margin-top:10px;min-height:1.2em}
+h2{font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5a4b00;margin:20px 4px 8px}
+.p{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.p b{font:700 16px var(--f)}
+.p .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p a{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--f);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff8d6}
+.p a.tel{background:var(--y)}
+.msg{font:14px var(--f);color:#5a4b00;margin:12px 4px}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="top"><a class="back" href="../">‹ Start</a><button class="out" id="out" hidden>Abmelden</button></div><h1>Telefonliste</h1><input class="q" id="q" type="search" placeholder="Name suchen …" autocomplete="off" hidden></div></header>
+<main id="main"></main>
+<script>
+const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const KEY='tel.pin';
+let LISTE=null;
+function pinForm(err){$('q').hidden=true;$('out').hidden=true;
+  $('main').innerHTML=`<form class="pin" id="f"><p>Bitte die <b>letzten 4 Ziffern deiner Handynummer</b> eingeben.</p><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autofocus><label><input type="checkbox" id="keep" checked> Auf diesem Gerät merken</label><div class="err" id="err">${esc(err||'')}</div><button type="submit">Anzeigen</button></form>`;
+  $('f').onsubmit=e=>{e.preventDefault();const p=$('pin').value.replace(/\D/g,'');if(p.length!==4){$('err').textContent='Bitte genau 4 Ziffern.';return}laden(p,$('keep').checked)}}
+function laden(pin,keep){$('main').innerHTML='<p class="msg">Lade …</p>';
+  fetch(EXEC+'?tel='+encodeURIComponent(pin),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    if(!d.ok){try{localStorage.removeItem(KEY)}catch(_){}pinForm(d.error||'PIN stimmt nicht.');return}
+    if(keep){try{localStorage.setItem(KEY,pin)}catch(_){}}LISTE=d.liste;zeigen()}).catch(()=>pinForm('Keine Verbindung.'))}
+function nr(n){const d=String(n).replace(/[^\d+]/g,'');return d.startsWith('00')?'+'+d.slice(2):d.startsWith('0')?'+41'+d.slice(1):d}
+function zeigen(){$('q').hidden=false;$('out').hidden=false;const q=norm($('q').value).split(/\s+/).filter(Boolean);
+  const ls=LISTE.filter(x=>q.every(w=>norm(x.name).includes(w)));
+  const gr=[...new Set(ls.map(x=>x.gruppe))];
+  $('main').innerHTML=ls.length?gr.map(g=>`<h2>${esc(g)}</h2>`+ls.filter(x=>x.gruppe===g).map(x=>`<div class="p"><b>${esc(x.name)}</b><div class="acts">${x.nummern.map(n=>`<a class="tel" href="tel:${esc(nr(n))}">📞 ${esc(n)}</a>`).join('')}${x.mail?`<a href="mailto:${esc(x.mail)}">✉️ E-Mail</a>`:''}</div></div>`).join('')).join(''):'<p class="msg">Keine Treffer.</p>'}
+$('q').addEventListener('input',()=>LISTE&&zeigen());
+$('out').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){}LISTE=null;pinForm()};
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(_){}
+saved?laden(saved,true):pinForm();
+</script>
+</body>
+</html>
