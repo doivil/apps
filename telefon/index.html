@@ -35,11 +35,12 @@ h2{font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5
 .p a{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--f);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff8d6}
 .p a.tel{background:var(--y)}
 .msg{font:14px var(--f);color:#5a4b00;margin:12px 4px}
+.back{display:inline-flex;align-items:center;gap:8px;background:#1b1b1b;color:#f2c200;border:0;border-radius:999px;padding:9px 16px 9px 10px;font:700 15px "IBM Plex Sans",system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3);margin-bottom:10px}.back b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:15px;line-height:1}.back:hover{background:#000}
 </style>
 <script src="../theme.js"></script>
 </head>
 <body>
-<header><div class="in"><div class="top"><a class="back" href="../">‹ Start</a><button class="out" id="out" hidden>Abmelden</button></div><h1>Telefonliste</h1><input class="q" id="q" type="search" placeholder="Name suchen …" autocomplete="off" hidden></div></header>
+<header><div class="in"><div class="top"><a class="back" href="../"><b>⌂</b>Alle Apps</a><button class="out" id="out" hidden>Abmelden</button></div><h1>Telefonliste</h1><input class="q" id="q" type="search" placeholder="Name suchen …" autocomplete="off" hidden></div></header>
 <main id="main"></main>
 <script>
 const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
