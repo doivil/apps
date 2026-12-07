@@ -20,6 +20,7 @@ body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;ri
 header{background:var(--y);padding:calc(34px + env(safe-area-inset-top,0px)) 20px 18px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
 .in{max-width:1100px;margin:0 auto}
 h1{margin:0;font:700 34px/1 var(--fh);letter-spacing:.01em}
+h1.logo{line-height:0}h1.logo img{display:block;width:min(100%,400px);height:auto;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .sub{font:600 13px var(--f);color:#3b3b3b;margin-top:6px}
 .pikett{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:16px 0 6px 6px;background:#d0021b;color:#fff;padding:9px 16px;border-radius:6px;box-shadow:0 0 0 3px #fff,0 0 0 6px #d0021b;font-size:15px;animation:pk 2s ease-in-out infinite}
 @keyframes pk{50%{box-shadow:0 0 0 3px #fff,0 0 0 9px rgba(208,2,27,.35)}}
@@ -54,7 +55,7 @@ h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase
 </head>
 <body>
 <header><div class="in">
-  <h1>H. Reich AG</h1>
+  <h1 class="logo"><img src="logo.jpg?v=2" alt="H. Reich AG" width="900" height="147"></h1>
   <div class="sub" id="sub"></div>
   <div class="pikett" id="pikett" hidden></div>
   <div class="geb" id="geb" hidden></div>
