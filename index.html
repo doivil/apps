@@ -33,6 +33,7 @@ h1.logo{line-height:0}h1.logo img{display:block;width:min(100%,400px);height:aut
 main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 .bar{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 10px}
 h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5a4b00}
+.barbtn{display:flex;gap:8px}.glocke{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
 .edit{font:600 13px var(--f);background:transparent;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
 .edit.on{background:var(--ink);color:var(--y)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
@@ -62,7 +63,7 @@ h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase
   <div class="geb" id="geb" hidden></div>
 </div></header>
 <main>
-  <div class="bar"><h2>Meine Apps</h2><button class="edit" id="edit" type="button">Anpassen</button></div>
+  <div class="bar"><h2>Meine Apps</h2><span class="barbtn"><a class="edit glocke" href="push/" title="Mitteilungen / Einstellungen">🔔 Mitteilungen</a><button class="edit" id="edit" type="button">Anpassen</button></span></div>
   <div class="tiles" id="tiles"></div>
   <p class="hint" id="hint" hidden>Mit 👁 ein- oder ausblenden, mit ◀ ▶ verschieben. Gilt nur auf diesem Gerät.</p>
 </main>
