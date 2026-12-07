@@ -134,3 +134,67 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Basler Fasnacht 2027: Mo 15.2. 03.00–24.00 Morgestraich (Laternen), danach bis Do 18.2. 04.00 Trommeln, Piccolos, Räppli.
+   Vorschau: ?fest=morgestraich bzw. ?fest=fasnacht */
+(function(){
+  var MS = new Date(2027, 1, 15, 3, 0, 0), TAG2 = new Date(2027, 1, 16, 0, 0, 0), ENDE = new Date(2027, 1, 18, 4, 0, 0), now = new Date();
+  var FEST = (location.search.match(/[?&]fest=(\w+)/) || [])[1], art;
+  if (FEST === 'morgestraich' || FEST === 'fasnacht') art = FEST;
+  else if (FEST || /[?&]normal\b/.test(location.search)) return;
+  else if (now >= MS && now < TAG2) art = 'morgestraich';
+  else if (now >= TAG2 && now < ENDE) art = 'fasnacht';
+  else return;
+
+  var css =
+  ':root{--head-bg:#0b0b14!important;--head-fg:#fff!important;--head-muted:#d6d6e6!important}' +
+  'header{position:relative;background:#0b0b14!important;box-shadow:0 0 0 100vmax #0b0b14!important;color:#fff;padding-top:calc(110px + env(safe-area-inset-top,0px))!important}' +
+  'header .sub,header h1:not(.logo){color:#fff!important}' +
+  '.fhang{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;height:100px;pointer-events:none;z-index:59}' +
+  '.fhang .h{position:absolute;top:0;transform-origin:50% 0;animation:fsw 3.6s ease-in-out infinite alternate}' +
+  '.fhang .h::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:var(--l);background:#888;opacity:.8}' +
+  '.fhang .h>svg{position:absolute;top:var(--l);left:50%;transform:translateX(-50%);overflow:visible}' +
+  '@keyframes fsw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}' +
+  '.fhang.lat .h>svg{filter:drop-shadow(0 0 10px rgba(255,214,110,.9));animation:fflk 1.7s ease-in-out infinite}' +
+  '@keyframes fflk{0%,100%{opacity:1}40%{opacity:.82}55%{opacity:.95}70%{opacity:.78}}' +
+  '.fhang.tr .h.dr>svg{animation:fbeat .5s ease-in-out infinite alternate}' +
+  '@keyframes fbeat{to{transform:translateX(-50%) translateY(3px) scale(1.04)}}' +
+  '.fag{display:block;width:100%;text-align:center;margin-top:14px;line-height:1}' +
+  '.fag span{display:inline-block;font:700 40px/1.05 "Barlow Condensed","IBM Plex Sans",sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;color:#fff6c8;text-shadow:0 0 14px rgba(255,214,110,.8)}' +
+  '.fraeppli{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}' +
+  '.fraeppli i{position:absolute;top:-10px;border-radius:50%;box-shadow:0 0 0 .5px rgba(0,0,0,.15);animation:ffall linear infinite}' +
+  '@keyframes ffall{0%{transform:translate(0,0)}33%{transform:translate(8px,36vh)}66%{transform:translate(-8px,72vh)}100%{transform:translate(0,110vh)}}' +
+  '@media (prefers-reduced-motion:reduce){.fhang *,.fraeppli i{animation:none!important}.fraeppli{display:none}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function laterne(s, c){ return '<svg width="'+s+'" height="'+(s*1.3)+'" viewBox="0 0 40 52"><rect x="16" y="0" width="8" height="5" fill="#333"/><path d="M6 6h28l-3 40H9z" fill="'+c+'" stroke="#1b1b1b" stroke-width="2"/><path d="M12 14h16M11 24h18M10 34h20" stroke="#1b1b1b" stroke-opacity=".35" stroke-width="1.5"/><circle cx="20" cy="26" r="7" fill="#fff6c8" opacity=".85"/><rect x="8" y="46" width="24" height="5" fill="#333"/></svg>'; }
+  function trommel(s){ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 60 60"><ellipse cx="30" cy="16" rx="24" ry="8" fill="#f5f0e1" stroke="#1b1b1b" stroke-width="2.5"/><path d="M6 16v26c0 4 11 8 24 8s24-4 24-8V16" fill="#d0021b" stroke="#1b1b1b" stroke-width="2.5"/><path d="M6 22l12 24M18 22l12 26M30 22l12 26M42 22l12 22M18 22L6 40M30 22L14 48M42 22L26 50M54 22L40 50" stroke="#fff" stroke-width="2"/><path d="M8 4l20 10M52 4L32 14" stroke="#c89b5c" stroke-width="4" stroke-linecap="round"/></svg>'; }
+  function piccolo(s){ return '<svg width="'+(s*.35)+'" height="'+(s*1.4)+'" viewBox="0 0 14 56"><rect x="4" y="0" width="6" height="56" rx="3" fill="#1b1b1b"/><rect x="4" y="0" width="6" height="6" rx="2" fill="#c0c0c0"/><rect x="4" y="50" width="6" height="6" rx="2" fill="#c0c0c0"/><g fill="#c0c0c0"><circle cx="7" cy="14" r="1.6"/><circle cx="7" cy="22" r="1.6"/><circle cx="7" cy="28" r="1.6"/><circle cx="7" cy="34" r="1.6"/><circle cx="7" cy="40" r="1.6"/><circle cx="7" cy="46" r="1.6"/></g></svg>'; }
+
+  function init(){
+    var W = document.documentElement.clientWidth, n = Math.max(5, Math.round(W/80)), s = '', klein = W < 500;
+    var LC = ['#ffd84d','#ff8a3c','#7fd3ff','#ff6b9a','#9cff8a'];
+    for (var i = 0; i < n; i++){
+      var l = [12,30,20,36,16][i%5], it, cls = '';
+      if (art === 'morgestraich') it = laterne(klein ? 30 : 38, LC[i%5]);
+      else if (i % 2 === 0){ it = trommel(klein ? 36 : 44); cls = ' dr'; } else it = piccolo(klein ? 36 : 44);
+      s += '<div class="h'+cls+'" style="left:'+((i+.5)*W/n)+'px;--l:'+l+'px;animation-delay:-'+(i*0.7%3.6).toFixed(1)+'s">'+it+'</div>';
+    }
+    var d = document.createElement('div'); d.className = 'fhang ' + (art === 'morgestraich' ? 'lat' : 'tr'); d.innerHTML = s; document.body.appendChild(d);
+    if (art === 'fasnacht'){
+      var RC = ['#d0021b','#1e6fd9','#0a8a3e','#ff8a00','#ff4f8b','#f2c200','#7b2cbf','#ffffff'], r = '';
+      for (var q = 0; q < 110; q++){ var sz = 4 + Math.random()*4, du = 6 + Math.random()*8;
+        r += '<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;background:'+RC[Math.random()*8|0]+';animation-duration:'+du.toFixed(1)+'s;animation-delay:-'+(Math.random()*du).toFixed(1)+'s"></i>'; }
+      var rp = document.createElement('div'); rp.className = 'fraeppli'; rp.innerHTML = r; document.body.appendChild(rp);
+    }
+    var hin = document.querySelector('header .in');
+    if (hin && document.querySelector('.tiles')){
+      var g = document.createElement('div'); g.className = 'fag';
+      g.innerHTML = '<span>' + (art === 'morgestraich' ? 'Morgestraich – vorwärts, marsch!' : 'Drey scheenschti Dääg!') + '</span>';
+      hin.appendChild(g); var sp = g.firstChild;
+      var fit = function(){ sp.style.fontSize = '40px'; var w = g.clientWidth, x = sp.offsetWidth; if (w && x) sp.style.fontSize = Math.min(80, 40 * w / x * 0.97).toFixed(1) + 'px'; };
+      fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
