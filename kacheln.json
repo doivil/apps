@@ -33,6 +33,14 @@
    "icon": "⏰",
    "href": "arbeitszeit/",
    "farbe": "#e07b00"
+  },
+  {
+   "id": "notfall",
+   "titel": "Notfall",
+   "text": "Notrufnummern & Verhalten",
+   "icon": "🚑",
+   "href": "notfall/",
+   "farbe": "#0a8a3e"
   }
  ]
 }
