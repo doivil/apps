@@ -139,6 +139,7 @@ html.bfS-C #grid .abs .wkv.bfv{background:rgba(255,255,255,.88);box-shadow:inset
 .abshd{margin:14px 0 2px 6px;display:inline-flex;align-items:center;gap:8px;background:#1b1b1b;color:#f2c200;border:0;border-radius:999px;padding:11px 18px 11px 12px;font:700 15px var(--f-body);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
 .abshd b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:19px;line-height:1}
 .abshd:hover{background:#000}
+.appshd{text-decoration:none}.appshd b{font-size:15px}
 #vMeld{font-weight:700}
 .dov{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.25)}
 .dov[hidden]{display:none}
@@ -303,7 +304,7 @@ tr:last-child td{border-bottom:none}
     <div>
       <h1>Tagesprogramm</h1>
       <div class="status" id="status"><i class="dot"></i><span id="statusText">Lade Tagesprogramm …</span></div>
-      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div><button type="button" class="abshd" id="absHd" hidden><b>+</b>Absenz / Ferien melden</button><div class="shead" id="shead" hidden><input id="q2" type="search" placeholder="Projekt, Auftrag oder Stichwort suchen …" autocomplete="off"><div class="sdrop" id="sdrop" hidden></div></div>
+      <div class="pikett" id="pikett" hidden></div><div class="gebhd" id="gebhd" hidden></div><a class="abshd appshd" href="../"><b>⌂</b>Alle Apps</a><button type="button" class="abshd" id="absHd" hidden><b>+</b>Absenz / Ferien melden</button><div class="shead" id="shead" hidden><input id="q2" type="search" placeholder="Projekt, Auftrag oder Stichwort suchen …" autocomplete="off"><div class="sdrop" id="sdrop" hidden></div></div>
     </div>
     <div class="legend">
       <span><i class="sw bar"></i>Einsatz (Tg = Arbeitstage)</span>
@@ -318,7 +319,6 @@ tr:last-child td{border-bottom:none}
       <span><i class="sw off"></i>Wochenende</span>
     </div>
     <div class="controls">
-      <a href="../" class="homebtn">⌂ Alle Apps</a>
       <button id="btnLive" type="button" hidden>Neu laden</button>
       <button id="btnToday" type="button">Zu heute</button>
     </div>
@@ -1004,7 +1004,7 @@ const BF_STIL='A';  // Ferien in den Betriebsferien: Balken läuft durch, dort h
 document.documentElement.classList.add('bfS-'+BF_STIL);
 
 /* ---------- Absenzmeldung (Formular der Absenzen-App) ---------- */
-const MELD_EIN='C';   // A Knopf bei Zeitplan/Liste, B runder Knopf unten rechts, C Knopf im Kopf
+const MELD_EIN='';     // A Knopf bei Zeitplan/Liste, B runder Knopf unten rechts, C Knopf im Kopf
 let MELD=[];
 function setMeld(list){MELD=Array.isArray(list)?list:[]}
 function meldTok(name,team){const toks=String(team).replace(/[()]/g,'').split(/\s*[,/]\s*/).map(t=>t.trim()).filter(Boolean);
