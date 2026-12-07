@@ -1,7 +1,7 @@
 /* Zeitlich begrenzter Festtags-Look: Christbaumkugeln am Warnband + Schnee (Variante A).
    Endet automatisch. Abschalten für eine Ansicht: ?normal an die Adresse hängen. */
 (function(){
-  var BIS = new Date(2027, 0, 7, 0, 0, 0);            // bis und mit Mi 6.1.2027
+  var BIS = new Date(2026, 11, 27, 0, 0, 0);          // endet am So 27.12.2026 (letzter Tag 26.12.)
   if (new Date() >= BIS || /[?&]normal\b/.test(location.search)) return;
 
   function svg(s){ return 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")'; }
