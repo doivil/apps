@@ -33,7 +33,12 @@ h1.logo{line-height:0}h1.logo img{display:block;width:min(100%,400px);height:aut
 main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 .bar{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 10px}
 h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5a4b00}
-.barbtn{display:flex;gap:8px}.glocke{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.barbtn{display:flex;gap:8px;position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink),0 12px 30px rgba(0,0,0,.2);padding:6px;min-width:250px;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu a,.menu button{display:flex;align-items:center;gap:12px;text-align:left;font:700 16px var(--f);color:var(--ink);text-decoration:none;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:20px}
+.menu a:hover,.menu button:hover{background:#fff3c4}
+.menu span{font:700 15px var(--f)}.menu small{display:block;font:500 12px var(--f);color:#666}.glocke{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
 .edit{font:600 13px var(--f);background:transparent;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
 .edit.on{background:var(--ink);color:var(--y)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
@@ -63,7 +68,8 @@ h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase
   <div class="geb" id="geb" hidden></div>
 </div></header>
 <main>
-  <div class="bar"><h2>Meine Apps</h2><span class="barbtn"><a class="edit glocke" href="push/" title="Mitteilungen / Einstellungen">🔔 Mitteilungen</a><button class="edit" id="edit" type="button">Anpassen</button></span></div>
+  <div class="bar"><h2>Meine Apps</h2><span class="barbtn"><button class="edit set" id="set" type="button" aria-haspopup="true" aria-expanded="false">⚙️ Einstellungen</button><button class="edit" id="edit" type="button" hidden>Fertig</button>
+  <span class="menu" id="menu" hidden><a href="push/">🔔 <span>Mitteilungen<small>Push ein-/ausschalten</small></span></a><button type="button" id="anp">✏️ <span>Kacheln anpassen<small>Reihenfolge, ein-/ausblenden</small></span></button></span></span></div>
   <div class="tiles" id="tiles"></div>
   <p class="hint" id="hint" hidden>Mit 👁 ein- oder ausblenden, mit ◀ ▶ verschieben. Gilt nur auf diesem Gerät.</p>
 </main>
@@ -111,7 +117,11 @@ function render(){const box=$('tiles');box.innerHTML='';box.classList.toggle('ed
       else{const j=b.dataset.a==='l'?i-1:i+1;if(j>=0&&j<PREF.order.length){[PREF.order[i],PREF.order[j]]=[PREF.order[j],PREF.order[i]]}}
       store.set('start.kacheln',PREF);render()});
     box.appendChild(a)}}
-$('edit').onclick=()=>{EDIT=!EDIT;$('edit').classList.toggle('on',EDIT);$('edit').textContent=EDIT?'Fertig':'Anpassen';render()};
+const setEdit=v=>{EDIT=v;$('edit').hidden=!EDIT;$('edit').classList.toggle('on',EDIT);$('set').hidden=EDIT;render()};
+$('edit').onclick=()=>setEdit(false);
+$('set').onclick=e=>{e.stopPropagation();const m=$('menu');m.hidden=!m.hidden;$('set').setAttribute('aria-expanded',String(!m.hidden))};
+$('anp').onclick=()=>{$('menu').hidden=true;setEdit(true)};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').hidden=true});
 fetch('kacheln.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{KACH=j.kacheln||[];render()}).catch(()=>{});
 // ISO: Anzahl neuer/geänderter Dokumente (letzte 30 Tage)
 function isoNeu(list){const lim=addD(TODAY,-30);ISO_NEU=(list||[]).filter(x=>new Date(x.geaendert)>=lim).length;if(KACH.length)render()}
