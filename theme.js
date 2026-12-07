@@ -1,6 +1,6 @@
 /* Zeitlich begrenzter Look «Vice Sunset» (Miami-Sonnenuntergang). Endet automatisch. */
 (function(){
-  var BIS = new Date(2026, 11, 13, 0, 0, 0);          // bis und mit Sa 12.12.2026
+  var BIS = new Date(2026, 11, 7, 0, 0, 0);           // vorzeitig beendet am 7.12.2026
   if (new Date() >= BIS || /[?&]normal\b/.test(location.search)) return;
   var css = `
 html.vice{--y:#ff3fa4;--head-bg:#ff7a59;--head-fg:#1a0b2e;--head-muted:#3a1340;--bg:#ffd9ec}
