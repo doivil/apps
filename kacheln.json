@@ -35,6 +35,14 @@
    "farbe": "#e07b00"
   },
   {
+   "id": "mangel",
+   "titel": "Reparatur melden",
+   "text": "Maschine, Fahrzeug, Gerät",
+   "icon": "🔧",
+   "href": "mangel/",
+   "farbe": "#5b4a8b"
+  },
+  {
    "id": "notfall",
    "titel": "Notfall",
    "text": "Notrufnummern & Verhalten",

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reparatur melden · H. Reich AG</title>
+<meta name="theme-color" content="#f2c200">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--y:#f2c200;--ink:#1b1b1b;--bg:#ffeea0;--red:#d0021b;--c:#5b4a8b;--f:"IBM Plex Sans",system-ui,sans-serif;--fh:"Barlow Condensed","IBM Plex Sans",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);z-index:60;pointer-events:none}
+header{background:var(--y);padding:calc(34px + env(safe-area-inset-top,0px)) 18px 16px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.in{max-width:760px;margin:0 auto}
+.back{display:inline-flex;align-items:center;gap:8px;background:#1b1b1b;color:#f2c200;border:0;border-radius:999px;padding:9px 16px 9px 10px;font:700 15px var(--f);text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3);margin-bottom:10px}.back b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:15px;line-height:1}
+h1{margin:4px 0 0;font:700 32px/1 var(--fh)}
+.sub{font:600 13px var(--f);color:#3b3b3b;margin-top:6px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+.step{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:14px;margin-bottom:16px}
+.step h2{margin:0 0 10px;font:700 20px var(--fh);display:flex;align-items:center;gap:10px}
+.step h2 i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--y);font:700 16px var(--fh)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px var(--f);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--y)}
+.q{width:100%;margin:10px 0 8px;font:500 16px var(--f);padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.list{max-height:260px;overflow:auto;border:2px solid #e5e5e5;border-radius:10px}
+.it{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer;font-size:14.5px}
+.it:last-child{border:0}.it small{color:#777;white-space:nowrap}
+.it.on{background:var(--y);font-weight:700}
+.sel{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f0ff;border:2px dashed var(--c);font-size:14px}
+.prio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prio button{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:10px 6px;font:700 15px var(--fh);cursor:pointer;line-height:1.1}
+.prio button small{display:block;font:500 11px var(--f);margin-top:3px;color:#555}
+.prio button.on.p1{background:var(--red);color:#fff}.prio button.on.p2{background:#ff8a00;color:#fff}.prio button.on.p3{background:#0f7c86;color:#fff}
+.prio button.on small{color:#fff}
+textarea,input[type=text]{width:100%;font:500 16px var(--f);padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+textarea{min-height:90px;resize:vertical;margin-top:10px}
+label.l{display:block;font:600 13px var(--f);margin:10px 0 4px}
+.foto{min-height:120px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;border:3px dashed var(--ink);border-radius:12px;padding:16px;font:700 16px var(--f);cursor:pointer;background:#fafafa}
+.foto input{display:none}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid var(--ink)}
+.send{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.send button{display:block;width:100%;max-width:760px;margin:0 auto;border:0;border-radius:14px;background:var(--c);color:#fff;font:700 20px var(--fh);padding:15px;box-shadow:0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.send button:disabled{opacity:.45}
+.done{display:none;text-align:center;padding:40px 10px}.done.on{display:block}.done .big{font-size:64px}.done h2{font:700 30px var(--fh);margin:10px 0}.done p{font-size:15px}
+.done a,.done button{display:inline-block;margin:8px 4px;border:0;border-radius:999px;padding:11px 18px;font:700 15px var(--f);text-decoration:none;cursor:pointer;background:var(--ink);color:var(--y)}
+.done button{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.err{background:#ffe3e3;border:2px solid #d0021b;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+</style>
+<script src="../theme.js"></script>
+</head>
+<body>
+<header><div class="in"><a class="back" href="../"><b>⌂</b>Alle Apps</a><h1>Reparatur melden</h1><div class="sub">Maschine, Fahrzeug oder Gerät defekt? Hier melden.</div></div></header>
+<main id="main"><div class="err" id="err" hidden></div>
+<section class="step"><h2><i>1</i>Foto vom Schaden</h2>
+  <label class="foto">📷 Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="foto" multiple></label>
+  <div class="thumbs" id="thumbs"></div>
+</section>
+<section class="step"><h2><i>2</i>Was ist defekt?</h2>
+  <label class="l" for="geraet">Maschine / Fahrzeug / Gerät</label>
+  <input type="text" id="geraet" placeholder="z. B. Bagger Kubota KX 71, Isuzu BL 205203, Rüttelplatte …">
+  <label class="l" for="txt">Was ist kaputt?</label>
+  <textarea id="txt" placeholder="Kurz beschreiben: was, seit wann, Geräusch, Warnlampe …" style="margin-top:0"></textarea>
+</section>
+<section class="step"><h2><i>3</i>Wie dringend?</h2>
+  <div class="prio" id="prio">
+    <button type="button" class="p1" data-p="Steht still">⛔ Steht still<small>nicht mehr einsetzbar</small></button>
+    <button type="button" class="p2" data-p="Mangel">⚠️ Mangel<small>läuft noch, bald reparieren</small></button>
+    <button type="button" class="p3" data-p="Info">ℹ️ Info<small>bei nächstem Service</small></button>
+  </div>
+</section>
+<section class="step"><h2><i>4</i>Wer meldet, wo steht es?</h2>
+  <label class="l" for="wer">Name</label><input type="text" id="wer" placeholder="Vorname Name" autocomplete="name">
+  <label class="l" for="wo">Standort / Baustelle</label><input type="text" id="wo" placeholder="z. B. Magazin, Hegenheimerstrasse …">
+</section>
+</main>
+<div class="done" id="done"><div class="big">✅</div><h2>Meldung gesendet</h2><p>Die Werkstatt (Jahi) ist informiert.</p><a href="../">⌂ Alle Apps</a><button type="button" onclick="location.reload()">Weitere Meldung</button></div>
+<div class="send"><button type="button" id="go" disabled>Meldung senden</button></div>
+<script>
+const $=id=>document.getElementById(id);let prio=null;
+$('prio').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;prio=b.dataset.p;[...$('prio').children].forEach(c=>c.classList.toggle('on',c===b));check()};
+['geraet','txt','wer'].forEach(i=>$(i).addEventListener('input',check));
+try{const n=localStorage.getItem('mangel.wer');if(n)$('wer').value=n}catch(e){}
+function check(){$('go').disabled=!($('geraet').value.trim()&&$('txt').value.trim()&&prio&&$('wer').value.trim())}
+const EXEC='https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec';
+const FILES=[];
+$('foto').onchange=e=>{for(const f of e.target.files){FILES.push(f);const u=URL.createObjectURL(f);$('thumbs').insertAdjacentHTML('beforeend',`<img src="${u}" alt="">`)}e.target.value=''};
+function klein(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(f)})}
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;b.textContent='Wird gesendet …';$('err').hidden=true;
+  try{try{localStorage.setItem('mangel.wer',$('wer').value.trim())}catch(e){}
+    const fotos=[];for(const f of FILES.slice(0,4)){try{fotos.push({type:'image/jpeg',data:await klein(f)})}catch(e){}}
+    const r=await fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({art:'mangel',geraet:$('geraet').value,txt:$('txt').value,prio,wer:$('wer').value,wo:$('wo').value,fotos})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'Fehler');
+    $('main').hidden=true;document.querySelector('.send').hidden=true;$('done').classList.add('on');scrollTo(0,0);
+  }catch(e){$('err').hidden=false;$('err').textContent='Senden hat nicht geklappt ('+e.message+'). Bitte nochmals versuchen oder Jahi anrufen.';b.disabled=false;b.textContent='Meldung senden';scrollTo(0,0)}};
+</script>
+</body>
+</html>

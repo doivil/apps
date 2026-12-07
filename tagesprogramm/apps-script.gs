@@ -648,3 +648,63 @@ function pushTriggerEinrichten() {
 function pushTest() {
   Logger.log(JSON.stringify(push('🔔 Test', 'Push-Mitteilungen der H. Reich AG App funktionieren!', { tag: 'alle' })));
 }
+
+/* ── Mängel- / Reparaturmeldungen (Kachel «Reparatur melden») ───────────────
+   Die App schickt per POST: {art:'mangel', geraet, txt, prio, wer, wo, fotos:[{type,data(base64)}]}.
+   → Zeile in «Mängelmeldungen Werkstatt», Fotos in den Ordner «Werkstatt/Fotos Mängelmeldungen»,
+     Push + Mail an die Werkstatt (Jahi). */
+var WERKSTATT_SHEET_ID = '1p7uG48BL6SMB0MGSNngNnsbpFaBLrE6AEjZZ3f_ewxo';
+var WERKSTATT_FOLDER_ID = '1-FA0ZdJH5X9_77KVQAGqq2sYvM96cdKP';
+var WERKSTATT_MAIL = 'ji@reich.ch';
+
+function doPost(e) {
+  try {
+    var d = JSON.parse(e.postData.contents || '{}');
+    if (d.art === 'mangel') return json(mangelMelden(d));
+    return json({ ok: false, error: 'unbekannt' });
+  } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); }
+}
+
+function mangelMelden(d) {
+  var kurz = function (s, n) { return String(s || '').trim().slice(0, n); };
+  var geraet = kurz(d.geraet, 120), txt = kurz(d.txt, 2000), wer = kurz(d.wer, 80), wo = kurz(d.wo, 120);
+  var prio = ['Steht still', 'Mangel', 'Info'].indexOf(d.prio) >= 0 ? d.prio : 'Mangel';
+  if (!geraet || !txt || !wer) return { ok: false, error: 'Angaben fehlen' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var tz = Session.getScriptTimeZone(), jetzt = new Date();
+    var stempel = Utilities.formatDate(jetzt, tz, 'yyyy-MM-dd HH-mm');
+    // Fotos ablegen
+    var links = [], blobs = [];
+    var fotos = (d.fotos || []).slice(0, 4);
+    if (fotos.length) {
+      var root = DriveApp.getFolderById(WERKSTATT_FOLDER_ID), it = root.getFoldersByName('Fotos Mängelmeldungen');
+      var ordner = it.hasNext() ? it.next() : root.createFolder('Fotos Mängelmeldungen');
+      fotos.forEach(function (f, i) {
+        var bytes = Utilities.base64Decode(String(f.data || ''));
+        if (!bytes.length || bytes.length > 8e6) return;
+        var blob = Utilities.newBlob(bytes, 'image/jpeg', stempel + ' ' + geraet.replace(/[\\/:*?"<>|]/g, '') + ' ' + (i + 1) + '.jpg');
+        var file = ordner.createFile(blob);
+        links.push(file.getUrl()); blobs.push(blob);
+      });
+    }
+    var sh = SpreadsheetApp.openById(WERKSTATT_SHEET_ID).getSheetByName('Meldungen');
+    var fotoZelle = links.length ? '=HYPERLINK("' + links[0] + '";"Foto' + (links.length > 1 ? 's (' + links.length + ')' : '') + '")' : '';
+    sh.appendRow([Utilities.formatDate(jetzt, tz, 'dd.MM.yyyy HH:mm'), 'Neu', prio, geraet, '', '', txt, fotoZelle, wer, wo, '', '']);
+    var sheetUrl = 'https://docs.google.com/spreadsheets/d/' + WERKSTATT_SHEET_ID + '/edit';
+    var icon = prio === 'Steht still' ? '⛔' : prio === 'Mangel' ? '⚠️' : 'ℹ️';
+    // Push an Jahi
+    try { push(icon + ' ' + prio + ': ' + geraet, txt.slice(0, 120) + (wo ? ' – ' + wo : ''), { namen: PUSH_WERKSTATT }, sheetUrl); } catch (e1) {}
+    // Mail an die Werkstatt
+    try {
+      var html = '<h2 style="margin:0 0 8px;color:' + (prio === 'Steht still' ? '#d0021b' : prio === 'Mangel' ? '#e07b00' : '#0f7c86') + '">' + icon + ' Reparatur gemeldet – ' + prio + '</h2>' +
+        '<p><b>Gerät:</b> ' + esc(geraet) + '<br><b>Was ist kaputt:</b> ' + esc(txt).replace(/\n/g, '<br>') + '<br><b>Standort:</b> ' + esc(wo || '–') +
+        '<br><b>Gemeldet von:</b> ' + esc(wer) + ' · ' + Utilities.formatDate(jetzt, tz, 'dd.MM.yyyy HH:mm') + '</p>' +
+        links.map(function (l, i) { return '<p><a href="' + l + '">Foto ' + (i + 1) + ' öffnen</a></p>'; }).join('') +
+        '<p><a href="' + sheetUrl + '">→ Alle Meldungen in der Werkstatt-Liste</a></p>';
+      MailApp.sendEmail({ to: WERKSTATT_MAIL, subject: icon + ' Reparatur: ' + geraet + ' (' + prio + ')', htmlBody: html, attachments: blobs, name: 'H. Reich AG App' });
+    } catch (e2) {}
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
