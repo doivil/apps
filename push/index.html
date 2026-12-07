@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mitteilungen · H. Reich AG</title>
+<meta name="theme-color" content="#f2c200">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--y:#f2c200;--ink:#1b1b1b;--bg:#ffeea0;--f:"IBM Plex Sans",system-ui,sans-serif;--fh:"Barlow Condensed","IBM Plex Sans",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);z-index:60;pointer-events:none}
+header{background:var(--y);padding:calc(34px + env(safe-area-inset-top,0px)) 18px 16px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.in{max-width:620px;margin:0 auto}
+.back{display:inline-flex;align-items:center;gap:8px;background:#1b1b1b;color:#f2c200;border-radius:999px;padding:9px 16px 9px 10px;font:700 15px var(--f);text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3);margin-bottom:10px}.back b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f2c200;color:#1b1b1b;font-size:15px}
+h1{margin:4px 0 0;font:700 32px/1 var(--fh)}
+main{max-width:620px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:14px;margin-bottom:14px}
+label.l{display:block;font:600 13px var(--f);margin:0 0 6px}
+input[type=text]{width:100%;font:500 16px var(--f);padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.th{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee;font-size:15px}.th:last-child{border:0}
+.th input{width:22px;height:22px;accent-color:#1b1b1b}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--ink);color:var(--y);font:700 20px var(--fh);padding:14px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.btn.aus{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none;font-size:16px;margin-top:10px}
+.st{font-size:14px;padding:10px 12px;border-radius:10px;background:#f3f3f3;margin-bottom:12px}
+.st.ok{background:#e3f6e3}.st.no{background:#ffe3e3}
+.hint{font-size:12.5px;color:#5a4b00;margin:10px 4px}
+</style>
+<script src="../push.js"></script>
+</head>
+<body>
+<header><div class="in"><a class="back" href="../"><b>⌂</b>Alle Apps</a><h1>🔔 Mitteilungen</h1></div></header>
+<main>
+  <div class="st" id="st">Status wird geprüft …</div>
+  <div class="card"><label class="l" for="name">Dein Name</label><input type="text" id="name" placeholder="Vorname Name" autocomplete="name"></div>
+  <div class="card"><label class="l">Was willst du bekommen?</label><div id="themen"></div></div>
+  <button class="btn" id="ein" type="button">Mitteilungen einschalten</button>
+  <button class="btn aus" id="aus" type="button" hidden>Ausschalten</button>
+  <p class="hint">iPhone: Funktioniert nur, wenn die App über «Teilen → Zum Home-Bildschirm» installiert ist und von dort geöffnet wird (ab iOS 16.4).</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('themen').innerHTML=PUSH_THEMEN.map(([k,t,d])=>`<label class="th"><input type="checkbox" value="${k}" ${d?'checked':''}>${t}</label>`).join('');
+async function zeig(){try{const s=await Push.status();
+  if(s.tags&&s.tags.name&&!$('name').value)$('name').value=s.tags.name;
+  if(s.tags)document.querySelectorAll('#themen input').forEach(i=>{if(s.tags[i.value]!==undefined)i.checked=s.tags[i.value]==='1'});
+  $('st').className='st '+(s.aktiv?'ok':'no');$('st').textContent=s.aktiv?'✅ Mitteilungen sind eingeschaltet.':(s.erlaubt?'Mitteilungen sind ausgeschaltet.':'Mitteilungen sind noch nicht erlaubt.');
+  $('ein').textContent=s.aktiv?'Einstellungen speichern':'Mitteilungen einschalten';$('aus').hidden=!s.aktiv;
+}catch(e){$('st').className='st no';$('st').textContent='Mitteilungen werden von diesem Browser nicht unterstützt.'}}
+$('ein').onclick=async()=>{const n=$('name').value.trim();if(!n){$('name').focus();return}
+  const th=[...document.querySelectorAll('#themen input:checked')].map(i=>i.value);
+  $('ein').disabled=true;try{const ok=await Push.einschalten(n,th);if(!ok)alert('Mitteilungen wurden nicht erlaubt. In den Einstellungen des Handys für diese App erlauben.')}finally{$('ein').disabled=false;setTimeout(zeig,800)}};
+$('aus').onclick=async()=>{await Push.ausschalten();setTimeout(zeig,500)};
+zeig();
+</script>
+</body>
+</html>

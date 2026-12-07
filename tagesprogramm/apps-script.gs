@@ -583,3 +583,25 @@ function telefonliste(pin) {
   // Nur die Geschäftsnummer (erste Spalte «Mobile-Geschäft») verlassen das Script; private Nummern nie
   return { ok: true, liste: liste.map(function (x) { return { name: x.name, nummern: x.nummern.slice(0, 1), mail: x.mail, gruppe: x.gruppe }; }) };
 }
+
+/* ── Push-Mitteilungen über OneSignal ───────────────────────────────────────
+   Der geheime REST-API-Schlüssel steht NICHT im Code, sondern in
+   Projekteinstellungen → Script-Eigenschaften unter ONESIGNAL_KEY.
+   ziel: {tag:'werkstatt'} → alle mit diesem Thema · {namen:['jahi.ibishi']} → einzelne Personen */
+var ONESIGNAL_APP_ID = '78c1b385-afae-48b2-8858-23640672f9dc';
+function push(titel, text, ziel, url) {
+  var key = PropertiesService.getScriptProperties().getProperty('ONESIGNAL_KEY');
+  if (!key) return { ok: false, fehler: 'ONESIGNAL_KEY fehlt in den Script-Eigenschaften' };
+  var body = { app_id: ONESIGNAL_APP_ID, target_channel: 'push',
+    headings: { de: titel, en: titel }, contents: { de: text, en: text },
+    url: url || 'https://doivil.github.io/apps/' };
+  if (ziel && ziel.namen) body.include_aliases = { external_id: ziel.namen };
+  else body.filters = [{ field: 'tag', key: (ziel && ziel.tag) || 'alle', relation: '=', value: '1' }];
+  var r = UrlFetchApp.fetch('https://api.onesignal.com/notifications?c=push', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Key ' + key }, payload: JSON.stringify(body) });
+  return { ok: r.getResponseCode() < 300, code: r.getResponseCode(), antwort: r.getContentText() };
+}
+function pushTest() {
+  Logger.log(JSON.stringify(push('🔔 Test', 'Push-Mitteilungen der H. Reich AG App funktionieren!', { tag: 'alle' })));
+}
