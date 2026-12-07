@@ -15,7 +15,7 @@
    "titel": "Absenz / Ferien melden",
    "text": "Kurzabsenz oder Ferien",
    "icon": "✋",
-   "href": "tagesprogramm/?melden=1",
+   "href": "absenzen/",
    "farbe": "#d0021b"
   },
   {
