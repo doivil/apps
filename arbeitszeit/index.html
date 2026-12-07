@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arbeitszeiten · H. Reich AG</title>
+<meta name="theme-color" content="#f2c200">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--y:#f2c200;--ink:#1b1b1b;--bg:#ffeea0;--red:#d0021b;--f:"IBM Plex Sans",system-ui,sans-serif;--fh:"Barlow Condensed","IBM Plex Sans",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body::after{content:"";position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:18px;background:repeating-linear-gradient(-45deg,#f2c200 0 18px,#1b1b1b 18px 36px);z-index:60;pointer-events:none}
+header{background:var(--y);padding:calc(34px + env(safe-area-inset-top,0px)) 18px 16px;box-shadow:0 0 0 100vmax var(--y);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.in{max-width:1000px;margin:0 auto}
+.back{display:inline-block;font:600 14px var(--f);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;background:#fff;text-decoration:none;color:var(--ink)}
+h1{margin:10px 0 0;font:700 32px/1 var(--fh)}
+.sub{font:600 13px var(--f);color:#3b3b3b;margin-top:6px}
+main{max-width:1000px;margin:0 auto;padding:16px 14px 60px}
+h2{font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5a4b00;margin:22px 4px 8px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:14px}
+.pill{display:inline-block;font:700 11px var(--f);letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--ink);color:var(--y)}
+.big{font:700 34px/1 var(--fh)}
+.muted{color:#666;font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .card{padding:12px}.two .card.on{background:var(--ink);color:#fff}.two .card.on .muted{color:#ccc}.two .card.on .pill{background:var(--y);color:var(--ink)}
+.t{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.25)}.t:last-child{border:0}.t b{font:700 16px var(--fh);white-space:nowrap}
+.sp{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}.sp:last-child{border:0}
+.sp .d{font:700 15px var(--fh);min-width:84px}.sp .x{flex:1}.sp .x small{display:block;color:#666;font-size:12px}
+.tag{min-width:34px;text-align:center;font:700 11px var(--f);padding:3px 6px;border-radius:5px;color:#fff}
+.tF{background:var(--red)}.tK{background:#6b7280}.tVA{background:#e07b00}.tU{background:#1e6fd9}
+.sp.past{opacity:.4}
+.mehr{display:block;width:100%;margin-top:8px;font:600 13px var(--f);background:transparent;border:2px solid var(--ink);border-radius:999px;padding:6px;cursor:pointer}
+.tot{display:flex;justify-content:space-around;text-align:center;margin-top:12px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.mon{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px}
+.mon h3{margin:0 0 4px;font:700 15px/1.1 var(--fh);display:flex;justify-content:space-between;align-items:baseline;gap:4px}.mon h3 small{font:600 11px var(--f);color:#666;white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal i{font:600 10px/19px var(--f);text-align:center;font-style:normal;border-radius:3px;cursor:pointer}
+.cal i.h{color:#999;cursor:default}
+.c8{background:#ffe680}.c9{background:#ffb84d}.cF{background:var(--red);color:#fff}.cK{background:#9ca3af;color:#fff}.cVA{background:repeating-linear-gradient(-45deg,#ffe680 0 3px,#e07b00 3px 5px)}.cWE{color:#bbb}.cT{outline:2px solid var(--ink);outline-offset:-1px}
+.cU{box-shadow:inset 0 -3px 0 #1e6fd9}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:10px 4px}.leg span{display:inline-flex;gap:5px;align-items:center}.leg i{width:14px;height:12px;border-radius:3px;display:inline-block}
+.info{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:14px;padding:12px 44px 12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:70;font-size:14px}
+.info[hidden]{display:none}.info b{font:700 18px var(--fh);color:var(--y);display:block}
+.info button{position:absolute;right:8px;top:8px;background:#333;color:#fff;border:0;border-radius:999px;width:28px;height:28px;font-size:16px;cursor:pointer}
+.note{font-size:12.5px;color:#5a4b00;margin:14px 4px 0;line-height:1.45}
+@media (min-width:760px){.two{max-width:640px}}
+</style>
+<script src="../theme.js"></script>
+</head>
+<body>
+<header><div class="in"><a class="back" href="../">‹ Start</a><h1>Arbeitszeiten</h1><div class="sub" id="sub"></div></div></header>
+<main>
+  <div class="two" id="saison"></div>
+  <h2>Feiertage, Kompensation &amp; verkürzte Tage</h2>
+  <div class="card"><div id="spez"></div><button class="mehr" id="mehr" type="button">Alle anzeigen</button></div>
+  <div class="card tot"><div><div class="big">253</div><div class="muted">Arbeitstage 2027</div></div><div><div class="big">2112</div><div class="muted">Stunden 2027</div></div></div>
+  <h2>Jahreskalender</h2>
+  <div class="mgrid" id="kal"></div>
+  <div class="leg"><span><i class="c8"></i>8 h</span><span><i class="c9"></i>9 h</span><span><i class="cVA"></i>verkürzt</span><span><i class="cF"></i>Feiertag</span><span><i class="cK"></i>Kompensation (frei)</span></div>
+  <p class="note">Netto-Arbeitszeiten auf der Baustelle; 15 Min. Fahrzeit am Morgen und am Abend sind berücksichtigt. Verkürzte Tage gelten ab Arbeitsbeginn am Morgen. Arbeitszeiten strikt einhalten – Abweichungen und Überzeit nur nach Rücksprache mit der Geschäftsleitung, auf dem Tagesrapport festhalten. Quelle: Arbeitszeitkalender 2027 (genehmigt Regio-PBK).</p>
+</main>
+<div class="info" id="info" hidden><button type="button" id="ix" aria-label="Schliessen">×</button><div id="it"></div></div>
+<script>
+const AZ={
+ saison:{
+  winter:{name:'Winterzeit',monate:'Jan–Apr · Okt–Dez',abfahrt:'07.15',beginn:'07.30',znueni:'09.00–09.20',mittag:'12.00–13.00',ende:'16.50',ankunft:'17.05',std:8},
+  sommer:{name:'Sommerzeit',monate:'Mai–Sep',abfahrt:'06.45',beginn:'07.00',znueni:'09.00–09.20',mittag:'12.00–13.00',ende:'17.20',ankunft:'17.35',std:9}},
+ sommer:m=>m>=5&&m<=9,
+ // Sondertage: F=Feiertag bezahlt, K=Kompensation (frei), VA=verkürzt (Stunden)
+ spezial:{
+  '2026-12-18':{t:'VA',h:4},'2026-12-21':{t:'K'},'2026-12-22':{t:'K'},'2026-12-23':{t:'K'},'2026-12-24':{t:'K'},'2026-12-25':{t:'F',n:'Weihnachtstag'},'2026-12-26':{t:'F',n:'Stefanstag'},
+  '2026-12-28':{t:'K'},'2026-12-29':{t:'K'},'2026-12-30':{t:'K'},'2026-12-31':{t:'K'},
+  '2027-01-01':{t:'F',n:'Neujahr'},'2027-02-15':{t:'VA',h:4,n:'Fasnacht'},'2027-02-17':{t:'VA',h:4,n:'Fasnacht'},
+  '2027-03-25':{t:'VA',h:4},'2027-03-26':{t:'F',n:'Karfreitag'},'2027-03-29':{t:'F',n:'Ostermontag'},
+  '2027-05-01':{t:'F',n:'Tag der Arbeit'},'2027-05-05':{t:'VA',h:4},'2027-05-06':{t:'F',n:'Auffahrt'},'2027-05-07':{t:'K'},'2027-05-17':{t:'F',n:'Pfingstmontag'},
+  '2027-08-01':{t:'F',n:'Nationalfeiertag'},'2027-12-22':{t:'VA',h:5},'2027-12-23':{t:'K'},'2027-12-24':{t:'K'},'2027-12-25':{t:'F',n:'Weihnachtstag'},'2027-12-26':{t:'F',n:'Stefanstag'},
+  '2027-12-27':{t:'K'},'2027-12-28':{t:'K'},'2027-12-29':{t:'K'},'2027-12-30':{t:'K'},'2027-12-31':{t:'K'}},
+ umstellung:{'2027-03-28':'Beginn Sommerzeit (Uhr +1 h)','2027-10-31':'Beginn Winterzeit (Uhr −1 h)'},
+ total2027:{tage:253,std:2112}
+};
+const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>WT[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.';
+const HEUTE=new Date();HEUTE.setHours(0,0,0,0);
+const sais=d=>AZ.saison[AZ.sommer(d.getMonth()+1)?'sommer':'winter'];
+const min=s=>{const[h,m]=s.split('.').map(Number);return h*60+m},hm=x=>String(Math.floor(x/60)).padStart(2,'0')+'.'+String(x%60).padStart(2,'0');
+// Verkürzt: ab Arbeitsbeginn, Znüni (20 Min.) eingerechnet
+function kurz(d,h){const S=sais(d),b=min(S.beginn),e=b+h*60+20;return {b:S.beginn,e:hm(e),ab:S.abfahrt,an:hm(e+15)}}
+function tag(d){const s=AZ.spezial[iso(d)],we=d.getDay()===0||d.getDay()===6,S=sais(d);
+  if(s)return {...s,std:s.t==='F'?(we?0:S.std):s.t==='K'?0:s.h,we};
+  return we?{t:'WE',std:0,we}:{t:String(S.std),std:S.std};}
+function txt(d,s){if(s.t==='U')return s.n;if(s.t==='K')return 'Kompensation – frei';if(s.t==='F')return s.n||'Feiertag';
+  const k=kurz(d,s.h);return (s.n?s.n+' · ':'')+'Verkürzt '+s.h+' h<small>Baustelle '+k.b+' – '+k.e+' · Magazin '+k.ab+' / '+k.an+'</small>';}
+document.getElementById('sub').textContent='Hans Reich AG · '+fmt(HEUTE)+' · '+sais(HEUTE).name;
+// Winter / Sommer
+const so=AZ.sommer(HEUTE.getMonth()+1);
+const karte=(k,on)=>{const s=AZ.saison[k];return `<div class="card ${on?'on':''}"><span class="pill">${on?'Jetzt · ':''}${s.name}</span><div class="muted" style="margin:6px 0 4px">${s.monate}</div><div class="big">${s.std} h</div>
+ <div class="t"><span>Abfahrt Magazin</span><b>${s.abfahrt}</b></div><div class="t"><span>Beginn Baustelle</span><b>${s.beginn}</b></div><div class="t"><span>Znüni</span><b>${s.znueni}</b></div><div class="t"><span>Mittag</span><b>${s.mittag}</b></div><div class="t"><span>Ende Baustelle</span><b>${s.ende}</b></div><div class="t"><span>Ankunft Magazin</span><b>${s.ankunft}</b></div></div>`};
+document.getElementById('saison').innerHTML=karte('winter',!so)+karte('sommer',so);
+// Sondertage
+const alle=[];for(let d=new Date(2026,11,1);d.getFullYear()<2028;d.setDate(d.getDate()+1)){const k=iso(d);if(AZ.spezial[k])alle.push([new Date(d),AZ.spezial[k]]);else if(AZ.umstellung[k])alle.push([new Date(d),{t:'U',n:AZ.umstellung[k]}]);}
+let voll=false;const sp=document.getElementById('spez'),mb=document.getElementById('mehr');
+function spRender(){const l=voll?alle:alle.filter(([d])=>d>=HEUTE).slice(0,8);
+  sp.innerHTML=l.map(([d,s])=>`<div class="sp ${d<HEUTE?'past':''}"><span class="d">${fmt(d)}${d.getFullYear()!==HEUTE.getFullYear()?d.getFullYear():''}</span><span class="tag t${s.t}">${s.t==='U'?'⏰':s.t}</span><span class="x">${txt(d,s)}</span></div>`).join('');
+  mb.textContent=voll?'Nur nächste anzeigen':'Alle anzeigen ('+alle.length+')';}
+mb.onclick=()=>{voll=!voll;spRender()};spRender();
+// Kalender
+let h='';const monate=[[2026,11],...Array.from({length:12},(_,i)=>[2027,i])].filter(([y,m])=>new Date(y,m+1,0)>=new Date(HEUTE.getFullYear(),HEUTE.getMonth(),1)||y===2027);
+for(const [y,mo] of monate){const f=new Date(y,mo,1);let cells='';['M','D','M','D','F','S','S'].forEach(x=>cells+=`<i class="h">${x}</i>`);for(let i=0;i<(f.getDay()+6)%7;i++)cells+='<i class="h"></i>';let tage=0,std=0;
+  for(let d=1;d<=new Date(y,mo+1,0).getDate();d++){const dd=new Date(y,mo,d),t=tag(dd);if(t.std){tage++;std+=t.std}
+    const cl=t.t==='WE'?'cWE':t.t==='F'?'cF':t.t==='K'?'cK':t.t==='VA'?'cVA':'c'+t.t;
+    cells+=`<i class="${cl}${iso(dd)===iso(HEUTE)?' cT':''}${AZ.umstellung[iso(dd)]?' cU':''}" data-d="${iso(dd)}">${d}</i>`}
+  h+=`<div class="mon"><h3>${MN[mo]} ${y}<small>${tage} T · ${std} h</small></h3><div class="cal">${cells}</div></div>`}
+document.getElementById('kal').innerHTML=h;
+const info=document.getElementById('info'),it=document.getElementById('it');
+document.getElementById('kal').addEventListener('click',e=>{const el=e.target.closest('[data-d]');if(!el)return;const[y,m,d]=el.dataset.d.split('-').map(Number),dd=new Date(y,m-1,d),t=tag(dd),S=sais(dd),u=AZ.umstellung[el.dataset.d];
+  let s;if(t.t==='WE')s=t.std?'':'Wochenende';else if(t.t==='F')s=(t.n||'Feiertag')+' – bezahlt, frei';else if(t.t==='K')s='Kompensation – frei';
+  else if(t.t==='VA'){const k=kurz(dd,t.h);s=`Verkürzt ${t.h} h${t.n?' ('+t.n+')':''}<br>Baustelle ${k.b} – ${k.e} · Magazin ${k.ab} / ${k.an}`}
+  else s=`${S.name} · ${S.std} h<br>Baustelle ${S.beginn} – ${S.ende} · Magazin ${S.abfahrt} / ${S.ankunft}`;
+  it.innerHTML=`<b>${fmt(dd)}${y}</b>${s}${u?'<br>⏰ '+u:''}`;info.hidden=false;});
+document.getElementById('ix').onclick=()=>info.hidden=true;
+</script>
+</body>
+</html>
