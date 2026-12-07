@@ -1,5 +1,5 @@
 {
- "_hinweis": "Neue Kachel: einen Eintrag ergänzen (id eindeutig, href relativ zu /apps/ oder volle Adresse). dunkel:true = schwarze Kachel.",
+ "_hinweis": "Neue Kachel: einen Eintrag ergänzen (id eindeutig, href relativ zu /apps/ oder volle Adresse). farbe = Hintergrund der Kachel. Symbol: SVG in index.html (SYM) unter gleicher id, sonst wird icon (Emoji) verwendet.",
  "kacheln": [
   {
    "id": "tagesprogramm",
@@ -7,28 +7,32 @@
    "text": "Zeitplan & Liste aller Equipen",
    "icon": "📅",
    "href": "tagesprogramm/",
-   "dunkel": true
+   "dunkel": true,
+   "farbe": "#1b1b1b"
   },
   {
    "id": "melden",
    "titel": "Absenz / Ferien melden",
    "text": "Kurzabsenz oder Ferien",
    "icon": "✋",
-   "href": "tagesprogramm/?melden=1"
+   "href": "tagesprogramm/?melden=1",
+   "farbe": "#d0021b"
   },
   {
    "id": "telefon",
    "titel": "Telefonliste",
    "text": "Mitarbeitende & Büro",
    "icon": "📞",
-   "href": "telefon/"
+   "href": "telefon/",
+   "farbe": "#0f7c86"
   },
   {
    "id": "arbeitszeit",
    "titel": "Arbeitszeiten",
    "text": "Zeiten & Kalender 2027",
    "icon": "⏰",
-   "href": "arbeitszeit/"
+   "href": "arbeitszeit/",
+   "farbe": "#e07b00"
   }
  ]
 }
