@@ -17,7 +17,7 @@
   '.xflakes{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}' +
   '.xflakes i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 3px rgba(80,110,140,.6);font-style:normal;animation:xfall linear infinite}' +
   '@keyframes xfall{to{transform:translateY(110vh) rotate(200deg)}}' +
-  '.kugeln{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;height:90px;pointer-events:none;z-index:59}' +
+  '.kugeln{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;height:90px;pointer-events:none;z-index:59}' +
   '.kugeln .h{position:absolute;top:0;transform-origin:50% 0;animation:xsw 4s ease-in-out infinite alternate}' +
   '.kugeln .h::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:var(--l);background:#1b1b1b;opacity:.7}' +
   '.kugeln svg{position:absolute;top:var(--l);left:50%;transform:translateX(-50%);overflow:visible}' +
