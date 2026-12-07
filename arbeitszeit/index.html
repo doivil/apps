@@ -119,7 +119,7 @@ for(const [y,mo] of monate){const f=new Date(y,mo,1);let cells='';['M','D','M','
 document.getElementById('kal').innerHTML=h;
 const info=document.getElementById('info'),it=document.getElementById('it');
 document.getElementById('kal').addEventListener('click',e=>{const el=e.target.closest('[data-d]');if(!el)return;const[y,m,d]=el.dataset.d.split('-').map(Number),dd=new Date(y,m-1,d),t=tag(dd),S=sais(dd),u=AZ.umstellung[el.dataset.d];
-  let s;if(t.t==='WE')s=t.std?'':'Wochenende';else if(t.t==='F')s=(t.n||'Feiertag')+' – bezahlt, frei';else if(t.t==='K')s='Kompensation – frei';
+  let s;if(t.t==='WE')s=t.std?'':'Wochenende';else if(t.t==='F')s=(t.n||'Feiertag')+' – frei';else if(t.t==='K')s='Kompensation – frei';
   else if(t.t==='VA'){const k=kurz(dd,t.h);s=`Verkürzt ${t.h} h${t.n?' ('+t.n+')':''}<br>Baustelle ${k.b} – ${k.e} · Magazin ${k.ab} / ${k.an}`}
   else s=`${S.name} · ${S.std} h<br>Baustelle ${S.beginn} – ${S.ende} · Magazin ${S.abfahrt} / ${S.ankunft}`;
   it.innerHTML=`<b>${fmt(dd)}${y}</b>${s}${u?'<br>⏰ '+u:''}`;info.hidden=false;});
