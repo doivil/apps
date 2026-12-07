@@ -3,12 +3,8 @@
 (function(){
   var APP_ID = '78c1b385-afae-48b2-8858-23640672f9dc';
   window.PUSH_THEMEN = [
-    ['alle', '📣 Mitteilungen an alle', true],
-    ['pikett', '🚨 Wochenendpikett-Erinnerung', true],
-    ['absenz', '✅ Meine Absenz wurde visiert', true],
-    ['tagesprogramm', '📋 Tagesprogramm geändert', false],
-    ['werkstatt', '🔧 Werkstatt: neue Mängelmeldung', false]
-  ];
+    ['alle', '📣 Mitteilungen der Firma', true]
+  ];   // Mängel → nur Werkstatt (Jahi), neue Absenzen → nur Livio: gezielt per Name
   var s = document.createElement('script');
   s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
   document.head.appendChild(s);

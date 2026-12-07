@@ -36,7 +36,8 @@ input[type=text]{width:100%;font:500 16px var(--f);padding:10px 12px;border:2px 
 <main>
   <div class="st" id="st">Status wird geprüft …</div>
   <div class="card"><label class="l" for="name">Dein Name</label><input type="text" id="name" placeholder="Vorname Name" autocomplete="name"></div>
-  <div class="card"><label class="l">Was willst du bekommen?</label><div id="themen"></div></div>
+  <div class="card" hidden><label class="l">Was willst du bekommen?</label><div id="themen"></div></div>
+  <p class="hint" style="margin-top:0">Wichtig: Namen genau wie in der Telefonliste eingeben (Vorname Name). Mitteilungen gehen gezielt an einzelne Personen.</p>
   <button class="btn" id="ein" type="button">Mitteilungen einschalten</button>
   <button class="btn aus" id="aus" type="button" hidden>Ausschalten</button>
   <p class="hint">iPhone: Funktioniert nur, wenn die App über «Teilen → Zum Home-Bildschirm» installiert ist und von dort geöffnet wird (ab iOS 16.4).</p>

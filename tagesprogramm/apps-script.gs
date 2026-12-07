@@ -595,13 +595,56 @@ function push(titel, text, ziel, url) {
   var body = { app_id: ONESIGNAL_APP_ID, target_channel: 'push',
     headings: { de: titel, en: titel }, contents: { de: text, en: text },
     url: url || 'https://doivil.github.io/apps/' };
-  if (ziel && ziel.namen) body.include_aliases = { external_id: ziel.namen };
+  if (ziel && ziel.namen) body.include_aliases = { external_id: pushIds(ziel.namen) };
   else body.filters = [{ field: 'tag', key: (ziel && ziel.tag) || 'alle', relation: '=', value: '1' }];
   var r = UrlFetchApp.fetch('https://api.onesignal.com/notifications?c=push', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Key ' + key }, payload: JSON.stringify(body) });
   return { ok: r.getResponseCode() < 300, code: r.getResponseCode(), antwort: r.getContentText() };
 }
+/** Namen («Livio Domeniconi») → mögliche OneSignal-IDs in beiden Reihenfolgen. */
+function pushIds(namen) {
+  var out = [];
+  namen.forEach(function (n) {
+    var w = String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(String);
+    if (!w.length) return;
+    out.push(w.join('.')); out.push(w.slice().reverse().join('.'));
+  });
+  return out.filter(function (x, i) { return out.indexOf(x) === i; });
+}
+
+/* Wer bekommt welche Push-Mitteilung (bewusst beschränkt) */
+var PUSH_WERKSTATT = ['Jahi Ibishi'];        // neue Mängelmeldung
+var PUSH_ABSENZ_NEU = ['Livio Domeniconi'];  // neue Absenzmeldung eingetragen
+
+/** Prüft auf neue Absenzmeldungen und schickt eine Push-Mitteilung (ohne Grund). Läuft alle 5 Min. per Trigger. */
+function absenzPushCheck() {
+  var props = PropertiesService.getScriptProperties();
+  var sh = SpreadsheetApp.openById(MELD_SHEET_ID).getSheets()[0];
+  var n = sh.getLastRow();
+  var alt = Number(props.getProperty('ABS_PUSH_N') || 0);
+  if (!alt) { props.setProperty('ABS_PUSH_N', String(n)); return; }   // erster Lauf: nur merken
+  if (n <= alt) { if (n < alt) props.setProperty('ABS_PUSH_N', String(n)); return; }
+  var tz = Session.getScriptTimeZone();
+  var f = function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'd.M.') : String(v || '').trim(); };
+  var rows = sh.getRange(alt + 1, 1, n - alt, 7).getValues();
+  rows.forEach(function (r) {
+    var who = String(r[1] || '').trim(); if (!who) return;
+    var kurz = /kurz/i.test(String(r[2] || ''));
+    var wann = kurz ? f(r[3]) + (String(r[4] || '').trim() ? ' ' + String(r[4]).trim() : '') : f(r[5]) + (f(r[6]) && f(r[6]) !== f(r[5]) ? '–' + f(r[6]) : '');
+    push('📝 Neue Absenzmeldung', who + ' · ' + (kurz ? 'Kurzabsenz ' : 'Ferien ') + wann + ' – bitte visieren',
+         { namen: PUSH_ABSENZ_NEU }, 'https://docs.google.com/spreadsheets/d/' + MELD_SHEET_ID + '/edit');
+  });
+  props.setProperty('ABS_PUSH_N', String(n));
+}
+
+/** Einmal von Hand ausführen: richtet den 5-Minuten-Trigger für absenzPushCheck ein. */
+function pushTriggerEinrichten() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'absenzPushCheck') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('absenzPushCheck').timeBased().everyMinutes(5).create();
+  absenzPushCheck();
+}
+
 function pushTest() {
   Logger.log(JSON.stringify(push('🔔 Test', 'Push-Mitteilungen der H. Reich AG App funktionieren!', { tag: 'alle' })));
 }
