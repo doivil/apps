@@ -2,7 +2,8 @@
    Endet automatisch. Abschalten für eine Ansicht: ?normal an die Adresse hängen. */
 (function(){
   var BIS = new Date(2026, 11, 27, 0, 0, 0);          // endet am So 27.12.2026 (letzter Tag 26.12.)
-  if (new Date() >= BIS || /[?&]normal\b/.test(location.search)) return;
+  var FEST = (location.search.match(/[?&]fest=(\w+)/) || [])[1];
+  if (FEST !== 'xmas' && (FEST || new Date() >= BIS || /[?&]normal\b/.test(location.search))) return;
 
   function svg(s){ return 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")'; }
   var cap = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 12C10 2 30 0 50 4s40-4 60 0 50-6 90 6v4c-6 0-8 4-10 10-2 6-8 6-9 0s-4-8-12-8-18 2-22 8-10 6-12 0-14-6-30-4-14 12-20 12-6-10-14-10-20 2-26 6-8 8-12 2-8-10-13-10z" fill="#fff"/><path d="M0 12C10 2 30 0 50 4s40-4 60 0 50-6 90 6" fill="none" stroke="#dfe9f2" stroke-width="2"/></svg>');
@@ -58,6 +59,78 @@
     f.innerHTML = h; document.body.appendChild(f);
     kugeln();
     var t; addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(kugeln, 200); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* Neujahr: Feuerwerk + Konfetti, 31.12.2026 00.01 bis 1.1.2027 23.59. Vorschau: ?fest=neujahr */
+(function(){
+  var VON = new Date(2026, 11, 31, 0, 1, 0), BIS = new Date(2027, 0, 2, 0, 0, 0), now = new Date();   // 31.12. 00.01 bis 1.1. 23.59
+  var FEST = (location.search.match(/[?&]fest=(\w+)/) || [])[1];
+  if (FEST !== 'neujahr' && (FEST || now < VON || now >= BIS || /[?&]normal\b/.test(location.search))) return;
+  var css =
+  ':root{--head-bg:#131a40!important;--head-fg:#fff!important;--head-muted:#c9d1ff!important}' +
+  'header{position:relative;background:#131a40!important;box-shadow:0 0 0 100vmax #131a40!important;color:#fff;overflow:hidden}' +
+  'header .in,header>*:not(.fw){position:relative;z-index:1}' +
+  'header .sub,header h1:not(.logo){color:#fff!important}' +
+  '.fw{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}' +
+  '.fw .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:njtw 2.4s ease-in-out infinite}' +
+  '@keyframes njtw{50%{opacity:.15}}' +
+  '.fw .k{position:absolute;width:0;height:0}' +
+  '.fw .k .rk{position:absolute;left:-1.5px;top:0;width:3px;height:16px;border-radius:2px;background:linear-gradient(#fff,rgba(255,255,255,0));animation:njrk var(--d) linear infinite;animation-delay:var(--dl)}' +
+  '.fw .k svg{position:absolute;left:calc(var(--r) * -1);top:calc(var(--r) * -1);width:calc(var(--r) * 2);height:calc(var(--r) * 2);overflow:visible;animation:njbu var(--d) ease-out infinite;animation-delay:var(--dl);opacity:0}' +
+  '@keyframes njrk{0%{transform:translateY(var(--dy));opacity:1}24%{transform:translateY(0);opacity:1}26%,100%{opacity:0}}' +
+  '@keyframes njbu{0%,24%{transform:scale(.05);opacity:0}27%{opacity:1}70%{opacity:1}100%{transform:scale(1.1) translateY(8px);opacity:0}}' +
+  '.njgreet{display:block;width:100%;margin-top:14px;text-align:center;line-height:1}' +
+  '.njgreet span{display:inline-block;font:700 40px/1.05 "Barlow Condensed","IBM Plex Sans",sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(90deg,#f2c200 0%,#fff6c8 20%,#f2c200 40%,#ff8a00 60%,#f2c200 80%,#fff6c8 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(242,194,0,.55));animation:njglow 3s linear infinite}' +
+  '@keyframes njglow{to{background-position:-200% 0}}' +
+  '.njkonf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}' +
+  '.njkonf i{position:absolute;top:-16px;display:block;border-radius:1px;animation:njfall linear infinite}' +
+  '.njkonf i b{display:block;width:100%;height:100%;background:inherit;border-radius:inherit;animation:njflip ease-in-out infinite alternate}' +
+  '@keyframes njfall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(14px,27vh) rotate(90deg)}50%{transform:translate(-10px,54vh) rotate(180deg)}75%{transform:translate(12px,81vh) rotate(270deg)}100%{transform:translate(0,110vh) rotate(360deg)}}' +
+  '@keyframes njflip{from{transform:rotateX(0)}to{transform:rotateX(180deg)}}' +
+  '@media (prefers-reduced-motion:reduce){.njkonf{display:none}.fw *,.njgreet{animation:none!important}.fw .k svg{opacity:1;transform:none}.fw .k .rk{display:none}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var COLS = ['#f2c200','#ff4f8b','#4fd1ff','#ffffff','#7cff6b','#ff8a00','#c58bff'];
+  function burst(c){
+    var s = '<svg viewBox="-50 -50 100 100">';
+    for (var i = 0; i < 18; i++){ var a = i/18*Math.PI*2, x1 = Math.cos(a)*12, y1 = Math.sin(a)*12, x2 = Math.cos(a)*42, y2 = Math.sin(a)*42;
+      s += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="'+(Math.cos(a)*47).toFixed(1)+'" cy="'+(Math.sin(a)*47).toFixed(1)+'" r="3" fill="'+c+'"/>'; }
+    return s + '<circle r="6" fill="#fff"/></svg>';
+  }
+  function place(k, H){
+    var W = k.parentNode.clientWidth || 360, r = 22 + Math.random()*34, y = 26 + Math.random()*Math.max(30, H - 70);
+    k.style.left = (6 + Math.random()*88) + '%'; k.style.top = y + 'px';
+    k.style.setProperty('--r', r + 'px'); k.style.setProperty('--dy', (H - y + 20) + 'px');
+    k.querySelector('.b').innerHTML = burst(COLS[Math.random()*COLS.length|0]);
+  }
+  function init(){
+    var hd = document.querySelector('header'); if (!hd) return;
+    var fw = document.createElement('div'); fw.className = 'fw'; hd.insertBefore(fw, hd.firstChild);
+    var H = hd.offsetHeight, h = '';
+    for (var i = 0; i < 26; i++) h += '<i class="st" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:-'+(Math.random()*2.4).toFixed(2)+'s;opacity:'+(.4+Math.random()*.6).toFixed(2)+'"></i>';
+    fw.innerHTML = h;
+    var n = document.documentElement.clientWidth < 600 ? 5 : 9;
+    for (var j = 0; j < n; j++){
+      var k = document.createElement('div'); k.className = 'k';
+      var d = (2.6 + Math.random()*1.6).toFixed(2);
+      k.style.setProperty('--d', d + 's'); k.style.setProperty('--dl', (-Math.random()*d).toFixed(2) + 's');
+      k.innerHTML = '<span class="rk"></span><span class="b"></span>';
+      fw.appendChild(k); place(k, H);
+      (function(k){ k.addEventListener('animationiteration', function(e){ if (e.target.tagName === 'svg') place(k, hd.offsetHeight); }, true); })(k);
+    }
+    var kf = document.createElement('div'); kf.className = 'njkonf'; var kh = '';
+    var KC = ['#d0021b','#1e6fd9','#0a8a3e','#ff8a00','#ff4f8b','#f2c200','#c58bff','#4fd1ff'];
+    for (var q = 0; q < 46; q++){
+      var w = 6 + Math.random()*6, du = 7 + Math.random()*8;
+      kh += '<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+w.toFixed(1)+'px;height:'+(w*.5).toFixed(1)+'px;background:'+KC[Math.random()*KC.length|0]+';opacity:'+(.75+Math.random()*.25).toFixed(2)+';animation-duration:'+du.toFixed(1)+'s;animation-delay:-'+(Math.random()*du).toFixed(1)+'s"><b style="animation-duration:'+(.4+Math.random()*.7).toFixed(2)+'s"></b></i>';
+    }
+    kf.innerHTML = kh; document.body.appendChild(kf);
+    var hin = document.querySelector('header .in');
+    if (hin && document.querySelector('.tiles')){ var g = document.createElement('div'); g.className = 'njgreet'; g.innerHTML = '<span>E guets Neus 2027!</span>'; hin.appendChild(g);
+      var sp = g.firstChild;
+      var fit = function(){ sp.style.fontSize = '40px'; var w = g.clientWidth, x = sp.offsetWidth; if (w && x) sp.style.fontSize = Math.min(96, 40 * w / x * 0.97).toFixed(1) + 'px'; };
+      fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
