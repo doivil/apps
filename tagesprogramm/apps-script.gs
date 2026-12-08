@@ -6,7 +6,7 @@
  *    Spalten A–K, ohne Telefonnummern und E-Mail-Adressen;
  *  - spez: die Zeilen des Abschnitts «Spezielles/Weiterbildungen/Schulungen» (gleich bereinigt);
  *  - ferien: aus den Ferienlisten (Excel im Drive) die Feiertage und, nur für Personen der Equipen,
- *    Ferien (hellblau) und Schule (violett) im Zeitraum von 5 Wochen zurück bis 7 Monate voraus.
+ *    Ferien (hellblau) und Schule (violett) im Zeitraum von 5 Wochen zurück bis 13 Monate voraus.
  * Gelesen werden alle Dateien; geschrieben wird nur eines: visierte Absenzmeldungen (Visum LD) werden
  * einmalig in die Spalte «Absenzen» der passenden Equipe im Tagesprogramm eingetragen und in der
  * Antworten-Tabelle in Spalte M als «übertragen» vermerkt.
@@ -100,7 +100,7 @@ function json(obj) {
 function ferienFuer(rows) {
   const today = new Date();
   const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 35);
-  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 210);
+  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 400);
   const years = [];
   for (let y = from.getFullYear(); y <= to.getFullYear(); y++) years.push(y);
 

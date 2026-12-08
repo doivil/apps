@@ -402,11 +402,13 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const squash=s=>String(s||'').replace(/\s+/g,' ').trim();
 function isoWeek(dt){const t=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function kwMonday(kw){const y=TODAY.getFullYear();let best=null;for(const yy of [y-1,y,y+1]){const j4=new Date(yy,0,4);const m=addD(monday(j4),(kw-1)*7);if(!best||Math.abs(m-TODAY)<Math.abs(best-TODAY))best=m}return best}
-function mkDate(d,m,y){
+function mkDate(d,m,y,vor){
   if(!(d>=1&&d<=31&&m>=1&&m<=12))return null;
   if(y!=null){if(y<100)y+=2000;return new Date(y,m-1,d)}
   const y0=TODAY.getFullYear();let best=null;
   for(const yy of [y0-1,y0,y0+1]){const c=new Date(yy,m-1,d);if(!best||Math.abs(c-TODAY)<Math.abs(best-TODAY))best=c}
+  // Absenzen ohne Jahr: mehr als 2 Monate zurück → gemeint ist das nächste Jahr
+  if(vor&&(TODAY-best)/864e5>60)best=new Date(best.getFullYear()+1,m-1,d);
   return best;
 }
 function firstWorkday(dt){while(isWE(dt))dt=addD(dt,1);return dt}
@@ -552,16 +554,16 @@ function parseAbsences(text){
       let mm;
       // Bereich TT.-TT.MM. / TT.MM.-TT.MM.
       if((mm=part.match(/(\d{1,2})\.(?:(\d{1,2})\.?)?\s*(?:-|–|\bbis\b)\s*(\d{1,2})\.(\d{1,2})/i))){
-        const m2=+mm[4],m1=mm[2]?+mm[2]:m2;const a=mkDate(+mm[1],m1,null),b=mkDate(+mm[3],m2,null);
+        const m2=+mm[4],m1=mm[2]?+mm[2]:m2;const a=mkDate(+mm[1],m1,null,1),b=mkDate(+mm[3],m2,null,1);
         if(a&&b&&b>=a){const dl=x=>x.getDate()+'.'+(x.getMonth()+1)+'.';out.push({start:a,days:workdays(a,b),off:0,label:/ferien|frei/i.test(label)?label:`${label} ${dl(a)}–${dl(b)}`,bis:b});continue}
       }
       // Liste TT.+TT.MM.
       if((mm=part.match(/(\d{1,2})\.\s*\+\s*(\d{1,2})\.(\d{1,2})/))){
-        for(const dd of [+mm[1],+mm[2]]){const a=mkDate(dd,+mm[3],null);if(a)out.push(half?{start:a,days:.5,off:.5,label:label+' (NM)'}:{start:a,days:1,off:0,label})}
+        for(const dd of [+mm[1],+mm[2]]){const a=mkDate(dd,+mm[3],null,1);if(a)out.push(half?{start:a,days:.5,off:.5,label:label+' (NM)'}:{start:a,days:1,off:0,label})}
         continue;
       }
       if((mm=part.match(/(\d{1,2})\.(\d{1,2})/))){
-        const a=mkDate(+mm[1],+mm[2],null);if(!a)continue;
+        const a=mkDate(+mm[1],+mm[2],null,1);if(!a)continue;
         if(weeks){const b=addD(a,7*+weeks[2]-1);out.push({start:a,days:workdays(a,b),off:0,label,assumed:`Ende angenommen (${weeks[2]} Wochen)`});continue}
         out.push(half?{start:a,days:.5,off:.5,label:label+' (NM)'}:{start:a,days:1,off:0,label});
       }
