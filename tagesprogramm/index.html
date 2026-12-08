@@ -313,7 +313,7 @@ tr:last-child td{border-bottom:none}
       <span><i class="sw ms"></i>Termin</span>
       <span><i class="sw ms" style="background:var(--aue)"></i>Verbindlicher Termin (z. B. AUE)</span>
       <span><i class="sw abs"></i>Absenz</span>
-      <span><b style="color:#d0021b;font-size:15px;line-height:1">★</b>Wochenendpikett</span>
+
       <span class="abrleg"><span class="abr A">A</span>Ausmass <span class="abr R">R</span>Regie <span class="abr P">P</span>Pauschal</span>
       <span><i class="sw today"></i>Heute</span>
       <span><i class="sw off"></i>Wochenende</span>
@@ -965,7 +965,7 @@ function renderGebHead(){const box=document.getElementById('gebhd');if(!box)retu
     if(a==='3'){box.classList.add('a3');gebConfetti(box);setTimeout(()=>gebConfetti(box),900)}else box.classList.add('a'+a)}}
 
 /* ---------- Wochenendpikett im Zeitplan markieren ---------- */
-const PK_MARK='A';  // rote Sterne an Sa + So in der Equipe der Pikett-Personen, ohne Namen
+const PK_MARK='';   // keine Markierung im Zeitplan (nur Feld oben); 'A' = rote Sterne an Sa + So
 function pkNames(sat){const k=dkey(sat),sun=dkey(addD(sat,1));
   const src=FERIEN&&Array.isArray(FERIEN.pikett)?FERIEN.pikett:((FERIEN&&FERIEN.abs)||[]).filter(x=>x.art==='Pikett');
   return [...new Set(src.filter(x=>x.date===k||x.date===sun).map(x=>x.who))]}
