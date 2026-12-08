@@ -651,10 +651,10 @@ function pushTest() {
 
 /* ── Mängel- / Reparaturmeldungen (Kachel «Reparatur melden») ───────────────
    Die App schickt per POST: {art:'mangel', geraet, txt, prio, wer, wo, fotos:[{type,data(base64)}]}.
-   → Zeile in «Mängelmeldungen Werkstatt», Fotos in den Ordner «Werkstatt/Fotos Mängelmeldungen»,
+   → Zeile in «Reparaturmeldungen» (Werkstatt → Reparaturen), Fotos in «Reparaturen → Fotos»,
      Push + Mail an die Werkstatt (Jahi). */
-var WERKSTATT_SHEET_ID = '1p7uG48BL6SMB0MGSNngNnsbpFaBLrE6AEjZZ3f_ewxo';
-var WERKSTATT_FOLDER_ID = '1-FA0ZdJH5X9_77KVQAGqq2sYvM96cdKP';
+var WERKSTATT_SHEET_ID = '1hrTAMOjalSnTq9lJLBbFtkPE7TsGwMGxS8ziclGIu2k';   // Werkstatt → Reparaturen → «Reparaturmeldungen»
+var WERKSTATT_FOTO_ID = '1iuyu5Jt8x8IiBT8lmRqVkyIURlYo5dph';     // Werkstatt → Reparaturen → Fotos
 var WERKSTATT_MAIL = 'ji@reich.ch';
 
 function doPost(e) {
@@ -678,8 +678,7 @@ function mangelMelden(d) {
     var links = [], blobs = [];
     var fotos = (d.fotos || []).slice(0, 4);
     if (fotos.length) {
-      var root = DriveApp.getFolderById(WERKSTATT_FOLDER_ID), it = root.getFoldersByName('Fotos Mängelmeldungen');
-      var ordner = it.hasNext() ? it.next() : root.createFolder('Fotos Mängelmeldungen');
+      var ordner = DriveApp.getFolderById(WERKSTATT_FOTO_ID);
       fotos.forEach(function (f, i) {
         var bytes = Utilities.base64Decode(String(f.data || ''));
         if (!bytes.length || bytes.length > 8e6) return;
@@ -690,7 +689,7 @@ function mangelMelden(d) {
     }
     var sh = SpreadsheetApp.openById(WERKSTATT_SHEET_ID).getSheetByName('Meldungen');
     var fotoZelle = links.length ? '=HYPERLINK("' + links[0] + '";"Foto' + (links.length > 1 ? 's (' + links.length + ')' : '') + '")' : '';
-    sh.appendRow([Utilities.formatDate(jetzt, tz, 'dd.MM.yyyy HH:mm'), 'Neu', prio, geraet, '', '', txt, fotoZelle, wer, wo, '', '']);
+    sh.appendRow([Utilities.formatDate(jetzt, tz, 'dd.MM.yyyy HH:mm'), 'Neu', prio, geraet, txt, fotoZelle, wer, wo, '', '']);
     var sheetUrl = 'https://docs.google.com/spreadsheets/d/' + WERKSTATT_SHEET_ID + '/edit';
     var icon = prio === 'Steht still' ? '⛔' : prio === 'Mangel' ? '⚠️' : 'ℹ️';
     // Push an Jahi
