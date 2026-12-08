@@ -746,7 +746,10 @@ function render(){
     // Absenzen, die sich (samt Beschriftung) überschneiden, untereinander in eigene Spuren legen
     const items=[];
     for(const a of g.abs){
-      const [s,e,last]=span(a.start,a.days,a.off);if(e<0||s>DAYS)continue;
+      let [s,e,last]=span(a.start,a.days,a.off);
+      // Zeitraum mit festem Enddatum (z. B. OP bis 31.12.): Balken läuft wie Ferien durch die Betriebsferien (dort hell)
+      if(a.bis&&idx(a.bis)+1>e){e=idx(a.bis)+1;last=a.bis}
+      if(e<0||s>DAYS)continue;
       const bw=Math.max((e-s)*w,6),inside=(e-s)*w>a.label.length*6.3+16;
       items.push({a,s,e,last,first:a.start});
     }
