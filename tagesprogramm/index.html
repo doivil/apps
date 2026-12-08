@@ -547,13 +547,13 @@ function parseAbsences(text){
       part=part.trim();if(!part)continue;
       const half=/nachmittag|\bNM\b/i.test(part);
       const weeks=part.match(/(?:(\d)\s*-\s*)?(\d)\s*Wochen/i);
-      let words=squash(part.replace(/(\d\s*-\s*)?\d\s*Wochen/gi,' ').replace(/\d{1,2}\.(\d{1,2}\.?)?(\d{2,4})?/g,' ').replace(/[-+]|\bca\b\.?|\bab\b|\bdann\b|\bweg\b|Nachmittag|\bNM\b/gi,' '));
+      let words=squash(part.replace(/(\d\s*-\s*)?\d\s*Wochen/gi,' ').replace(/\d{1,2}\.(\d{1,2}\.?)?(\d{2,4})?/g,' ').replace(/[-–+]|\bca\b\.?|\bab\b|\bbis\b|\bdann\b|\bweg\b|Nachmittag|\bNM\b/gi,' '));
       const label=[name,words].filter(Boolean).join(' ')||'Absenz';
       let mm;
       // Bereich TT.-TT.MM. / TT.MM.-TT.MM.
-      if((mm=part.match(/(\d{1,2})\.(?:(\d{1,2})\.?)?\s*-\s*(\d{1,2})\.(\d{1,2})/))){
+      if((mm=part.match(/(\d{1,2})\.(?:(\d{1,2})\.?)?\s*(?:-|–|\bbis\b)\s*(\d{1,2})\.(\d{1,2})/i))){
         const m2=+mm[4],m1=mm[2]?+mm[2]:m2;const a=mkDate(+mm[1],m1,null),b=mkDate(+mm[3],m2,null);
-        if(a&&b&&b>=a){out.push({start:a,days:workdays(a,b),off:0,label});continue}
+        if(a&&b&&b>=a){const dl=x=>x.getDate()+'.'+(x.getMonth()+1)+'.';out.push({start:a,days:workdays(a,b),off:0,label:/ferien|frei/i.test(label)?label:`${label} ${dl(a)}–${dl(b)}`,bis:b});continue}
       }
       // Liste TT.+TT.MM.
       if((mm=part.match(/(\d{1,2})\.\s*\+\s*(\d{1,2})\.(\d{1,2})/))){
@@ -597,6 +597,22 @@ function addListAbsences(g){
     }
   }
 }
+/* Doppelte Absenzen derselben Person (Ferienliste, Spalte «Absenzen», visierte Meldung) nur einmal zeigen.
+   Vorrang: Ferienliste > Spalte Absenzen > Meldung. Namen auch bei Tippfehlern (Mehmethaj/Mehmetaj) gleich. */
+function dedupAbs(g){
+  const wn=s=>squash(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const toks=String(g.raw||g.team||'').replace(/[()]/g,'').split(/\s*[,/]\s*/).map(x=>x.trim()).filter(Boolean);
+  for(const t of g.abs)if(!t.who&&toks.length===1)t.who=toks[0];
+  const gleich=(a,b)=>{a=wn(a);b=wn(b);if(!a||!b)return false;if(a===b)return true;
+    if(a.length>=5&&b.length>=5&&lev(a,b)<=1)return true;return (PK_ALIAS[a]||[]).includes(b)||(PK_ALIAS[b]||[]).includes(a)};
+  const ueber=(x,y)=>{if(x.days<1&&y.days<1&&+x.start===+y.start&&(x.off||0)!==(y.off||0))return false;
+    return x.start<=endDay(y.start,y.days||1)&&y.start<=endDay(x.start,x.days||1)};
+  const rang=t=>t.src==='liste'?3:t.src==='meld'?1:2;
+  const keep=[];
+  for(const t of g.abs.slice().sort((a,b)=>rang(b)-rang(a)))
+    if(!keep.some(k=>gleich(k.who,t.who)&&ueber(k,t)))keep.push(t);
+  g.abs=keep.sort((a,b)=>a.start-b.start);
+}
 function buildModel(rows){
   const groups=[],open=[];let g=null;
   for(let i=0;i<rows.length;i++){
@@ -619,7 +635,7 @@ function buildModel(rows){
   const vis=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   // «Zum Einteilen» immer als letzte Rubrik
   const isEint=x=>/^zum einteilen$/i.test(x.team.trim());
-  for(const g of groups){addListAbsences(g);addMeldAbsences(g)}
+  for(const g of groups){addListAbsences(g);addMeldAbsences(g);dedupAbs(g)}
   const vis2=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   return {groups:vis2.filter(x=>!isEint(x)).concat(vis2.filter(isEint)),open,all:groups};
 }
