@@ -362,8 +362,24 @@ function buildFerien(rows, persons, from, to, sources) {
     }
   });
   pikett.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-  return { feiertage: feiertage, abs: abs, pikett: pikett, sources: sources };
+  // Personen ohne Equipe, die oben im Zeitplan in der Zeile «Büro & weitere» erscheinen (nur wenn Einträge vorhanden)
+  const weitere = [];
+  WEITERE_PERSONEN.forEach(function (p) {
+    const n = names.filter(function (x) { const w = x.toLowerCase().split(/\s+/); return w[0] === p[0].toLowerCase() && w.indexOf(p[1].toLowerCase()) > 0; })[0];
+    if (n) weitere.push({ person: n, token: p[1] + ' ' + p[0] });
+  });
+  const wTeam = weitere.map(function (w) { return w.token; }).join(', ');
+  weitere.forEach(function (w) {
+    const days = persons[w.person];
+    Object.keys(days).sort().forEach(function (d) {
+      if (d < from || d > to || days[d] === 'Feiertag' || days[d] === 'Pikett') return;
+      abs.push({ team: wTeam, who: w.token, art: days[d], date: d });
+    });
+  });
+  return { feiertage: feiertage, abs: abs, pikett: pikett, sources: sources, weitere: weitere.map(function (w) { return w.token; }) };
 }
+// [Nachname, Vorname] wie in der Ferienliste
+const WEITERE_PERSONEN = [['Gasser', 'Elsa'], ['Stirner', 'Amine'], ['Domeniconi', 'Livio'], ['Ibishi', 'Jahi'], ['Slusarz', 'David'], ['Reich', 'Roland']];
 
 /* ---------------- Geburtstage ---------------- */
 

@@ -634,10 +634,16 @@ function buildModel(rows){
     const t=parseTask(g.team,r);
     if(t.reason)open.push(t);else g.tasks.push(t);
   }
+  // Personen ohne Equipe (Büro, Bauleitung, Werkstatt …): eigene Zeile ganz oben, nur Absenzen aus Ferienliste + visierten Meldungen
+  if(FERIEN&&Array.isArray(FERIEN.weitere)&&FERIEN.weitere.length){
+    const wg={team:WEITERE_TITEL,raw:FERIEN.weitere.join(', '),weitere:true,abs:[],tasks:[]};
+    addListAbsences(wg);addMeldAbsences(wg);dedupAbs(wg);wg.done=true;
+    if(wg.abs.length)groups.unshift(wg);
+  }
   const vis=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   // «Zum Einteilen» immer als letzte Rubrik
   const isEint=x=>/^zum einteilen$/i.test(x.team.trim());
-  for(const g of groups){addListAbsences(g);addMeldAbsences(g);dedupAbs(g)}
+  for(const g of groups){if(g.done)continue;addListAbsences(g);addMeldAbsences(g);dedupAbs(g)}
   const vis2=groups.filter(x=>!x.skip&&(x.tasks.length||x.abs.length));
   return {groups:vis2.filter(x=>!isEint(x)).concat(vis2.filter(isEint)),open,all:groups};
 }
@@ -853,11 +859,11 @@ function renderList(){
      listEl.appendChild(el('div','spbar','<b>Spezielles</b>'+show.map(x=>`<span>${esc(x.title)}${x.who?' · '+esc(x.who):''}${x.runs.length?' · '+x.runs.map(([a,b])=>f2(a)+(+a!==+b?'–'+f2(b):'')).join(', ')+(x.time?' '+x.time:''):' · ohne Datum'}</span>`).join('')))}}
   for(const g of visGroups()){
     if(qFilter()&&!g.tasks.some(t=>qMatch(t,g.team)))continue;
-    const box=el('div','lgroup');{const n=g.tasks.filter(t=>t.end>=addD(TODAY,-7)).length;box.appendChild(el('h3','',`<span>${esc(g.team)}</span><small>${n} ${n===1?'Einsatz':'Einsätze'}</small>`))}
+    const box=el('div','lgroup');{const n=g.tasks.filter(t=>t.end>=addD(TODAY,-7)).length;box.appendChild(el('h3','',`<span>${esc(g.team)}</span><small>${g.weitere?'Abwesenheiten':n+' '+(n===1?'Einsatz':'Einsätze')}</small>`))}
     const abs=g.abs.map(a=>{const [,,last]=span(a.start,a.days,a.off);return {a,last}}).filter(x=>x.last>=TODAY).sort((x,y)=>x.a.start-y.a.start);
     if(abs.length){const d=el('div','labs');for(const {a,last} of abs){const sp=el('span','',`${esc(a.label.replace(/[:\s]+$/,''))} · ${fmt(a.start)}${+last!==+a.start?'–'+fmt(last):''}`);sp.style.setProperty('--abs-c',absShade(g,a));d.appendChild(sp)}box.appendChild(d)}
     const ts=g.tasks.filter(t=>(qWords().length&&SUCH!=='C'?true:t.end>=lim)&&(!qFilter()||qMatch(t,g.team))).sort((x,y)=>x.segs[0].start-y.segs[0].start);
-    if(!ts.length)box.appendChild(el('div','empty','Keine Einsätze ab letzter Woche.'));
+    if(!ts.length&&!g.weitere)box.appendChild(el('div','empty','Keine Einsätze ab letzter Woche.'));
     for(const t of ts){
       const s=t.segs[0].start,e=t.end,past=!t.unfixed&&e<TODAY,now=s<=TODAY&&e>=TODAY,days=Math.round((s-TODAY)/864e5);
       let tag='',cls='tag';
@@ -1028,11 +1034,15 @@ document.documentElement.classList.add('bfS-'+BF_STIL);
 const MELD_EIN='';     // A Knopf bei Zeitplan/Liste, B runder Knopf unten rechts, C Knopf im Kopf
 let MELD=[];
 function setMeld(list){MELD=Array.isArray(list)?list:[]}
+const WEITERE_TITEL='Büro & weitere';
+function meldTokWeitere(name,team){const ws=pkWords(name);const toks=String(team).split(/\s*,\s*/).filter(Boolean);
+  const hit=toks.filter(t=>{const p=t.toLowerCase().split(/\s+/);const nn=p[p.length-1];return ws.some(w=>w===nn||(w.length>=5&&nn.length>=5&&lev(w,nn)<=1))});
+  if(hit.length<=1)return hit[0]||null;return hit.find(t=>ws.includes(t.toLowerCase().split(/\s+/)[0]))||null}
 function meldTok(name,team){const toks=String(team).replace(/[()]/g,'').split(/\s*[,/]\s*/).map(t=>t.trim()).filter(Boolean);
   const ws=pkWords(name);for(const t of toks){const tl=t.toLowerCase();if(ws.some(w=>w===tl||(w.length>=5&&tl.length>=5&&lev(w,tl)<=1)||(PK_ALIAS[tl]||[]).includes(w)))return t}return null}
 function addMeldAbsences(g){
   // nur visierte Meldungen (Visum LD) erscheinen im Zeitplan
-  for(const m of MELD){if(!m.ok)continue;const who=meldTok(m.who,g.raw||g.team);if(!who)continue;
+  for(const m of MELD){if(!m.ok)continue;const who=g.weitere?meldTokWeitere(m.who,g.raw):meldTok(m.who,g.raw||g.team);if(!who)continue;
     const ps=d=>{const [y,mo,dd]=String(d).split('-').map(Number);return new Date(y,mo-1,dd)};const a=ps(m.von),b=ps(m.bis||m.von);if(!(a<=b))continue;
     let days=m.art==='kurz'?1:workdays(a,b),off=0;if(m.art==='kurz'&&/vormittag|morgen/i.test(m.zeit||''))days=.5;if(m.art==='kurz'&&/nachmittag/i.test(m.zeit||'')){days=.5;off=.5}
     if(days<=0)continue;
