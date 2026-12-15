@@ -44,6 +44,7 @@ const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, j
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.tel != null) { try { return json(telefonliste(String(e.parameter.tel))); } catch (err) { return json({ ok: false, error: 'Fehler beim Laden' }); } }
+  if (e && e.parameter && e.parameter.infos) { try { return json({ ok: true, infos: infosListe() }); } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); } }
   if (e && e.parameter && e.parameter.iso) { try { return json({ ok: true, iso: isoListe() }); } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); } }
   try {
     const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
@@ -635,6 +636,7 @@ var PUSH_ABSENZ_NEU = ['Livio Domeniconi'];  // neue Absenzmeldung eingetragen
 
 /** Prüft auf neue Absenzmeldungen und schickt eine Push-Mitteilung (ohne Grund). Läuft alle 5 Min. per Trigger. */
 function absenzPushCheck() {
+  try { infosPushCheck(); } catch (e0) { console.error('Infos-Push: ' + e0); }
   var props = PropertiesService.getScriptProperties();
   var sh = SpreadsheetApp.openById(MELD_SHEET_ID).getSheets()[0];
   var n = sh.getLastRow();
@@ -723,3 +725,53 @@ function mangelMelden(d) {
   } finally { lock.releaseLock(); }
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+
+/* ── Infos an die Mitarbeitenden (Kachel «Infos») ────────────────────────────
+   Tabelle «Infos App» in der geteilten Ablage «03_App Daten», Blatt «Beiträge»:
+   A Datum · B Titel · C Text · D Wichtig (ja/nein) · E Von · F Bild/Anhang (Link) · G Sichtbar bis · H Push gesendet */
+var INFOS_SHEET_ID = '1QOWboNTN3Ya7g7Fe3_8TkZL4x3NIRn5yD7nH2nhowdg';
+
+function infosRows_() {
+  var sh = SpreadsheetApp.openById(INFOS_SHEET_ID).getSheetByName('Beiträge');
+  var n = sh.getLastRow(); if (n < 2) return { sh: sh, rows: [] };
+  return { sh: sh, rows: sh.getRange(2, 1, n - 1, 8).getValues() };
+}
+function infosId_(datum, titel) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(datum) + '|' + String(titel));
+  return raw.slice(0, 6).map(function (b) { return ((b + 256) % 256).toString(16); }).join('');
+}
+
+/** Sichtbare Beiträge für die App, neueste zuerst. */
+function infosListe() {
+  var tz = Session.getScriptTimeZone(), heute = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var iso = function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v || '').trim(); };
+  var out = [];
+  infosRows_().rows.forEach(function (r) {
+    var titel = String(r[1] || '').trim(); if (!titel) return;
+    var datum = iso(r[0]) || heute;
+    if (datum > heute) return;                                    // geplante Beiträge erst ab Datum
+    var bis = iso(r[6]); if (bis && bis < heute) return;          // abgelaufen
+    out.push({ id: infosId_(datum, titel), datum: datum, titel: titel, text: String(r[2] || '').trim(),
+      wichtig: /^(ja|x|1|true)$/i.test(String(r[3] || '').trim()), von: String(r[4] || '').trim(), link: String(r[5] || '').trim() });
+  });
+  out.sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
+  return out;
+}
+
+/** Neue Beiträge → Push an alle (Thema «alle»), einmalig; Spalte H wird gesetzt. Läuft mit dem 5-Minuten-Trigger. */
+function infosPushCheck() {
+  var tz = Session.getScriptTimeZone(), heute = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var x = infosRows_();
+  x.rows.forEach(function (r, i) {
+    var titel = String(r[1] || '').trim();
+    if (!titel || String(r[7] || '').trim()) return;
+    var datum = r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0] || '').trim();
+    if (datum && datum > heute) return;
+    var text = String(r[2] || '').replace(/\s+/g, ' ').trim();
+    var res = push((/^(ja|x|1|true)$/i.test(String(r[3] || '').trim()) ? '❗ ' : '📣 ') + titel,
+                   text.length > 140 ? text.slice(0, 137) + '…' : (text || 'Neue Info in der App'),
+                   { tag: 'alle' }, 'https://doivil.github.io/apps/infos/');
+    x.sh.getRange(i + 2, 8).setValue(Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm') + (res && res.ok ? '' : ' (Fehler)'));
+  });
+}

@@ -11,6 +11,14 @@
    "farbe": "#1b1b1b"
   },
   {
+   "id": "infos",
+   "titel": "Infos",
+   "text": "Mitteilungen der GL",
+   "icon": "📣",
+   "href": "infos/",
+   "farbe": "#1e6fd9"
+  },
+  {
    "id": "melden",
    "titel": "Absenz / Ferien melden",
    "text": "Kurzabsenz oder Ferien",

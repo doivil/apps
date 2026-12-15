@@ -95,6 +95,9 @@ function zeigeInfos(d){if(!d)return;
   const heute=(d.geb||[]).map(x=>{const [y,m,dd]=String(x.d).split('-').map(Number);return {x,y,m,dd}}).filter(o=>o.m===TODAY.getMonth()+1&&o.dd===TODAY.getDate());
   if(heute.length){$('geb').innerHTML=`🎂 Heute Geburtstag: ${heute.map(o=>`<b>${esc(String(o.x.vn).split(/\s+/)[0])} ${esc(o.x.nn)}</b> wird ${TODAY.getFullYear()-o.y}`).join(', ')}`;$('geb').hidden=false}}
 zeigeInfos(store.get('tpg.data',null));
+(function(){const gl=new Set(store.get('infos.gelesen',[]));const z=l=>{INFO_NEU=(l||[]).filter(p=>!gl.has(p.id)).length;if(KACH.length)render()};
+  const c=store.get('infos.data',null);if(c)z(c.list);
+  fetch(EXEC+'?infos=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok){store.set('infos.data',{list:d.infos,t:Date.now()});z(d.infos)}}).catch(()=>{})})();
 fetch(EXEC,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)return;const c={modified:d.modified,rows:d.rows,ferien:d.ferien,spez:d.spez||[],geb:d.geb||[],meld:d.meld||[]};store.set('tpg.data',c);zeigeInfos(c)}).catch(()=>{});
 // Kacheln
 const SYM={
@@ -104,14 +107,15 @@ const SYM={
  arbeitszeit:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="26" r="16"/><path d="M24 16v10l7 5M18 4h12M24 4v6"/></svg>',
  mangel:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a10 10 0 0 0-9 14L7 34a4 4 0 0 0 6 6l14-14a10 10 0 0 0 14-9l-6 6-6-2-2-6z"/></svg>',
  notfall:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><path d="M18 6h12v12h12v12H30v12H18V30H6V18h12z"/></svg>',
+ infos:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v8h6l14 10V10L12 20z"/><path d="M33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></svg>',
  iso:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4h17l9 9v31H12z"/><path d="M29 4v9h9M18 24h14M18 31h14M18 38h9"/></svg>'};
-let KACH=[],PREF=store.get('start.kacheln',{order:[],hidden:[]}),EDIT=false,ISO_NEU=0;
+let KACH=[],PREF=store.get('start.kacheln',{order:[],hidden:[]}),EDIT=false,ISO_NEU=0,INFO_NEU=0;
 function ordered(){const o=PREF.order||[];return KACH.slice().sort((a,b)=>{const ia=o.indexOf(a.id),ib=o.indexOf(b.id);return (ia<0?999+KACH.indexOf(a):ia)-(ib<0?999+KACH.indexOf(b):ib)})}
 function render(){const box=$('tiles');box.innerHTML='';box.classList.toggle('editing',EDIT);$('hint').hidden=!EDIT;
   const list=ordered();PREF.order=list.map(k=>k.id);
   for(const k of list){const aus=(PREF.hidden||[]).includes(k.id);if(aus&&!EDIT)continue;
     const a=document.createElement('a');const hell=(k.farbe||'#1b1b1b').toLowerCase()==='#1b1b1b';a.className='tile'+(hell?' dunkel':'')+(aus?' aus':'');a.href=k.href;a.style.setProperty('--c',k.farbe||'#1b1b1b');
-    const badge=k.id==='iso'&&ISO_NEU?`<span class="badge">${ISO_NEU} neu</span>`:'';
+    const badge=k.id==='iso'&&ISO_NEU?`<span class="badge">${ISO_NEU} neu</span>`:k.id==='infos'&&INFO_NEU?`<span class="badge">${INFO_NEU} neu</span>`:'';
     a.innerHTML=`${badge}<span class="ic">${SYM[k.id]||k.icon||'▢'}</span><div><b>${esc(k.titel)}</b>${k.text?`<small>${esc(k.text)}</small>`:''}</div><div class="ctl"><button data-a="l" title="nach vorne">◀</button><button data-a="h" title="ein-/ausblenden">${aus?'🚫':'👁'}</button><button data-a="r" title="nach hinten">▶</button></div>`;
     a.addEventListener('click',e=>{if(!EDIT)return;e.preventDefault();const b=e.target.closest('button');if(!b)return;const i=PREF.order.indexOf(k.id);
       if(b.dataset.a==='h'){PREF.hidden=aus?PREF.hidden.filter(x=>x!==k.id):[...(PREF.hidden||[]),k.id]}
