@@ -96,7 +96,7 @@ function zeigeInfos(d){if(!d)return;
   if(heute.length){$('geb').innerHTML=`🎂 Heute Geburtstag: ${heute.map(o=>`<b>${esc(String(o.x.vn).split(/\s+/)[0])} ${esc(o.x.nn)}</b> wird ${TODAY.getFullYear()-o.y}`).join(', ')}`;$('geb').hidden=false}}
 zeigeInfos(store.get('tpg.data',null));
 (function(){const gl=new Set(store.get('infos.gelesen',[]));const z=l=>{INFO_NEU=(l||[]).filter(p=>!gl.has(p.id)).length;if(KACH.length)render()};
-  const c=store.get('infos.data',null);if(c)z(c.list);
+  const c=store.get('infos.data',null);if(c)setTimeout(()=>z(c.list),0);
   fetch(EXEC+'?infos=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.ok){store.set('infos.data',{list:d.infos,t:Date.now()});z(d.infos)}}).catch(()=>{})})();
 fetch(EXEC,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d||!d.ok)return;const c={modified:d.modified,rows:d.rows,ferien:d.ferien,spez:d.spez||[],geb:d.geb||[],meld:d.meld||[]};store.set('tpg.data',c);zeigeInfos(c)}).catch(()=>{});
 // Kacheln
