@@ -9,20 +9,32 @@
   var cap = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 12C10 2 30 0 50 4s40-4 60 0 50-6 90 6v4c-6 0-8 4-10 10-2 6-8 6-9 0s-4-8-12-8-18 2-22 8-10 6-12 0-14-6-30-4-14 12-20 12-6-10-14-10-20 2-26 6-8 8-12 2-8-10-13-10z" fill="#fff"/><path d="M0 12C10 2 30 0 50 4s40-4 60 0 50-6 90 6" fill="none" stroke="#dfe9f2" stroke-width="2"/></svg>');
 
   var css =
-  'header{position:relative;padding-top:calc(84px + env(safe-area-inset-top,0px))!important;padding-bottom:30px!important}' +
+  'header{position:relative;padding-top:calc(92px + env(safe-area-inset-top,0px))!important;padding-bottom:30px!important}' +
   'header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:' + cap + ' center/100% 100% no-repeat;pointer-events:none}' +
   '.tile{overflow:visible}.lgroup,.xcap{position:relative}.xcap{height:0;z-index:5}' +
+  '.tiles .tile{background-image:linear-gradient(90deg,transparent calc(100% - 26px),rgba(255,255,255,.88) calc(100% - 26px),rgba(255,255,255,.88) calc(100% - 14px),transparent calc(100% - 14px)),linear-gradient(transparent 34px,rgba(255,255,255,.88) 34px,rgba(255,255,255,.88) 48px,transparent 48px)!important}' +
+  '.tiles .tile .ic,.tiles .tile>div{position:relative;z-index:2}.tiles .tile::after{display:none!important}.tiles .tile .bow{position:absolute;right:2px;top:20px;font-size:34px;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}' +
+  '.editing .tile .bow{display:none}' +
   ':is(.tile,.lgroup,.xcap)::before{content:"";position:absolute;left:-4px;right:-4px;top:-12px;height:26px;background:' + cap + ' center/100% 100% no-repeat;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.12))}' +
   'html.xp body{background-image:linear-gradient(rgba(255,255,255,0) 70%,#fff 100%);background-attachment:fixed}' +
   'html.xp main::after{content:"";position:fixed;left:0;right:0;bottom:0;height:40px;background:#fff;border-radius:60% 60% 0 0/100% 100% 0 0;box-shadow:0 -4px 10px rgba(255,255,255,.8);z-index:1;pointer-events:none}' +
   '.xflakes{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}' +
   '.xflakes i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 3px rgba(80,110,140,.6);font-style:normal;animation:xfall linear infinite}' +
   '@keyframes xfall{to{transform:translateY(110vh) rotate(200deg)}}' +
-  '.kugeln{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;height:90px;pointer-events:none;z-index:59}' +
+  '.kugeln{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;height:100px;pointer-events:none;z-index:59}' +
   '.kugeln .h{position:absolute;top:0;transform-origin:50% 0;animation:xsw 4s ease-in-out infinite alternate}' +
   '.kugeln .h::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:var(--l);background:#1b1b1b;opacity:.7}' +
   '.kugeln svg{position:absolute;top:var(--l);left:50%;transform:translateX(-50%);overflow:visible}' +
   '@keyframes xsw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}' +
+'.xfest{display:block;position:relative;z-index:0;pointer-events:none;width:100%;max-width:min(100%,400px);text-align:center;margin:0 0 4px;font:700 clamp(38px,10.5vw,58px)/1.05 "Mountains of Christmas","Berkshire Swash",cursive;color:#b3001b;letter-spacing:.02em;text-shadow:0 2px 0 #fff,0 0 14px rgba(255,255,255,.8),0 4px 10px rgba(120,0,20,.35);white-space:nowrap}' +
+  'header .in{position:relative;z-index:1}' +
+'.sleigh{position:fixed;top:calc(40px + env(safe-area-inset-top,0px));left:0;z-index:61;pointer-events:none;width:230px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));animation:sfly 22s linear infinite;animation-delay:-4s}' +
+  '@keyframes sfly{0%{transform:translate(-260px,40px)}45%{transform:translate(calc(100vw + 20px),0)}100%{transform:translate(calc(100vw + 20px),0)}}' +
+  '.sleigh .bob{animation:sbob 1.2s ease-in-out infinite alternate}@keyframes sbob{to{transform:translateY(5px)}}' +
+  '.sleigh .glit{animation:sglit .5s steps(2) infinite}@keyframes sglit{50%{opacity:.2}}' +
+  'html.xp .xtree{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);height:min(74vh,700px);width:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 0 18px rgba(255,214,110,.45))}' +
+  'html.xp main{position:relative;z-index:1}html.xp .xtree .lt{animation:sglit 1.4s steps(2) infinite}' +
+  '@media (prefers-reduced-motion:reduce){.sleigh{display:none}}' +
   '@media (prefers-reduced-motion:reduce){.xflakes{display:none}.kugeln .h{animation:none}}' +
   '.xbadge{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:70;background:#1b1b1b;color:#f2c200;font:700 11px "IBM Plex Sans",system-ui,sans-serif;padding:5px 10px;border-radius:999px;text-decoration:none;opacity:.9}';
 
@@ -37,17 +49,42 @@
     var k = document.querySelector('.kugeln');
     if (!k){ k = document.createElement('div'); k.className = 'kugeln'; document.body.appendChild(k); }
     var items = ['b:#d0021b','s','b:#1f6b3a','c','b:#c9a227','b:#d0021b','s','b:#1e6fd9','c','b:#1f6b3a','b:#d0021b','s','b:#c9a227','c','b:#1e6fd9','b:#d0021b'];
-    var W = document.documentElement.clientWidth, n = Math.max(6, Math.round(W/70)), h = '';
-    var sz = W < 500 ? 22 : 26;
+    var W = document.documentElement.clientWidth, n = Math.max(10, Math.round(W/36)), h = '';
+    var sz = W < 500 ? 20 : 24;
+    // Girlande (Lametta) unter dem Band
+    var gw = '';for (var q = 0; q < Math.ceil(W/80); q++) gw += 'Q' + (q*80+40) + ' 22 ' + (q*80+80) + ' 2 ';
+    h += '<svg class="girl" width="'+W+'" height="30" viewBox="0 0 '+W+' 30" style="position:absolute;left:0;top:0"><path d="M0 2 '+gw+'" stroke="#1f6b3a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 2 '+gw+'" stroke="#c9a227" stroke-width="2" stroke-dasharray="2 5" fill="none"/></svg>';
     for (var i = 0; i < n; i++){
-      var it = items[i % items.length], x = (i + .5) * W / n + (i % 2 ? 6 : -6), l = [10,24,16,30,12,22][i % 6];
-      var s = it === 's' ? star(sz) : it === 'c' ? cane(sz) : ball(it.slice(2), sz);
+      var it = items[i % items.length], x = (i + .5) * W / n + (i % 2 ? 4 : -4), l = [8,30,16,44,12,26,20,38][i % 8];
+      var gr = sz * ([1,.8,1.15,.9,1.25,.85][i % 6]);
+      var s = it === 's' ? star(gr) : it === 'c' ? cane(gr) : ball(it.slice(2), gr);
       h += '<div class="h" style="left:'+x+'px;--l:'+l+'px;animation-delay:'+(-(i*0.7)%4)+'s">'+s+'</div>';
     }
     k.innerHTML = h;
   }
 
   function init(){
+    // Schriftzug «Frohe Festtage» über dem Logo, hinter den Kugeln
+    if (!document.getElementById('xfestfont')){ var lf = document.createElement('link'); lf.id = 'xfestfont'; lf.rel = 'stylesheet'; lf.href = 'https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap'; document.head.appendChild(lf); }
+    var hdr = document.querySelector('header');
+    if (hdr && !hdr.querySelector('.xfest')){ var fx = document.createElement('div'); fx.className = 'xfest'; fx.textContent = 'Frohe Festtage'; var ziel = hdr.querySelector('h1') || hdr.firstElementChild; if (ziel && ziel.parentNode) ziel.parentNode.insertBefore(fx, ziel); else hdr.insertBefore(fx, hdr.firstChild); }
+    // Rentierschlitten fliegt oben vorbei (eigene, einfache Zeichnung)
+    var deer = function(x){ return '<g transform="translate('+x+',0)"><path d="M6 30c2-8 10-12 22-12 6 0 10 2 12-2l6-8 3 2-4 9c2 2 2 6-1 8l-2 3-3-1 1-4c-6 2-14 2-20 1l-4 10-3-1 2-10c-4 0-7 3-9 5z" fill="#6b4226"/><path d="M42 8l-2-8M42 8l4-6M44 6l5-1M40 4l-5-2" stroke="#6b4226" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="47" cy="15" r="1.6" fill="#1b1b1b"/></g>'; };
+    var sl = document.createElement('div'); sl.className = 'sleigh';
+    sl.innerHTML = '<svg viewBox="0 0 230 60" width="230" height="60"><g class="bob">' +
+      '<path d="M10 30 Q60 20 120 26" stroke="#c9a227" stroke-width="1.5" fill="none"/>' + deer(118) + deer(168) +
+      '<path d="M8 22h60l-6 18H14z" fill="#d0021b" stroke="#7a0010" stroke-width="2"/><path d="M4 44h68" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/><path d="M4 44q-4-4 2-8" stroke="#c9a227" stroke-width="3" fill="none"/>' +
+      '<rect x="20" y="10" width="16" height="14" rx="2" fill="#1e6fd9"/><rect x="26" y="10" width="4" height="14" fill="#f2c200"/><rect x="38" y="6" width="14" height="18" rx="2" fill="#0a8a3e"/><rect x="43" y="6" width="4" height="18" fill="#fff"/>' +
+      '<circle cx="60" cy="12" r="6" fill="#f0c9a0"/><path d="M53 10q7-12 14 0z" fill="#d0021b"/><circle cx="67" cy="9" r="2.2" fill="#fff"/><path d="M54 15q6 8 12 0" fill="#fff"/><rect x="54" y="18" width="12" height="8" rx="2" fill="#d0021b"/>' +
+      '<g class="glit" fill="#fff6c8"><circle cx="2" cy="36" r="1.5"/><circle cx="-6" cy="30" r="1"/><circle cx="-12" cy="38" r="1.2"/></g></g></svg>';
+    document.body.appendChild(sl);
+    // Weihnachtsbaum unten hinter den Kacheln (nur Startseite)
+    if (document.querySelector('.tiles')){
+      var tr = document.createElement('div'); tr.innerHTML = '<img class="xtree" src="' + (location.pathname.replace(/[^/]*$/, '')) + 'xmas-baum.webp" alt="">';
+      document.body.insertBefore(tr.firstChild, document.body.firstChild);
+    }
+    var bows = function(){ var ts = document.querySelectorAll('.tiles .tile'); for (var q = 0; q < ts.length; q++){ if (ts[q].querySelector('.bow')) continue; var b = document.createElement('span'); b.className = 'bow'; b.textContent = '🎀'; ts[q].appendChild(b); } };
+    var tb = document.querySelector('.tiles'); if (tb){ bows(); new MutationObserver(bows).observe(tb, { childList: true }); }
     if (document.querySelector('.tiles')) document.documentElement.classList.add('xp');
     var g = document.getElementById('gantt');
     if (g && !document.querySelector('.xcap')){ var c = document.createElement('div'); c.className = 'xcap'; g.parentNode.insertBefore(c, g); }
