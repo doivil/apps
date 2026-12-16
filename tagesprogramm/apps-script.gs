@@ -753,7 +753,7 @@ function infosListe() {
     if (datum > heute) return;                                    // geplante Beiträge erst ab Datum
     var bis = iso(r[6]); if (bis && bis < heute) return;          // abgelaufen
     out.push({ id: infosId_(datum, titel), datum: datum, titel: titel, text: String(r[2] || '').trim(),
-      wichtig: /^(ja|x|1|true)$/i.test(String(r[3] || '').trim()), von: String(r[4] || '').trim(), link: String(r[5] || '').trim() });
+      wichtig: /^(ja|x|1|true)$/i.test(String(r[3] || '').trim()), von: String(r[4] || '').trim(), link: '' , medien: infosMedien_(r[5]) });
   });
   out.sort(function (a, b) { return a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0; });
   return out;
@@ -774,4 +774,30 @@ function infosPushCheck() {
                    { tag: 'alle' }, 'https://doivil.github.io/apps/infos/');
     x.sh.getRange(i + 2, 8).setValue(Utilities.formatDate(new Date(), tz, 'dd.MM.yyyy HH:mm') + (res && res.ok ? '' : ' (Fehler)'));
   });
+}
+
+/** Spalte F: ein oder mehrere Links (Zeilenumbruch, Leerzeichen oder Komma getrennt).
+    Drive-Ordner-Link → alle Dateien darin. Ergebnis: [{id, name, bild, url}] */
+function infosMedien_(zelle) {
+  var urls = String(zelle || '').split(/[\s,;]+/).filter(function (u) { return /^https?:\/\//.test(u); });
+  var out = [];
+  urls.forEach(function (u) {
+    var m = u.match(/\/folders\/([\w-]{20,})/);
+    if (m) {
+      try {
+        var it = DriveApp.getFolderById(m[1]).getFiles(), list = [];
+        while (it.hasNext()) { var f = it.next(); list.push(f); }
+        list.sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
+        list.slice(0, 30).forEach(function (f) {
+          out.push({ id: f.getId(), name: f.getName(), bild: /^image\//.test(f.getMimeType()), url: f.getUrl() });
+        });
+      } catch (e) { out.push({ id: '', name: 'Ordner', bild: false, url: u }); }
+      return;
+    }
+    var id = (u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/) || [])[1] || '';
+    var name = '', bild = /\.(jpe?g|png|gif|webp|heic)(\?|$)/i.test(u);
+    if (id) { try { var f = DriveApp.getFileById(id); name = f.getName(); bild = /^image\//.test(f.getMimeType()); } catch (e) {} }
+    out.push({ id: id, name: name, bild: bild, url: u });
+  });
+  return out;
 }
