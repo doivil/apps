@@ -47,7 +47,7 @@ input[type=text]{width:100%;font:500 16px var(--f);padding:10px 12px;border:2px 
 const $=id=>document.getElementById(id);
 $('themen').innerHTML=PUSH_THEMEN.map(([k,t,d])=>`<label class="th"><input type="checkbox" value="${k}" ${d?'checked':''}>${t}</label>`).join('');
 async function zeig(){try{const s=await Push.status();
-  if(s.tags&&s.tags.name&&!$('name').value)$('name').value=s.tags.name;
+  if(s.tags&&s.tags.name&&!$('name').value&&!window.APP_AUTH)$('name').value=s.tags.name;
   if(s.tags)document.querySelectorAll('#themen input').forEach(i=>{if(s.tags[i.value]!==undefined)i.checked=s.tags[i.value]==='1'});
   $('st').className='st '+(s.aktiv?'ok':'no');$('st').textContent=s.aktiv?'✅ Mitteilungen sind eingeschaltet.':(s.erlaubt?'Mitteilungen sind ausgeschaltet.':'Mitteilungen sind noch nicht erlaubt.');
   $('ein').textContent=s.aktiv?'Einstellungen speichern':'Mitteilungen einschalten';$('aus').hidden=!s.aktiv;
@@ -56,6 +56,7 @@ $('ein').onclick=async()=>{const n=$('name').value.trim();if(!n){$('name').focus
   const th=[...document.querySelectorAll('#themen input:checked')].map(i=>i.value);
   $('ein').disabled=true;try{const ok=await Push.einschalten(n,th);if(!ok)alert('Mitteilungen wurden nicht erlaubt. In den Einstellungen des Handys für diese App erlauben.')}finally{$('ein').disabled=false;setTimeout(zeig,800)}};
 $('aus').onclick=async()=>{await Push.ausschalten();setTimeout(zeig,500)};
+if(window.APP_AUTH){$('name').value=APP_AUTH.name;$('name').readOnly=true;$('name').style.background='#f4f0dc';const h=document.querySelector('main .hint');if(h)h.textContent='Mitteilungen gehen gezielt an dich – z. B. wenn bei deiner Equipe ein neues Projekt eingetragen wird.'}
 zeig();
 </script>
 </body>

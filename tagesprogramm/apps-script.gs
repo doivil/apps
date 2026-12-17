@@ -698,6 +698,7 @@ var PUSH_ABSENZ_NEU = ['Livio Domeniconi'];  // neue Absenzmeldung eingetragen
 /** Prüft auf neue Absenzmeldungen und schickt eine Push-Mitteilung (ohne Grund). Läuft alle 5 Min. per Trigger. */
 function absenzPushCheck() {
   try { infosPushCheck(); } catch (e0) { console.error('Infos-Push: ' + e0); }
+  try { projektPushCheck(); } catch (e1) { console.error('Projekt-Push: ' + e1); }
   var props = PropertiesService.getScriptProperties();
   var sh = SpreadsheetApp.openById(MELD_SHEET_ID).getSheets()[0];
   var n = sh.getLastRow();
@@ -718,6 +719,70 @@ function absenzPushCheck() {
 }
 
 /** Einmal von Hand ausführen: richtet den 5-Minuten-Trigger für absenzPushCheck ein. */
+/* ── Push an die Equipe, wenn im Tagesprogramm ein Projekt neu bei ihr eingetragen wird ──
+   Gilt für ganz neue Projekte und für Projekte, die zu einer Equipe verschoben werden.
+   Ein Projekt = Bauherr + Strasse/Ort (Spalten C und E); Änderungen an Termin oder Beschrieb lösen nichts aus.
+   Gemerkt wird pro Projekt, welche Personen es schon hatten → Umbenennen der Equipe löst nichts aus.
+   Nachts (21–6 Uhr) wird nicht geprüft; was dann eingetragen wird, kommt am Morgen. */
+function projektPushCheck() {
+  var h = Number(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'H'));
+  if (h < 6 || h >= 21) return;
+  var props = PropertiesService.getScriptProperties();
+  var vals = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME).getRange(1, 1, SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME).getLastRow(), 9).getDisplayValues();
+  var tel = anmeldeNamen_();
+  var jetzt = {}, info = {}, team = null;
+  for (var i = 4; i < vals.length; i++) {
+    var r = vals[i], a = String(r[0] || '').trim();
+    if (/^\s*Abklärungen/i.test(a)) break;
+    var body = r.slice(2, 9).some(function (x) { return String(x).trim(); });
+    if (a && !body) { team = /einteilen|schächte|spezielles/i.test(a) ? null : equipeNamen_(a, tel); continue; }
+    if (!team || !team.length || !body) continue;
+    var bh = String(r[2] || '').trim(), wo = String(r[4] || '').trim(), was = String(r[6] || '').trim();
+    var key = norm(bh + '|' + (wo || was.slice(0, 30)));
+    if (key === '|') continue;
+    var hsh = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, key)).slice(0, 10);
+    jetzt[hsh] = (jetzt[hsh] || []).concat(team);
+    info[hsh] = { bh: bh, wo: wo, was: was.split('\n')[0].slice(0, 60), wann: String(r[8] || '').trim() };
+  }
+  var altTxt = props.getProperty('PROJ_STAND');
+  props.setProperty('PROJ_STAND', JSON.stringify(jetzt));
+  if (!altTxt) return;                                   // erster Lauf: nur merken
+  var alt = JSON.parse(altTxt), proPerson = {};
+  Object.keys(jetzt).forEach(function (k) {
+    jetzt[k].forEach(function (n) {
+      if (alt[k] && alt[k].indexOf(n) >= 0) return;
+      (proPerson[n] = proPerson[n] || []).indexOf(k) < 0 && proPerson[n].push(k);
+    });
+  });
+  var gruppen = {};
+  Object.keys(proPerson).forEach(function (n) { var sig = proPerson[n].sort().join(','); (gruppen[sig] = gruppen[sig] || []).push(n); });
+  Object.keys(gruppen).forEach(function (sig) {
+    var ks = sig.split(','), x = info[ks[0]];
+    var titel = ks.length === 1 ? '🚧 Neues Projekt für deine Equipe' : '🚧 ' + ks.length + ' neue Projekte für deine Equipe';
+    var text = ks.length === 1 ? [x.bh, x.wo, x.was].filter(String).join(' · ') + (x.wann ? ' – ' + x.wann : '')
+      : ks.slice(0, 4).map(function (k) { return info[k].wo || info[k].bh; }).join(' · ') + (ks.length > 4 ? ' …' : '');
+    push(titel, text.slice(0, 180), { namen: gruppen[sig] }, 'https://doivil.github.io/apps/tagesprogramm/');
+  });
+}
+/** Equipe-Kopfzeile («Veli/Sylvio», «Fernando, Jose») → Namen wie in der Telefonliste. */
+function equipeNamen_(kopf, tel) {
+  var out = [];
+  kopf.replace(/[()]/g, '').split(/\s*[,/&+]\s*|\s+und\s+/).forEach(function (tok) {
+    var t = norm(tok); if (!t) return;
+    var w = function (n) { return n.split(/[\s-]+/).map(norm); };
+    var hits = tel.filter(function (n) { return w(n).indexOf(t) >= 0; });
+    if (hits.length !== 1 && ALIAS[t]) { var aw = w(ALIAS[t]); hits = tel.filter(function (n) { return w(n).every(function (x) { return aw.indexOf(x) >= 0; }); }); }
+    if (!hits.length && t.length >= 5) hits = tel.filter(function (n) { return w(n).some(function (x) { return dist(x, t) <= 1; }); });
+    if (hits.length === 1 && out.indexOf(hits[0]) < 0) out.push(hits[0]);
+  });
+  return out;
+}
+/** Zum Prüfen im Editor: zeigt, welche Equipe welchen Personen zugeordnet wird (sendet nichts). */
+function projektPushZuordnung() {
+  var tel = anmeldeNamen_();
+  var vals = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME).getDataRange().getDisplayValues();
+  vals.forEach(function (r, i) { var a = String(r[0] || '').trim(); if (i >= 4 && a && !r.slice(2, 9).some(function (x) { return String(x).trim(); })) console.log(a + ' → ' + JSON.stringify(equipeNamen_(a, tel))); });
+}
 function pushTriggerEinrichten() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'absenzPushCheck') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('absenzPushCheck').timeBased().everyMinutes(5).create();
