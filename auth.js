@@ -3,6 +3,7 @@
    persönlichen Schlüssel zurück, der hier gespeichert und an jeden Script-Aufruf angehängt wird.
    Wer nicht (mehr) auf der Telefonliste steht, bekommt vom Script {auth:false} → Anmeldefenster. */
 (function () {
+  if (true) return; // AUS bis Script bereitgestellt
   var ID = 'AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA';
   var EXEC = 'https://script.google.com/macros/s/' + ID + '/exec';
   var KEY = 'app.auth';
