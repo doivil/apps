@@ -58,6 +58,7 @@ h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase
 .tile.dunkel .ctl button{background:var(--y)}
 .hint{font:13px var(--f);color:#5a4b00;margin:14px 4px 0}
 </style>
+<script src="auth.js?v=1"></script>
 <script src="theme.js?v=1216"></script>
 </head>
 <body>
@@ -69,13 +70,14 @@ h2{margin:0;font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase
 </div></header>
 <main>
   <div class="bar"><h2>Meine Apps</h2><span class="barbtn"><button class="edit set" id="set" type="button" aria-haspopup="true" aria-expanded="false">⚙️ Einstellungen</button><button class="edit" id="edit" type="button" hidden>Fertig</button>
-  <span class="menu" id="menu" hidden><a href="push/">🔔 <span>Mitteilungen<small>Push ein-/ausschalten</small></span></a><button type="button" id="anp">✏️ <span>Kacheln anpassen<small>Reihenfolge, ein-/ausblenden</small></span></button></span></span></div>
+  <span class="menu" id="menu" hidden><a href="push/">🔔 <span>Mitteilungen<small>Push ein-/ausschalten</small></span></a><button type="button" id="anp">✏️ <span>Kacheln anpassen<small>Reihenfolge, ein-/ausblenden</small></span></button><button type="button" id="abm" onclick="window.appAbmelden&&appAbmelden()">🚪 <span>Abmelden<small id="abmn">Auf diesem Gerät</small></span></button></span></span></div>
   <div class="tiles" id="tiles"></div>
   <p class="hint" id="hint" hidden>Mit 👁 ein- oder ausblenden, mit ◀ ▶ verschieben. Gilt nur auf diesem Gerät.</p>
 </main>
 <script>
 const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
 const $=id=>document.getElementById(id);
+if(window.APP_AUTH&&$("abmn"))$("abmn").textContent="Angemeldet als "+APP_AUTH.name;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};

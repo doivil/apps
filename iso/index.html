@@ -31,6 +31,7 @@ h2{font:700 12px var(--f);letter-spacing:.08em;text-transform:uppercase;color:#5
 <body>
 <header><div class="in"><a class="back" href="../"><b>⌂</b>Alle Apps</a><h1>ISO-Dokumente</h1><input class="q" id="q" type="search" placeholder="Suchen: Nummer oder Titel …" autocomplete="off"></div></header>
 <main><div id="list"><p class="msg">Lade Dokumente …</p></div></main>
+<script src="../auth.js?v=1"></script>
 <script>
 const EXEC="https://script.google.com/macros/s/AKfycbwPsAg7WNbRlGyYQJqQJyf_D4OONOAeYe0XL7-uDukdVO7kSsOY1Zm7mGKpWDgbZ7gbPA/exec";
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

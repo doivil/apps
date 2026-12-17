@@ -43,7 +43,12 @@ const COLORS = {
 const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 
 function doGet(e) {
-  if (e && e.parameter && e.parameter.tel != null) { try { return json(telefonliste(String(e.parameter.tel))); } catch (err) { return json({ ok: false, error: 'Fehler beim Laden' }); } }
+  var P = (e && e.parameter) || {};
+  if (P.namen) { try { return json({ ok: true, namen: anmeldeNamen_() }); } catch (err) { return json({ ok: false, error: 'Fehler beim Laden' }); } }
+  if (P.login) { try { return json(anmelden_(P.name, P.pin)); } catch (err) { return json({ ok: false, error: 'Fehler bei der Anmeldung' }); } }
+  var wer = pruefeAuth_(P.auth);
+  if (!wer) return json({ ok: false, auth: false, error: 'Bitte anmelden' });
+  if (e && e.parameter && e.parameter.tel != null) { try { return json(telefonliste(String(e.parameter.tel), wer)); } catch (err) { return json({ ok: false, error: 'Fehler beim Laden' }); } }
   if (e && e.parameter && e.parameter.infos) { try { return json({ ok: true, infos: infosListe() }); } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); } }
   if (e && e.parameter && e.parameter.iso) { try { return json({ ok: true, iso: isoListe() }); } catch (err) { return json({ ok: false, error: String(err && err.message || err) }); } }
   try {
@@ -589,8 +594,9 @@ function istHandy(n) {
   return /^07[5-9]/.test(d) || /^00417[5-9]/.test(d) || /^417[5-9]/.test(d) || /^00336|^00337|^336|^337/.test(d) || /^00491[5-7]|^491[5-7]/.test(d);
 }
 
-function telefonliste(pin) {
+function telefonliste(pin, wer) {
   pin = String(pin || '').replace(/\D/g, '');
+  if (wer) return { ok: true, liste: telefonDaten().map(function (x) { return { name: x.name, nummern: x.nummern.slice(0, 1), mail: x.mail, gruppe: x.gruppe }; }) };
   const cache = CacheService.getScriptCache();
   const fails = +(cache.get('tel:fails') || 0);
   if (fails >= 10) return { ok: false, error: 'Zu viele Versuche. Bitte in 10 Minuten nochmals.' };
@@ -599,6 +605,61 @@ function telefonliste(pin) {
   if (!gueltig) { cache.put('tel:fails', String(fails + 1), 600); return { ok: false, error: 'PIN stimmt nicht.' }; }
   // Nur die Geschäftsnummer (erste Spalte «Mobile-Geschäft») verlassen das Script; private Nummern nie
   return { ok: true, liste: liste.map(function (x) { return { name: x.name, nummern: x.nummern.slice(0, 1), mail: x.mail, gruppe: x.gruppe }; }) };
+}
+
+/* ── Zugang nur für Personen auf der Telefonliste ─────────────────────────────
+   Anmeldung: Name (aus der Telefonliste) + letzte 4 Ziffern einer eigenen Handynummer.
+   Ergebnis ist ein signierter Schlüssel (HMAC mit geheimem AUTH_SECRET in den Script-Eigenschaften,
+   wird beim ersten Aufruf automatisch erzeugt). Jeder Abruf prüft Signatur UND ob der Name noch
+   auf der Telefonliste steht → wer gestrichen wird, ist beim nächsten Öffnen draussen.
+   Alle abmelden: Script-Eigenschaft AUTH_SECRET löschen. */
+function authSecret_() {
+  var pr = PropertiesService.getScriptProperties();
+  var s = pr.getProperty('AUTH_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); pr.setProperty('AUTH_SECRET', s); }
+  return s;
+}
+function b64u_(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+function signiere_(text) { return b64u_(Utilities.computeHmacSha256Signature(text, authSecret_())).slice(0, 32); }
+/** Personen der Telefonliste mit eigener Handynummer (10 Min. zwischengespeichert). */
+function anmeldePersonen_() {
+  var c = CacheService.getScriptCache(), j = c.get('auth:personen');
+  if (j) return JSON.parse(j);
+  var out = telefonDaten().filter(function (x) { return x.name && !/^Büro/i.test(x.name) && x.nummern.some(istHandy); })
+    .map(function (x) { return { name: x.name, pins: x.nummern.filter(istHandy).map(function (n) { return String(n).replace(/\D/g, '').slice(-4); }) }; });
+  c.put('auth:personen', JSON.stringify(out), 600);
+  return out;
+}
+function anmeldeNamen_() {
+  return anmeldePersonen_().map(function (x) { return x.name; }).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+}
+function anmelden_(name, pin) {
+  name = String(name || '').trim(); pin = String(pin || '').replace(/\D/g, '');
+  var c = CacheService.getScriptCache();
+  var kName = 'auth:f:' + norm(name).slice(0, 80), fN = +(c.get(kName) || 0), fA = +(c.get('auth:fall') || 0);
+  if (fN >= 5) return { ok: false, error: 'Zu viele falsche Versuche. Bitte in 15 Minuten nochmals.' };
+  if (fA >= 40) return { ok: false, error: 'Zu viele Versuche. Bitte später nochmals.' };
+  var p = anmeldePersonen_().filter(function (x) { return x.name === name; })[0];
+  if (p && pin.length === 4 && p.pins.indexOf(pin) >= 0) {
+    c.remove(kName);
+    var body = b64u_(Utilities.newBlob(JSON.stringify({ n: name, t: Date.now() })).getBytes());
+    return { ok: true, name: name, token: body + '.' + signiere_(body) };
+  }
+  c.put(kName, String(fN + 1), 900); c.put('auth:fall', String(fA + 1), 600);
+  var rest = 4 - fN;
+  return { ok: false, error: rest > 0 ? 'PIN stimmt nicht. Noch ' + rest + (rest === 1 ? ' Versuch' : ' Versuche') + ', danach 15 Minuten gesperrt.' : 'PIN stimmt nicht. Jetzt 15 Minuten gesperrt.' };
+}
+/** Gibt den angemeldeten Namen zurück oder null. */
+function pruefeAuth_(token) {
+  token = String(token || '');
+  var i = token.lastIndexOf('.');
+  if (i < 1) return null;
+  var body = token.slice(0, i), sig = token.slice(i + 1);
+  if (signiere_(body) !== sig) return null;
+  var d;
+  try { d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(body + '==='.slice((body.length + 3) % 4))).getDataAsString()); } catch (e) { return null; }
+  var ok = anmeldePersonen_().some(function (x) { return x.name === d.n; });
+  return ok ? d.n : null;
 }
 
 /* ── Push-Mitteilungen über OneSignal ───────────────────────────────────────
@@ -677,6 +738,7 @@ var WERKSTATT_MAIL = 'ji@reich.ch';
 
 function doPost(e) {
   try {
+    if (!pruefeAuth_(e && e.parameter && e.parameter.auth)) return json({ ok: false, auth: false, error: 'Bitte anmelden' });
     var d = JSON.parse(e.postData.contents || '{}');
     if (d.art === 'mangel') return json(mangelMelden(d));
     return json({ ok: false, error: 'unbekannt' });
