@@ -66,7 +66,7 @@ P.strecken.forEach(s=>{
 });
 P.orte.forEach(o=>{
   L.marker(o.c,{icon:L.divIcon({className:'',html:`<div class="pin" style="background:#1a7f37">P${String(o.prio).split('/')[0]}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
-   .addTo(map).bindTooltip(o.n,{permanent:true,direction:'right',className:'st',offset:[14,0]});
+   .addTo(map).bindTooltip(o.n,{permanent:true,direction:'left',className:'st',offset:[-14,0]});
   all.push(o.c);
   leg=`<span><b class="dot" style="background:#1a7f37">P</b>${o.n} (Prio ${o.prio})</span>`+leg;
 });
