@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan Arbeitsauftrag</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1b1b}
+#wrap{display:flex;flex-direction:column;height:100%}
+header{padding:10px 14px 8px;background:#fff;border-bottom:1px solid #ddd}
+h1{font-size:17px;margin:0 0 2px}
+header small{color:#555}
+#leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}
+#leg span{display:inline-flex;align-items:center;gap:6px}
+#leg i{display:inline-block;width:26px;height:6px;border-radius:3px}
+#leg b.dot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px}
+#map{flex:1}
+.lbl{background:#fff;border:2px solid currentColor;border-radius:6px;padding:1px 6px;font:700 12px system-ui;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:3px solid #fff;color:#fff;font:700 13px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.leaflet-tooltip.st{font:600 12px system-ui;padding:2px 6px}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><h1 id="t"></h1><small id="f"></small><div id="leg"></div></header>
+<div id="map"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const COL={'11':'#e2231a','3':'#7b3fa0','6':'#0067b1'};
+const PL={
+ D:{firma:'Weber Forstdienst',
+  orte:[{n:'Tramdepot Wiesenplatz',prio:1,c:[47.57840,7.59286]}],
+  strecken:[
+   {l:'11',a:'St-Louis Grenze',b:'Schifflände',prio:3,p:[[47.57507,7.57379],[47.57242,7.57648],[47.56995,7.57864],[47.56727,7.58119],[47.56641,7.58175],[47.56589,7.58232],[47.56551,7.58285],[47.56528,7.58309],[47.56292,7.5849],[47.56139,7.58624],[47.56085,7.587],[47.56066,7.58719],[47.56053,7.58725],[47.56043,7.58722],[47.56022,7.58701],[47.55948,7.58691],[47.55922,7.58706]],
+    s:[['St-Louis Grenze',47.57507,7.57379],['Hüningerstrasse',47.57272,7.5762],['Voltaplatz',47.57005,7.57856],['Mülhauserstrasse',47.56861,7.57993],['St. Johanns-Tor',47.56665,7.58157],['Johanniterbrücke',47.56442,7.58376],['Universitätsspital',47.56168,7.58599],['Schifflände',47.55922,7.58706]]},
+   {l:'3',a:'Barfüsserplatz',b:'Burgfelderhof',prio:3,p:[[47.57176,7.55738],[47.57164,7.55755],[47.57083,7.55811],[47.57051,7.55842],[47.57023,7.55877],[47.56949,7.55994],[47.56834,7.56153],[47.56622,7.56495],[47.56209,7.57362],[47.56083,7.57576],[47.55956,7.57814],[47.55832,7.58067],[47.55808,7.58147],[47.5578,7.58168],[47.55733,7.58283],[47.55703,7.58386],[47.55691,7.58397],[47.5567,7.584],[47.55661,7.5841],[47.55606,7.58546],[47.55551,7.58702],[47.55538,7.5872],[47.5552,7.58734],[47.55437,7.58778],[47.55428,7.58797],[47.55416,7.58871]],
+    s:[['Burgfelderhof',47.57176,7.55738],['Waldighoferstrasse',47.56838,7.56147],['Felix Platter-Spital',47.56563,7.56622],['Strassburgerallee',47.56348,7.57074],['Burgfelderplatz',47.56212,7.57355],['Pilgerstrasse',47.55983,7.57763],['Spalentor',47.55795,7.58156],['Universität',47.55705,7.58382],['Musik-Akademie',47.55545,7.58711],['Barfüsserplatz',47.55416,7.58871]]},
+   {l:'6',a:'Brausebad',b:'Heuwaage',prio:3,p:[[47.55519,7.57584],[47.55409,7.57646],[47.55312,7.57725],[47.55238,7.57804],[47.55168,7.57899],[47.55111,7.5799],[47.55096,7.58023],[47.54901,7.58523],[47.54893,7.58586],[47.54902,7.58609],[47.55091,7.58716],[47.55103,7.58737],[47.55142,7.58842]],
+    s:[['Brausebad',47.55519,7.57584],['Schützenhaus',47.55326,7.57713],['Zoo Bachletten',47.55069,7.5809],['Markthalle',47.54893,7.58572],['Heuwaage',47.55142,7.58842]]}
+  ]},
+ E:{firma:'Weber Forstdienst',
+  orte:[{n:'Busprovisorium & Hauptwerkstätte Klybeck',prio:'1/2',c:[47.57497,7.59402]}],
+  strecken:[
+   {l:'6',a:'Morgartenring',b:'Allschwil',prio:2,p:[[47.55133,7.53719],[47.55178,7.53885],[47.55231,7.53997],[47.55249,7.54045],[47.55289,7.54175],[47.55295,7.54218],[47.55284,7.54304],[47.55235,7.54546],[47.5516,7.54818],[47.55158,7.54845],[47.55175,7.54882],[47.55262,7.54979],[47.55283,7.55017],[47.55356,7.55258],[47.55483,7.55588],[47.55517,7.55645],[47.55704,7.55903],[47.55748,7.55981],[47.55767,7.5603],[47.55779,7.56082],[47.55781,7.56132],[47.55776,7.56163],[47.55712,7.56394],[47.55709,7.56434],[47.55716,7.56586]],
+    s:[['Allschwil Dorf',47.55133,7.53719],['Binningerstrasse',47.55208,7.5395],['Gartenstrasse',47.55259,7.54426],['Allschwil Ziegelei',47.55163,7.54807],['Allschwil Kirche',47.55404,7.55383],['Merkurstrasse',47.55569,7.55715],['Allschwil Lindenplatz',47.55774,7.56057],['Morgartenring',47.55716,7.56586]]}
+  ]}
+};
+const a=(new URLSearchParams(location.search).get('a')||'D').toUpperCase(), P=PL[a]||PL.D;
+document.getElementById('t').textContent='Plan Arbeitsauftrag '+a;
+document.getElementById('f').textContent=P.firma+' · Schneebekämpfung Extern';
+const map=L.map('map',{zoomControl:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const all=[];let leg='';
+P.strecken.forEach(s=>{
+  const c=COL[s.l];
+  L.polyline(s.p,{color:'#fff',weight:11,opacity:.9}).addTo(map);
+  L.polyline(s.p,{color:c,weight:6,opacity:.95}).addTo(map).bindPopup(`<b>Linie ${s.l}</b><br>${s.a} – ${s.b}<br>Prio ${s.prio}`);
+  s.s.forEach(([n,la,lo],i)=>{const end=i===0||i===s.s.length-1;
+    L.circleMarker([la,lo],{radius:end?7:4,color:c,weight:3,fillColor:'#fff',fillOpacity:1}).addTo(map)
+     .bindTooltip(n,{permanent:end,direction:'right',className:'st',offset:[6,0]});all.push([la,lo])});
+  const m=s.p[Math.floor(s.p.length/2)];
+  L.marker(m,{icon:L.divIcon({className:'',html:`<span class="lbl" style="color:${c}">${s.l}</span>`,iconSize:null})}).addTo(map);
+  leg+=`<span><i style="background:${c}"></i>Linie ${s.l}: ${s.a} – ${s.b} (Prio ${s.prio})</span>`;
+});
+P.orte.forEach(o=>{
+  L.marker(o.c,{icon:L.divIcon({className:'',html:`<div class="pin" style="background:#1a7f37">P${String(o.prio).split('/')[0]}</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
+   .addTo(map).bindTooltip(o.n,{permanent:true,direction:'right',className:'st',offset:[14,0]});
+  all.push(o.c);
+  leg=`<span><b class="dot" style="background:#1a7f37">P</b>${o.n} (Prio ${o.prio})</span>`+leg;
+});
+document.getElementById('leg').innerHTML=leg;
+map.fitBounds(all,{padding:[30,30]});
+</script>
+</body>
+</html>
