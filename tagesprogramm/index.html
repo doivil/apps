@@ -576,12 +576,14 @@ function parseAbsences(text){
 
 // Ferien kommen immer aus der Ferienliste (Drive); alle anderen Absenzen aus der Spalte «Absenzen» des Tagesprogramms.
 // Ferien-Einträge im Tagesprogramm und Einträge derselben Person an Ferientagen der Liste werden ausgeblendet.
+// Farben der Ferienliste, die im Gantt erscheinen: hellblau Ferien, violett Schule, grün Militär/Zivilschutz
+const LISTE_ARTEN={Ferien:'Ferien',Schule:'Schule','Militär':'Militär/ZS'};
 function addListAbsences(g){
   if(!FERIEN||!Array.isArray(FERIEN.abs))return;
   g.abs=g.abs.filter(t=>!/ferien/i.test(t.label));
   const ps=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
   const by={};
-  for(const x of FERIEN.abs)if(x.team===g.raw&&x.art==='Ferien')(by[x.who+'|'+x.art]=by[x.who+'|'+x.art]||[]).push(ps(x.date));
+  for(const x of FERIEN.abs)if(x.team===g.raw&&LISTE_ARTEN[x.art])(by[x.who+'|'+x.art]=by[x.who+'|'+x.art]||[]).push(ps(x.date));
   const nw=s=>squash(s).toLowerCase();
   for(const k in by){
     const [who,art]=k.split('|');const ds=by[k].sort((a,b)=>a-b);
@@ -596,7 +598,7 @@ function addListAbsences(g){
       const days=workdays(a,b);if(days<=0)continue;
       g.abs=g.abs.filter(t=>t.src||!(nw(t.who||'')===nw(who)&&t.start<=b&&endDay(t.start,t.days||1)>=a));
       // kurze Abwesenheiten (bis 2 Arbeitstage) heissen «frei», längere «Ferien»
-      g.abs.push({start:a,days,off:0,label:`${who} ${art==='Ferien'&&days<=2?'frei':art}`,who,src:'liste'});
+      g.abs.push({start:a,days,off:0,label:`${who} ${art==='Ferien'&&days<=2?'frei':LISTE_ARTEN[art]}`,who,src:'liste'});
     }
   }
 }

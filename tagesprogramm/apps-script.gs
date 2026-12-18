@@ -40,6 +40,9 @@ const COLORS = {
   'FFC0C0C0': 'Feiertag',
   'FFFF0000': 'Pikett',
 };
+// Zusätzlich gilt pro Datei die Legende in den obersten Zeilen (Farbfeld, daneben der Text):
+// so werden neue Farben wie «Militär/Zivilschutz» (grün) automatisch übernommen.
+const LEGENDE = [[/pikett/i, 'Pikett'], [/milit|zivilschutz/i, 'Militär'], [/schule/i, 'Schule'], [/feiertag/i, 'Feiertag'], [/ferien/i, 'Ferien']];
 const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
 
 function doGet(e) {
@@ -117,7 +120,7 @@ function ferienFuer(rows) {
     if (!id) continue;
     const f = DriveApp.getFileById(id);
     const stamp = f.getLastUpdated().getTime();
-    const key = 'ferien:' + id + ':' + stamp;
+    const key = 'ferien2:' + id + ':' + stamp;   // Version erhöhen, wenn sich das Einlesen ändert
     let parsed = null;
     const cached = CacheService.getScriptCache().get(key);
     if (cached) parsed = JSON.parse(cached);
@@ -242,7 +245,8 @@ function parseFerienliste(files, year) {
   const fills = [];
   ((styles.match(/<fills[^>]*>([\s\S]*?)<\/fills>/) || [])[1] || '').replace(/<fill>([\s\S]*?)<\/fill>/g, function (_, f) {
     const m = f.match(/patternType="solid"[\s\S]*?<fgColor rgb="([0-9A-Fa-f]{8})"/);
-    fills.push(m ? m[1].toUpperCase() : null);
+    const th = !m && f.match(/patternType="solid"[\s\S]*?<fgColor theme="(\d+)"/);   // Designfarbe (z. B. Wochenend-Pikett 2027)
+    fills.push(m ? m[1].toUpperCase() : th ? 'T' + th[1] : null);
     return '';
   });
   const xfFill = [];
@@ -269,6 +273,15 @@ function parseFerienliste(files, year) {
     (cells[r] = cells[r] || {})[colNum(m[1])] = { v: v, fill: fill };
   }
   const rowNums = Object.keys(cells).map(Number).sort(function (a, b) { return a - b; });
+  const farben = Object.assign({}, COLORS);
+  rowNums.filter(function (r) { return r <= 3; }).forEach(function (r) {
+    Object.keys(cells[r]).map(Number).sort(function (a, b) { return a - b; }).forEach(function (col) {
+      const f = cells[r][col].fill, txt = cells[r][col + 1] && cells[r][col + 1].v;
+      if (!f || typeof txt !== 'string') return;
+      const l = LEGENDE.filter(function (x) { return x[0].test(txt); })[0];
+      if (l) farben[f] = l[1]; else if (/wochenende/i.test(txt)) delete farben[f];
+    });
+  });
   // Monatsblöcke: Monatsname in Spalte F (6); Tageszahlen zwei Zeilen darunter
   const blocks = [];
   for (const r of rowNums) {
@@ -297,7 +310,7 @@ function parseFerienliste(files, year) {
       if (!name) continue;
       for (const col in colDate) {
         const c = cells[r][col];
-        const art = c && c.fill && COLORS[c.fill];
+        const art = c && c.fill && farben[c.fill];
         if (art) (out[name] = out[name] || {})[colDate[col]] = art;
       }
     }
